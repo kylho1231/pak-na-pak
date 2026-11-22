@@ -126,14 +126,14 @@ export default function PakAiAssistant() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="pak-ai-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-fade-in overscroll-contain"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsOpen(false);
           }}
         >
           <div
             ref={modalRef}
-            className="bg-white rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl border-2 border-zinc-900 overflow-hidden"
+            className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl border-2 border-zinc-900 overflow-hidden overscroll-contain"
           >
             {/* Modal Header */}
             <div className="bg-pak-yellow px-5 py-4 border-b-2 border-pak-black flex items-center justify-between text-pak-black">

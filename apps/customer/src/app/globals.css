@@ -65,6 +65,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-body);
   min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Modern Web Guidance: prevent background page scroll chaining under open overlays */
+[role="dialog"],
+dialog:modal {
+  overscroll-behavior: contain;
 }
 
 /* Texture pattern for background */

@@ -71,9 +71,14 @@ export default function ItemCustomizerModal() {
   const totalPrice = customizingItem.price * quantity;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeCustomizer();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn overscroll-contain"
+    >
       <div
-        className="relative w-full max-w-lg bg-pak-cream rounded-3xl shadow-2xl overflow-hidden border border-zinc-200 flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-lg bg-pak-cream rounded-3xl shadow-2xl overflow-hidden border border-zinc-200 flex flex-col max-h-[90dvh] sm:max-h-[88dvh] overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-item-title"

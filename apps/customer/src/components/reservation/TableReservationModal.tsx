@@ -247,9 +247,14 @@ export default function TableReservationModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fadeIn">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeReservationModal();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fadeIn overscroll-contain"
+    >
       <div
-        className="relative w-full max-w-2xl bg-pak-cream rounded-3xl shadow-2xl flex flex-col border border-zinc-300 overflow-hidden max-h-[94vh]"
+        className="relative w-full max-w-2xl bg-pak-cream rounded-3xl shadow-2xl flex flex-col border border-zinc-300 overflow-hidden max-h-[92dvh] sm:max-h-[90dvh] overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-labelledby="reservation-modal-title"

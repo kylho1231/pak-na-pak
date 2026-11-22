@@ -259,7 +259,7 @@ export default function OrderDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs animate-fadeIn overscroll-contain">
       {/* Backdrop */}
       <div
         className="fixed inset-0"
@@ -269,7 +269,7 @@ export default function OrderDrawer() {
 
       {/* Drawer */}
       <div
-        className="relative w-full max-w-md bg-pak-cream h-full shadow-2xl flex flex-col z-10 border-l border-zinc-300"
+        className="relative w-full max-w-md bg-pak-cream h-full max-h-[100dvh] shadow-2xl flex flex-col z-10 border-l border-zinc-300 overscroll-contain"
         role="dialog"
         aria-modal="true"
         aria-labelledby="order-drawer-title"
