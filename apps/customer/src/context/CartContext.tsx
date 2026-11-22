@@ -48,7 +48,11 @@ interface CartContextType {
   cartCount: number;
   // Modal for customizing item before adding
   customizingItem: MenuItem | null;
-  openCustomizer: (item: MenuItem) => void;
+  customizingInitialOptions: { flavor?: string; pasta?: string; sauce?: string } | null;
+  openCustomizer: (
+    item: MenuItem,
+    initialOptions?: { flavor?: string; pasta?: string; sauce?: string }
+  ) => void;
   closeCustomizer: () => void;
   // Menu scan viewer
   isScanModalOpen: boolean;
@@ -76,6 +80,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
+  const [customizingInitialOptions, setCustomizingInitialOptions] = useState<{
+    flavor?: string;
+    pasta?: string;
+    sauce?: string;
+  } | null>(null);
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
   const [selectedScanIndex, setSelectedScanIndex] = useState(0);
 
@@ -181,12 +190,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const openCustomizer = (item: MenuItem) => {
+  const openCustomizer = (
+    item: MenuItem,
+    initialOptions?: { flavor?: string; pasta?: string; sauce?: string }
+  ) => {
+    setCustomizingInitialOptions(initialOptions || null);
     setCustomizingItem(item);
   };
 
   const closeCustomizer = () => {
     setCustomizingItem(null);
+    setCustomizingInitialOptions(null);
   };
 
   const openScanModal = (index = 0) => {
@@ -245,6 +259,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         cartTotal,
         cartCount,
         customizingItem,
+        customizingInitialOptions,
         openCustomizer,
         closeCustomizer,
         isScanModalOpen,

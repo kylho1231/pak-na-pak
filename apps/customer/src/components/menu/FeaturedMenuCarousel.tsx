@@ -311,6 +311,25 @@ export default function FeaturedMenuCarousel() {
     }
   };
 
+  const handleSelectFlavor = (dish: FeaturedDish, flavor: string) => {
+    const menuItem: MenuItem = {
+      id: dish.id,
+      name: dish.name,
+      category: dish.category as any,
+      price: dish.price,
+      image: dish.image,
+      description: dish.description,
+      inStock: dish.inStock,
+      hasFlavorSelection: dish.hasFlavorSelection,
+      hasPastaSelection: dish.hasPastaSelection,
+      sauceOptions: dish.sauceOptions,
+      portion: dish.portion,
+      badge: dish.badge,
+      isBestSeller: dish.isBestSeller,
+    };
+    openCustomizer(menuItem, { flavor });
+  };
+
   // 3D Perspective Card Slide Variants
   const cardSlideVariants: Variants = {
     enter: (dir: number) => ({
@@ -434,49 +453,23 @@ export default function FeaturedMenuCarousel() {
             className="w-full cursor-grab active:cursor-grabbing"
           >
             <div className="bg-white rounded-3xl border border-zinc-200/90 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-0 relative group">
-              {/* Visual Media Column (5 cols) with Parallax Float */}
-              <div className="md:col-span-5 relative aspect-[16/10] sm:aspect-[4/3] md:aspect-auto min-h-[220px] sm:min-h-[320px] bg-zinc-950 overflow-hidden">
+              {/* Visual Media Column (5 cols) with Uncropped Poster Artwork */}
+              <div className="md:col-span-5 relative aspect-[16/10] sm:aspect-[4/3] md:aspect-auto min-h-[260px] sm:min-h-[340px] bg-[#F6D365] overflow-hidden flex items-center justify-center">
                 <Image
                   src={currentDish.image}
                   alt={currentDish.name}
                   fill
                   priority
-                  className="object-cover object-center group-hover:scale-105 group-hover:-translate-y-1 transition-transform duration-500 ease-out"
+                  className="object-contain object-center p-2 sm:p-3 group-hover:scale-105 transition-transform duration-500 ease-out"
                   sizes="(max-width: 768px) 100vw, 500px"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/85 via-black/25 to-transparent pointer-events-none" />
 
-                {/* Top Badges */}
-                <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10 pointer-events-none">
-                  {currentDish.badge ? (
-                    <span className="bg-pak-yellow text-pak-black font-extrabold text-[10px] sm:text-xs px-3 py-1 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5 fill-pak-black" />
-                      <span>{currentDish.badge}</span>
-                    </span>
-                  ) : currentDish.isBestSeller ? (
-                    <span className="bg-amber-500 text-white font-extrabold text-[10px] sm:text-xs px-2.5 py-1 rounded-full shadow-md flex items-center gap-1">
-                      <Flame className="w-3.5 h-3.5 fill-white" />
-                      <span>Best Seller</span>
-                    </span>
-                  ) : (
-                    <span className="bg-black/75 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full border border-zinc-700">
-                      Antique Favorite
-                    </span>
-                  )}
-
+                {/* Subtle Slide Position Badge in Corner */}
+                <div className="absolute top-3 right-3 z-10 pointer-events-none">
                   <span className="bg-zinc-900/90 text-pak-yellow font-black text-xs px-2.5 py-1 rounded-full border border-pak-yellow/40 shadow-xs">
                     #{currentIndex + 1} of {totalSlides}
                   </span>
                 </div>
-
-                {/* Bottom Portion Tag */}
-                {currentDish.portion && (
-                  <div className="absolute bottom-3.5 left-3.5 z-10 pointer-events-none">
-                    <span className="bg-black/80 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-lg border border-white/10">
-                      {currentDish.portion}
-                    </span>
-                  </div>
-                )}
               </div>
 
               {/* Content & Ordering Column (7 cols) with Staggered Entrance */}
@@ -533,14 +526,17 @@ export default function FeaturedMenuCarousel() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[11px] text-zinc-400 font-bold">Popular Flavors:</span>
+                      <span className="text-[11px] text-zinc-500 font-bold">Popular Flavors:</span>
                       {currentDish.flavorHighlights.map((flavor) => (
-                        <span
+                        <button
                           key={flavor}
-                          className="text-[11px] bg-zinc-100 text-zinc-700 font-bold px-2 py-0.5 rounded-lg border border-zinc-200"
+                          type="button"
+                          onClick={() => handleSelectFlavor(currentDish, flavor)}
+                          title={`Click to order with ${flavor} glaze`}
+                          className="text-[11px] bg-zinc-100 hover:bg-amber-100 text-zinc-700 hover:text-amber-900 font-bold px-2 py-0.5 rounded-lg border border-zinc-200 hover:border-amber-300 transition-colors cursor-pointer active:scale-95"
                         >
                           {flavor}
-                        </span>
+                        </button>
                       ))}
                     </div>
                   </motion.div>
@@ -584,33 +580,34 @@ export default function FeaturedMenuCarousel() {
         </AnimatePresence>
       </div>
 
-      {/* Tactile Pagination Indicators Morphed with Layout Animation */}
-      <div className="flex items-center justify-center gap-2 mt-5">
-        {FEATURED_DISHES.map((_, dotIdx) => {
-          const isActive = dotIdx === currentIndex;
-          return (
-            <motion.button
-              key={dotIdx}
-              type="button"
-              onClick={() => goToSlide(dotIdx)}
-              whileHover={{ scale: 1.2 }}
-              whileTap={{ scale: 0.9 }}
-              layout
-              transition={SPRING_TRANSITION}
-              aria-label={`Jump to slide ${dotIdx + 1}`}
-              className={`h-2.5 rounded-full transition-colors cursor-pointer ${
-                isActive
-                  ? "w-8 bg-pak-yellow shadow-xs"
-                  : "w-2.5 bg-zinc-300 hover:bg-zinc-400"
-              }`}
-            />
-          );
-        })}
-      </div>
+      {/* Centered Controls Container: Pagination Dots & Progress Bar */}
+      <div className="w-full flex flex-col items-center justify-center gap-3 mt-6">
+        {/* Tactile Pagination Indicators Morphed with Layout Animation */}
+        <div className="flex items-center justify-center gap-2">
+          {FEATURED_DISHES.map((_, dotIdx) => {
+            const isActive = dotIdx === currentIndex;
+            return (
+              <motion.button
+                key={dotIdx}
+                type="button"
+                onClick={() => goToSlide(dotIdx)}
+                whileHover={{ scale: 1.2 }}
+                whileTap={{ scale: 0.9 }}
+                layout
+                transition={SPRING_TRANSITION}
+                aria-label={`Jump to slide ${dotIdx + 1}`}
+                className={`h-2.5 rounded-full transition-colors cursor-pointer ${
+                  isActive
+                    ? "w-8 bg-pak-yellow shadow-xs"
+                    : "w-2.5 bg-zinc-300 hover:bg-zinc-400"
+                }`}
+              />
+            );
+          })}
+        </div>
 
-      {/* Autoplay Progress Timer Bar */}
-      <div className="max-w-xs mx-auto mt-3.5 px-4">
-        <div className="h-1 bg-zinc-200/80 rounded-full overflow-hidden">
+        {/* Autoplay Progress Timer Bar */}
+        <div className="w-48 sm:w-64 h-1 bg-zinc-200/90 rounded-full overflow-hidden">
           <motion.div
             key={currentIndex + (isPlaying && !isHovered && !isFocused && !shouldReduceMotion ? "-play" : "-pause")}
             initial={{ width: "0%" }}

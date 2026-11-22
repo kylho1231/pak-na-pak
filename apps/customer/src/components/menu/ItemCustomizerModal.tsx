@@ -8,7 +8,7 @@ import { CHICKEN_FLAVORS_LIST, SUGO_PACKAGING_FEE } from "@/data/storeData";
 import { ChickenFlavorName } from "@/types";
 
 export default function ItemCustomizerModal() {
-  const { customizingItem, closeCustomizer, addToCart, openDeliveryModal } = useCart();
+  const { customizingItem, customizingInitialOptions, closeCustomizer, addToCart, openDeliveryModal } = useCart();
 
   const [selectedFlavor, setSelectedFlavor] = useState<ChickenFlavorName>("Garlic Parmesan");
   const [selectedPasta, setSelectedPasta] = useState<"Spaghetti" | "Carbonara">("Spaghetti");
@@ -18,9 +18,21 @@ export default function ItemCustomizerModal() {
 
   useEffect(() => {
     if (customizingItem) {
-      setSelectedFlavor("Garlic Parmesan");
-      setSelectedPasta("Spaghetti");
-      if (customizingItem.sauceOptions && customizingItem.sauceOptions.length > 0) {
+      if (customizingInitialOptions?.flavor) {
+        setSelectedFlavor(customizingInitialOptions.flavor as ChickenFlavorName);
+      } else {
+        setSelectedFlavor("Garlic Parmesan");
+      }
+
+      if (customizingInitialOptions?.pasta) {
+        setSelectedPasta(customizingInitialOptions.pasta as ("Spaghetti" | "Carbonara"));
+      } else {
+        setSelectedPasta("Spaghetti");
+      }
+
+      if (customizingInitialOptions?.sauce) {
+        setSelectedSauce(customizingInitialOptions.sauce);
+      } else if (customizingItem.sauceOptions && customizingItem.sauceOptions.length > 0) {
         setSelectedSauce(customizingItem.sauceOptions[0]);
       } else {
         setSelectedSauce("");
@@ -28,7 +40,7 @@ export default function ItemCustomizerModal() {
       setInstructions("");
       setQuantity(1);
     }
-  }, [customizingItem]);
+  }, [customizingItem, customizingInitialOptions]);
 
   if (!customizingItem) return null;
 
