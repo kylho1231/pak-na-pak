@@ -46,7 +46,7 @@ const INITIAL_REVIEWS: CustomerReview[] = [
     branchId: "san-jose",
     name: "Althea M. (San Jose)",
     rating: 10,
-    tags: ["🍗 Crispy Fried Chicken", "⭐ Super Sulit ₱99"],
+    tags: ["Crispy Fried Chicken", "Super Sulit ₱99"],
     comment: "Ang sarap ng Garlic Parm at Carbonara! Best ₱99 combo sa San Jose Antique.",
     date: "Yesterday",
   },
@@ -55,7 +55,7 @@ const INITIAL_REVIEWS: CustomerReview[] = [
     branchId: "san-jose",
     name: "Mark & Barkada",
     rating: 10,
-    tags: ["🥩 Best Unli Samgyup", "😊 Friendly Staff"],
+    tags: ["Best Unli Samgyup", "Friendly Staff"],
     comment: "Super enjoy sa unli samgyup with cheese dip and soju! Sulit sobra ang Set B.",
     date: "2 days ago",
   },
@@ -64,21 +64,21 @@ const INITIAL_REVIEWS: CustomerReview[] = [
     branchId: "sibalom",
     name: "Rhea Mae C.",
     rating: 10,
-    tags: ["🍳 Siomai Chao Fan", "🛵 Fast Rider Delivery"],
+    tags: ["Siomai Chao Fan", "Fast Rider Delivery"],
     comment: "Sobrang saya may Pak na Pak na dito sa Sibalom! Mainit pa ang deliver ng rider.",
     date: "3 days ago",
   },
 ];
 
 const COMPLIMENT_TAGS = [
-  "🍗 Crispy Fried Chicken",
-  "🥩 Best Unli Samgyup",
-  "🍝 Rich Pasta Carbonara",
-  "🍳 Siomai Chao Fan",
-  "🔥 Sizzling Sisig",
-  "🛵 Fast Rider Delivery",
-  "⭐ Super Sulit ₱99",
-  "😊 Friendly Staff",
+  "Crispy Fried Chicken",
+  "Best Unli Samgyup",
+  "Rich Pasta Carbonara",
+  "Siomai Chao Fan",
+  "Sizzling Sisig",
+  "Fast Rider Delivery",
+  "Super Sulit ₱99",
+  "Friendly Staff",
 ];
 
 export default function LocationSection() {

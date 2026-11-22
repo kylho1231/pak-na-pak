@@ -23,6 +23,8 @@ import {
   ExternalLink,
   RefreshCw,
   Calendar,
+  Utensils,
+  Package,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useCart, DeliveryLiveLocation } from "@/context/CartContext";
@@ -422,32 +424,36 @@ export default function OrderDrawer() {
                 <div className="grid grid-cols-3 gap-1.5">
                   {(
                     [
-                      { id: "delivery", label: "🛵 Delivery" },
-                      { id: "dine-in", label: "🍽️ Dine-In" },
-                      { id: "take-out", label: "🛍️ Take-Out" },
+                      { id: "delivery", label: "Delivery", icon: Bike },
+                      { id: "dine-in", label: "Dine-In", icon: Utensils },
+                      { id: "take-out", label: "Take-Out", icon: ShoppingBag },
                     ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setOrderType(opt.id)}
-                      className={`py-2 px-1 rounded-xl text-xs font-extrabold text-center transition-all cursor-pointer border ${
-                        orderType === opt.id
-                          ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-xs"
-                          : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100"
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+                  ).map((opt) => {
+                    const Icon = opt.icon;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setOrderType(opt.id)}
+                        className={`py-2 px-1 rounded-xl text-xs font-extrabold text-center transition-all cursor-pointer border flex items-center justify-center gap-1.5 min-h-[44px] ${
+                          orderType === opt.id
+                            ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-xs"
+                            : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100"
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* SUGO Packaging Fee in Delivery Mode */}
                 {orderType === "delivery" && (
                   <div className="p-2.5 bg-amber-50/90 border border-amber-200 rounded-xl flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-amber-200 flex items-center justify-center text-sm shrink-0">
-                        🥡
+                      <div className="w-7 h-7 rounded-lg bg-amber-200 flex items-center justify-center shrink-0">
+                        <Package className="w-4 h-4 text-amber-900" />
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
@@ -494,7 +500,7 @@ export default function OrderDrawer() {
                           ) : (
                             <>
                               <LocateFixed className="w-3.5 h-3.5 text-pak-black stroke-[2.4]" />
-                              <span>📍 Turn On GPS / Pin My Location Live</span>
+                              <span>Turn On GPS / Pin My Location Live</span>
                             </>
                           )}
                         </button>

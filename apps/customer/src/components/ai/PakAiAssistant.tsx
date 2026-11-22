@@ -14,16 +14,19 @@ import {
   MessageCircle,
   HelpCircle,
   ExternalLink,
+  Zap,
+  Users,
+  Utensils,
 } from "lucide-react";
 import { AiRecommendationResult, AiRecommendedMeal } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 
 const QUICK_PROMPTS = [
-  { label: "⚡ Sulit ₱100 Solo Meal", query: "Anong pinakasulit na solo lunch meal under ₱100?", budget: 100, pax: 1 },
-  { label: "🥩 Unli Samgyup & Soju for 2", query: "Magkano unli samgyupsal with melted cheese and Jinro Soju for 2 pax?", budget: 800, pax: 2 },
-  { label: "🍗 Barkada 20pcs Chicken Feast", query: "Barkada combo with 20 pcs chicken bundle and family pasta", budget: 900, pax: 5 },
-  { label: "🍳 Chao Fan & Sizzling Sisig", query: "Gusto ko ng combination ng Fried Chicken Chao Fan at Sizzling Sisig", budget: 350, pax: 2 },
+  { label: "Sulit ₱100 Solo Meal", icon: Zap, query: "Anong pinakasulit na solo lunch meal under ₱100?", budget: 100, pax: 1 },
+  { label: "Unli Samgyup & Soju for 2", icon: Flame, query: "Magkano unli samgyupsal with melted cheese and Jinro Soju for 2 pax?", budget: 800, pax: 2 },
+  { label: "Barkada 20pcs Chicken Feast", icon: Users, query: "Barkada combo with 20 pcs chicken bundle and family pasta", budget: 900, pax: 5 },
+  { label: "Chao Fan & Sizzling Sisig", icon: Utensils, query: "Gusto ko ng combination ng Fried Chicken Chao Fan at Sizzling Sisig", budget: 350, pax: 2 },
 ];
 
 export default function PakAiAssistant() {
@@ -172,20 +175,24 @@ export default function PakAiAssistant() {
                   Popular Antique Craving Shortcuts:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {QUICK_PROMPTS.map((prompt, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => {
-                        setQuery(prompt.query);
-                        handleAsk(prompt.query, prompt.budget, prompt.pax);
-                      }}
-                      className="text-xs bg-white hover:bg-pak-yellow hover:text-pak-black text-zinc-800 font-bold px-3 py-1.5 rounded-xl border border-zinc-200 shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-50 text-left"
-                    >
-                      {prompt.label}
-                    </button>
-                  ))}
+                  {QUICK_PROMPTS.map((prompt, i) => {
+                    const Icon = prompt.icon;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() => {
+                          setQuery(prompt.query);
+                          handleAsk(prompt.query, prompt.budget, prompt.pax);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs bg-white hover:bg-pak-yellow hover:text-pak-black text-zinc-800 font-bold px-3 py-1.5 rounded-xl border border-zinc-200 shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-50 text-left min-h-[36px]"
+                      >
+                        <Icon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>{prompt.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

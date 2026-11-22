@@ -172,17 +172,18 @@ export default function ItemCustomizerModal() {
                           {flavor.name}
                         </span>
                         {flavor.isPopular && (
-                          <span className="text-[9px] text-amber-600 font-bold uppercase tracking-tight">
-                            ★ Popular
+                          <span className="text-[9px] text-amber-600 font-bold uppercase tracking-tight block">
+                            Popular
                           </span>
                         )}
                         {flavor.isSpicy && (
-                          <span className="text-[9px] text-rose-600 font-bold uppercase tracking-tight">
-                            🌶 Spicy
+                          <span className="inline-flex items-center gap-0.5 text-[9px] text-rose-600 font-bold uppercase tracking-tight">
+                            <Flame className="w-2.5 h-2.5 fill-rose-600" />
+                            <span>Spicy</span>
                           </span>
                         )}
                         {flavor.isNew && (
-                          <span className="text-[9px] text-emerald-600 font-bold uppercase tracking-tight">
+                          <span className="text-[9px] text-emerald-600 font-bold uppercase tracking-tight block">
                             NEW
                           </span>
                         )}

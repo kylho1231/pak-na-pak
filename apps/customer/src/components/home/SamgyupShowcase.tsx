@@ -12,6 +12,9 @@ import {
   MessageCircle,
   ShieldAlert,
   Calendar,
+  PartyPopper,
+  Utensils,
+  Layers,
 } from "lucide-react";
 import { SAMGYUP_SETS, STORE_INFO } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
@@ -145,9 +148,10 @@ export default function SamgyupShowcase() {
                   {currentSet.complimentary.map((comp, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-xl bg-pak-yellow/15 border border-pak-yellow/30 text-xs font-bold text-zinc-900"
+                      className="p-2.5 rounded-xl bg-pak-yellow/15 border border-pak-yellow/30 text-xs font-bold text-zinc-900 flex items-center gap-2"
                     >
-                      🎉 {comp}
+                      <PartyPopper className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                      <span>{comp}</span>
                     </div>
                   ))}
                 </div>
@@ -158,8 +162,9 @@ export default function SamgyupShowcase() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               {/* Side dishes */}
               <div className="bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200 space-y-1.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-zinc-700 block">
-                  🥗 Side Dishes ({currentSet.sideDishes.length})
+                <span className="text-[11px] font-black uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Side Dishes ({currentSet.sideDishes.length})</span>
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed">
                   {currentSet.sideDishes.join(" • ")}
@@ -168,8 +173,9 @@ export default function SamgyupShowcase() {
 
               {/* Meat flavors */}
               <div className="bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200 space-y-1.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-zinc-700 block">
-                  🥩 Meat Flavors
+                <span className="text-[11px] font-black uppercase tracking-wider text-zinc-700 flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Meat Flavors</span>
                 </span>
                 <p className="text-xs text-zinc-600 leading-relaxed">
                   Korean BBQ, Spicy Gochujang, Salt & Pepper

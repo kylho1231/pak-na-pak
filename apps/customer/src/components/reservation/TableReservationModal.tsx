@@ -20,6 +20,9 @@ import {
   ExternalLink,
   Copy,
   Check,
+  Flame,
+  Utensils,
+  PartyPopper,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useCart } from "@/context/CartContext";
@@ -568,24 +571,28 @@ export default function TableReservationModal() {
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                     {[
-                      { id: "Unlimited Samgyupsal Grill", label: "🥩 Samgyupsal" },
-                      { id: "Unlimited Chicken & Rice", label: "🍗 Unli Chicken" },
-                      { id: "₱99 Meals & Chao Fan", label: "🍛 Sulit Meals" },
-                      { id: "Birthday / Barkada Feast", label: "🎉 Celebration" },
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setDiningType(opt.id)}
-                        className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors ${
-                          diningType === opt.id
-                            ? "bg-pak-yellow text-pak-black border-pak-yellow font-extrabold shadow-2xs"
-                            : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
+                      { id: "Unlimited Samgyupsal Grill", label: "Samgyupsal", icon: Flame },
+                      { id: "Unlimited Chicken & Rice", label: "Unli Chicken", icon: Sparkles },
+                      { id: "₱99 Meals & Chao Fan", label: "Sulit Meals", icon: Utensils },
+                      { id: "Birthday / Barkada Feast", label: "Celebration", icon: PartyPopper },
+                    ].map((opt) => {
+                      const Icon = opt.icon;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setDiningType(opt.id)}
+                          className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors flex items-center justify-center gap-1.5 min-h-[44px] ${
+                            diningType === opt.id
+                              ? "bg-pak-yellow text-pak-black border-pak-yellow font-extrabold shadow-2xs"
+                              : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100"
+                          }`}
+                        >
+                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 

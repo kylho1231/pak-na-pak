@@ -19,6 +19,8 @@ import {
   RefreshCw,
   Eye,
   EyeOff,
+  Package,
+  Lightbulb,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useCart, DeliveryLiveLocation } from "@/context/CartContext";
@@ -364,7 +366,9 @@ export default function DeliveryRidersModal() {
               {/* SUGO Packaging Container Add-on */}
               <div className="flex items-center justify-between text-xs bg-amber-50/90 -mx-1 px-3 py-2 rounded-xl border border-amber-200">
                 <div className="flex items-center gap-2">
-                  <span className="text-base">🥡</span>
+                  <div className="w-7 h-7 rounded-lg bg-amber-200 flex items-center justify-center shrink-0">
+                    <Package className="w-4 h-4 text-amber-900" />
+                  </div>
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-black text-amber-950">SUGO Food Packaging Container</span>
@@ -389,8 +393,8 @@ export default function DeliveryRidersModal() {
             </div>
           ) : (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-200 flex items-center justify-center text-base shrink-0">
-                🥡
+              <div className="w-8 h-8 rounded-xl bg-amber-200 flex items-center justify-center shrink-0">
+                <Package className="w-4 h-4 text-amber-900" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -441,7 +445,7 @@ export default function DeliveryRidersModal() {
                   ) : (
                     <>
                       <LocateFixed className="w-4 h-4 text-pak-black stroke-[2.4]" />
-                      <span>📍 Turn On GPS / Pin My Exact Location</span>
+                      <span>Turn On GPS / Pin My Exact Location</span>
                     </>
                   )}
                 </button>
@@ -652,8 +656,9 @@ export default function DeliveryRidersModal() {
 
           {/* How Delivery Works Card */}
           <div className="bg-zinc-100 rounded-2xl p-4 border border-zinc-200 text-xs text-zinc-600 space-y-1.5">
-            <span className="font-black text-zinc-800 uppercase tracking-wider text-[11px] block">
-              💡 How Live Location Pabili Works in Antique:
+            <span className="font-black text-zinc-800 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
+              <span>How Live Location Pabili Works in Antique:</span>
             </span>
             <ol className="list-decimal list-inside space-y-1 text-zinc-700">
               <li>Click <strong>&quot;Turn On GPS / Pin My Exact Location&quot;</strong> to get your exact Google Maps pin.</li>

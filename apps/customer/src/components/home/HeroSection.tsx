@@ -1,31 +1,89 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   Flame,
   ArrowRight,
-  MessageCircle,
-  FileText,
   Sparkles,
   MapPin,
   Clock,
   Star,
-  ShieldCheck,
   Bike,
+  FileText,
+  Utensils,
+  ChevronRight,
+  CheckCircle2,
 } from "lucide-react";
-import { STORE_INFO, DELIVERY_PARTNERS } from "@/data/storeData";
+import { STORE_INFO } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
+import { MENU_ITEMS } from "@pak-na-pak/shared";
+
+interface ShowcaseDish {
+  id: string;
+  tag: string;
+  title: string;
+  description: string;
+  price: number;
+  origPrice: number;
+  image: string;
+  badge: string;
+  recommendedGlazes: string[];
+}
+
+const SHOWCASE_DISHES: ShowcaseDish[] = [
+  {
+    id: "pak-meal",
+    tag: "Top Solo Seller",
+    title: "Full Pak Meal",
+    description: "2 pcs Crispy Fried Chicken + Savory Spaghetti + Hot Steamed Rice",
+    price: 99,
+    origPrice: 129,
+    image: "/dishes/full-pak-meal-spaghetti.jpg",
+    badge: "₱99 Hit",
+    recommendedGlazes: ["Garlic Parm", "Spicy Buffalo", "Honey Glazed"],
+  },
+  {
+    id: "fried-chicken-chao-fan",
+    tag: "Wok-Tossed Hit",
+    title: "Fried Chicken Chao Fan",
+    description: "Wok-fried seasoned rice topped with golden crispy glazed chicken fillet",
+    price: 99,
+    origPrice: 119,
+    image: "/dishes/fried-chicken-chao-fan.jpg",
+    badge: "New Hit",
+    recommendedGlazes: ["Teriyaki", "Salted Egg", "Korean BBQ"],
+  },
+  {
+    id: "wings-10pcs",
+    tag: "Barkada Favorite",
+    title: "10 pcs Crispy Wings Box",
+    description: "Crispy chicken wings glazed to perfection in up to 2 secret house sauces",
+    price: 299,
+    origPrice: 349,
+    image: "/dishes/chicken-bundle-wings.jpg",
+    badge: "Barkada Feast",
+    recommendedGlazes: ["Spicy Buffalo", "Garlic Parm", "Chili Cheese"],
+  },
+];
 
 export default function HeroSection() {
-  const { openScanModal, addToCart, openDeliveryModal } = useCart();
+  const { openScanModal, openDeliveryModal, openCustomizer } = useCart();
+  const [selectedDishIndex, setSelectedDishIndex] = useState(0);
+
+  const activeDish = SHOWCASE_DISHES[selectedDishIndex];
+
+  const handleOrderShowcaseDish = () => {
+    const menuItem = MENU_ITEMS.find((m) => m.id === activeDish.id) || MENU_ITEMS[0];
+    openCustomizer(menuItem);
+  };
 
   return (
     <section className="relative bg-pak-black text-white overflow-hidden pt-8 pb-16 lg:py-20 border-b border-zinc-800 w-full max-w-full">
       {/* Background Glows and Food Pattern */}
-      <div className="absolute inset-0 bg-food-pattern opacity-70 pointer-events-none" />
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-pak-yellow/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute inset-0 bg-food-pattern opacity-60 pointer-events-none" />
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-pak-yellow/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-10 w-80 h-80 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
@@ -33,18 +91,18 @@ export default function HeroSection() {
           {/* Left Text Column (7 cols) */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             {/* Location & Status Tag */}
-            <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-1.5 sm:gap-2 bg-zinc-900 border border-pak-yellow/30 px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-200 max-w-full">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <span className="text-pak-yellow">Now Serving in San Jose, Antique</span>
+            <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 bg-zinc-900/90 border border-pak-yellow/30 px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-200 shadow-sm backdrop-blur-xs">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="text-pak-yellow">Now Serving in San Jose &amp; Sibalom, Antique</span>
               <span className="text-zinc-600 hidden xs:inline">•</span>
-              <span className="text-zinc-400">Dine-In, Take-Out &amp; Delivery</span>
+              <span className="text-zinc-400">Dine-In, Take-Out &amp; Pabili Delivery</span>
             </div>
 
             {/* Main Punchy Headlines */}
             <div className="space-y-2">
               <h1 className="font-display font-black text-4xl sm:text-5xl md:text-6xl xl:text-7xl tracking-tight leading-[1.05] text-white">
                 SULIT SA SARAP. <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-pak-yellow via-amber-400 to-yellow-300">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-pak-yellow via-amber-300 to-yellow-200 drop-shadow-xs">
                   BUSOG KA.
                 </span>
               </h1>
@@ -53,19 +111,19 @@ export default function HeroSection() {
               </p>
             </div>
 
-            {/* Quick Value Pillars */}
+            {/* Quick Value Pillars with Lucide SVG Icons */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1 text-xs sm:text-sm font-bold">
-              <span className="bg-zinc-900/90 text-pak-yellow border border-zinc-800 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+              <span className="bg-zinc-900/95 text-pak-yellow border border-zinc-800 px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-xs">
                 <Flame className="w-4 h-4 fill-pak-yellow" />
-                ₱99 Sulit Meals
+                <span>₱99 Sulit Combos</span>
               </span>
-              <span className="bg-zinc-900/90 text-zinc-100 border border-zinc-800 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+              <span className="bg-zinc-900/95 text-zinc-100 border border-zinc-800 px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-xs">
                 <Sparkles className="w-4 h-4 text-amber-400" />
-                12 Chicken Glazes
+                <span>12 Signature Glazes</span>
               </span>
-              <span className="bg-zinc-900/90 text-zinc-100 border border-zinc-800 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                <Star className="w-4 h-4 text-pak-yellow fill-pak-yellow" />
-                Unli Feasts from ₱239
+              <span className="bg-zinc-900/95 text-zinc-100 border border-zinc-800 px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-xs">
+                <Utensils className="w-4 h-4 text-pak-yellow" />
+                <span>Unli Feasts from ₱239</span>
               </span>
             </div>
 
@@ -73,25 +131,25 @@ export default function HeroSection() {
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
               <Link
                 href="#menu"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-base px-7 py-4 rounded-2xl shadow-xl shadow-pak-yellow/20 hover:scale-[1.02] active:scale-98 transition-all duration-150 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-base px-8 py-4 rounded-2xl shadow-xl shadow-pak-yellow/25 hover:scale-[1.02] active:scale-98 transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
               >
                 <span>View Full Menu</span>
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-5 h-5 stroke-[2.5]" />
               </Link>
 
               <button
                 type="button"
                 onClick={() => openDeliveryModal()}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-base px-6 py-4 rounded-2xl border border-zinc-700 hover:border-pak-yellow transition-all duration-150 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-base px-7 py-4 rounded-2xl border border-zinc-700 hover:border-pak-yellow transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
-                <Bike className="w-5 h-5 text-pak-yellow stroke-[2.3]" />
+                <Bike className="w-5 h-5 text-pak-yellow stroke-[2.4]" />
                 <span>Order via Delivery Riders</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => openScanModal(0)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-pak-yellow py-3 px-4 rounded-xl hover:bg-zinc-900 transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-pak-yellow py-3 px-4 rounded-xl hover:bg-zinc-900 transition-colors cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
                 <FileText className="w-4 h-4 text-pak-yellow" />
                 <span>Original Menu Scans</span>
@@ -105,7 +163,7 @@ export default function HeroSection() {
                   <Star key={i} className="w-4 h-4 fill-pak-yellow text-pak-yellow" />
                 ))}
                 <span className="font-extrabold text-white ml-1">4.9/5</span>
-                <span className="text-zinc-400">Barkada Rating</span>
+                <span className="text-zinc-400">Antique Barkada Rating</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-pak-yellow" />
@@ -113,7 +171,7 @@ export default function HeroSection() {
               </div>
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-pak-yellow" />
-                <span>Open 10:00 AM - 9:00 PM</span>
+                <span>Open 10:00 AM - 9:00 PM Daily</span>
               </div>
             </div>
           </div>
@@ -122,58 +180,105 @@ export default function HeroSection() {
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md lg:max-w-none">
               {/* Outer Golden Border Card */}
-              <div className="relative rounded-3xl p-2 sm:p-3 bg-gradient-to-b from-pak-yellow via-amber-400 to-amber-600 shadow-2xl shadow-pak-yellow/20">
+              <div className="relative rounded-3xl p-2 sm:p-2.5 bg-gradient-to-b from-pak-yellow via-amber-400 to-amber-600 shadow-2xl shadow-pak-yellow/20">
                 <div className="relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 aspect-[4/4.8]">
                   <Image
-                    src="/dishes/full-pak-meal-spaghetti.jpg"
-                    alt="Crispy Pak na Pak Full Pak Meal"
+                    src={activeDish.image}
+                    alt={activeDish.title}
                     fill
-                    className="object-cover"
                     priority
-                    sizes="(max-width: 1024px) 100vw, 500px"
+                    fetchPriority="high"
+                    className="object-cover transition-opacity duration-300"
+                    sizes="(max-width: 1024px) 100vw, 520px"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent" />
 
-                  {/* Top Floating Badge */}
-                  <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 flex flex-wrap items-center justify-between gap-1.5">
+                  {/* Top Floating Badges */}
+                  <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 flex flex-wrap items-center justify-between gap-1.5 z-10">
                     <span className="bg-pak-yellow text-pak-black font-extrabold text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1 shadow-lg">
                       <Flame className="w-3.5 h-3.5 fill-pak-black" />
-                      Antique’s #1 Crispy Fried Chicken
+                      Antique’s #1 Fried Chicken
                     </span>
-                    <span className="bg-black/70 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-zinc-700">
-                      ₱99 Meals
+                    <span className="bg-black/75 backdrop-blur-xs text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-zinc-700">
+                      {activeDish.badge}
                     </span>
                   </div>
 
+                  {/* Interactive Dish Switcher Tabs */}
+                  <div className="absolute top-14 left-3 sm:left-4 right-3 sm:right-4 flex items-center gap-1.5 z-10 overflow-x-auto no-scrollbar py-0.5">
+                    {SHOWCASE_DISHES.map((dish, idx) => {
+                      const isActive = idx === selectedDishIndex;
+                      return (
+                        <button
+                          key={dish.id}
+                          type="button"
+                          onClick={() => setSelectedDishIndex(idx)}
+                          className={`text-[10px] sm:text-xs font-extrabold px-2.5 py-1 rounded-lg backdrop-blur-md transition-all duration-150 cursor-pointer border whitespace-nowrap ${
+                            isActive
+                              ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-md"
+                              : "bg-black/60 text-zinc-300 border-zinc-700 hover:bg-black/80 hover:text-white"
+                          }`}
+                        >
+                          {dish.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   {/* Bottom Dish Showcase Overlay */}
-                  <div className="absolute bottom-4 left-4 right-4 bg-pak-black/90 backdrop-blur-md p-4 rounded-2xl border border-zinc-700/80">
-                    <div className="flex items-center justify-between">
+                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 bg-zinc-950/90 backdrop-blur-md p-3.5 sm:p-4 rounded-2xl border border-zinc-700/80 z-10">
+                    <div className="flex items-start justify-between gap-2 mb-2">
                       <div>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-pak-yellow">
-                          Signature Combo
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-pak-yellow flex items-center gap-1">
+                          <Sparkles className="w-3 h-3 fill-pak-yellow" />
+                          {activeDish.tag}
                         </span>
-                        <h2 className="font-display font-black text-xl text-white">
-                          Full Pak Meal
+                        <h2 className="font-display font-black text-lg sm:text-xl text-white leading-tight">
+                          {activeDish.title}
                         </h2>
-                        <p className="text-xs text-zinc-300">
-                          2 pcs Fried Chicken + Spaghetti/Carbonara + Hot Rice
+                        <p className="text-xs text-zinc-300 leading-snug line-clamp-1 mt-0.5">
+                          {activeDish.description}
                         </p>
                       </div>
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         <span className="text-xs text-zinc-400 block line-through">
-                          ₱129
+                          ₱{activeDish.origPrice}
                         </span>
-                        <span className="font-display font-black text-2xl text-pak-yellow">
-                          ₱99
+                        <span className="font-display font-black text-2xl text-pak-yellow leading-tight">
+                          ₱{activeDish.price}
                         </span>
                       </div>
+                    </div>
+
+                    {/* Glaze Recommendations & Direct Order Button */}
+                    <div className="pt-2 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 overflow-hidden">
+                        <span className="text-[10px] text-zinc-400 font-semibold hidden xs:inline">Glazes:</span>
+                        {activeDish.recommendedGlazes.map((glaze) => (
+                          <span
+                            key={glaze}
+                            className="text-[9px] sm:text-[10px] bg-zinc-800/90 text-amber-300 font-bold px-1.5 py-0.5 rounded border border-zinc-700 whitespace-nowrap"
+                          >
+                            {glaze}
+                          </span>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleOrderShowcaseDish}
+                        className="inline-flex items-center gap-1 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-black text-xs px-3 py-1.5 rounded-xl transition-transform active:scale-95 cursor-pointer shadow-sm ml-auto"
+                      >
+                        <span>Customize &amp; Order</span>
+                        <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                      </button>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Floating Highlight Sticker: 12 Flavors */}
-              <div className="absolute -bottom-4 left-2 sm:-bottom-5 sm:-left-6 bg-white text-pak-black p-2.5 sm:p-3.5 rounded-2xl shadow-xl border-2 border-pak-yellow flex items-center gap-2.5 sm:gap-3 animate-pulse-subtle">
+              <div className="absolute -bottom-4 left-2 sm:-bottom-5 sm:-left-6 bg-white text-pak-black p-2.5 sm:p-3.5 rounded-2xl shadow-xl border-2 border-pak-yellow flex items-center gap-2.5 sm:gap-3">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-pak-yellow flex items-center justify-center font-black text-pak-black text-base sm:text-lg shrink-0">
                   12
                 </div>
