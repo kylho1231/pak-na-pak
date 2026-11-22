@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ShoppingBag,
   Menu as MenuIcon,
@@ -136,24 +137,28 @@ export default function Navbar() {
           {/* Right Action Buttons */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Table Reservation Button */}
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => openReservationModal()}
               className="hidden lg:inline-flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-pak-yellow text-xs font-extrabold px-3 py-2.5 rounded-xl transition-colors cursor-pointer border border-amber-500/40 hover:border-pak-yellow whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow"
               aria-label="Reserve a Table (Government ID Required)"
             >
               <Calendar className="w-3.5 h-3.5 stroke-[2.4]" />
               <span>Reserve Table</span>
-            </button>
+            </motion.button>
 
             {/* Direct Delivery Riders Contact */}
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => openDeliveryModal()}
               className="hidden sm:inline-flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer border border-zinc-700 hover:border-pak-yellow whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow"
               aria-label="Contact Antique Delivery Riders"
             >
               <Bike className="w-4 h-4 text-pak-yellow stroke-[2.2]" />
               <span>Delivery Riders</span>
-            </button>
+            </motion.button>
 
             {/* Quick Messenger Link */}
             <a
@@ -168,24 +173,32 @@ export default function Navbar() {
             </a>
 
             {/* Cart / Order Bag Button */}
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               onClick={() => setIsCartOpen(true)}
-              className="relative inline-flex items-center gap-1.5 sm:gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-md transition-all duration-200 cursor-pointer hover:shadow-pak-yellow/20 hover:scale-[1.02] whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pak-yellow min-h-[40px]"
+              className="relative inline-flex items-center gap-1.5 sm:gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-md transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pak-yellow min-h-[40px]"
               aria-label={`Open order bag with ${cartCount} items, total ₱${cartTotal}`}
             >
               <ShoppingBag className="w-4 h-4 shrink-0" />
               <span>Bag</span>
               {cartCount > 0 && (
-                <span className="bg-pak-black text-pak-yellow font-black text-xs px-2 py-0.5 rounded-full shrink-0">
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0.6 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 450, damping: 20 }}
+                  className="bg-pak-black text-pak-yellow font-black text-xs px-2 py-0.5 rounded-full shrink-0"
+                >
                   {cartCount}
-                </span>
+                </motion.span>
               )}
               {cartTotal > 0 && (
                 <span className="hidden md:inline font-black text-xs bg-black/10 px-1.5 py-0.5 rounded shrink-0">
                   ₱{cartTotal}
                 </span>
               )}
-            </button>
+            </motion.button>
 
             {/* Mobile Hamburger Toggle */}
             <button
@@ -199,61 +212,69 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Dropdown Menu */}
-        {isMobileMenuOpen && (
-          <div className="lg:hidden bg-pak-black border-t border-zinc-800 px-4 pt-3 pb-6 animate-fadeIn">
-            <div className="flex flex-col space-y-1">
-              {mobileNavLinks.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-lg text-base font-bold text-zinc-200 hover:text-pak-black hover:bg-pak-yellow transition-colors cursor-pointer"
-                >
-                  {link.label}
-                </Link>
-              ))}
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2, ease: "easeInOut" }}
+              className="lg:hidden bg-pak-black border-t border-zinc-800 px-4 pt-3 pb-6 overflow-hidden"
+            >
+              <div className="flex flex-col space-y-1">
+                {mobileNavLinks.map((link) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="px-3 py-2.5 rounded-lg text-base font-bold text-zinc-200 hover:text-pak-black hover:bg-pak-yellow transition-colors cursor-pointer"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
 
-              <div className="pt-4 border-t border-zinc-800 flex flex-col gap-2">
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    openReservationModal();
-                  }}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 text-pak-yellow font-extrabold py-2.5 px-4 rounded-xl border border-amber-500/40 cursor-pointer"
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>Reserve a Table (ID Required)</span>
-                </button>
+                <div className="pt-4 border-t border-zinc-800 flex flex-col gap-2">
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      openReservationModal();
+                    }}
+                    className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 text-pak-yellow font-extrabold py-2.5 px-4 rounded-xl border border-amber-500/40 cursor-pointer"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span>Reserve a Table (ID Required)</span>
+                  </button>
 
-                <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    openScanModal(0);
-                  }}
-                  className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold py-2.5 px-4 rounded-xl cursor-pointer"
-                >
-                  <FileText className="w-4 h-4 text-pak-yellow" />
-                  <span>View Original Menu Cards</span>
-                </button>
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      openScanModal(0);
+                    }}
+                    className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold py-2.5 px-4 rounded-xl cursor-pointer"
+                  >
+                    <FileText className="w-4 h-4 text-pak-yellow" />
+                    <span>View Original Menu Cards</span>
+                  </button>
 
-                <a
-                  href={STORE_INFO.messengerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 bg-pak-yellow text-pak-black font-extrabold py-2.5 px-4 rounded-xl cursor-pointer"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span>Message Us on Facebook</span>
-                </a>
+                  <a
+                    href={STORE_INFO.messengerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 bg-pak-yellow text-pak-black font-extrabold py-2.5 px-4 rounded-xl cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Message Us on Facebook</span>
+                  </a>
 
-                <div className="mt-2 text-center text-xs text-zinc-400 flex items-center justify-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-pak-yellow" />
-                  <span>San Jose de Buenavista, Antique</span>
+                  <div className="mt-2 text-center text-xs text-zinc-400 flex items-center justify-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-pak-yellow" />
+                    <span>San Jose de Buenavista, Antique</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </nav>
     </header>
   );

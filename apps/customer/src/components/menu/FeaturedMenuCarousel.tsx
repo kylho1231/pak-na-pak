@@ -421,7 +421,17 @@ export default function FeaturedMenuCarousel() {
             initial="enter"
             animate="center"
             exit="exit"
-            className="w-full"
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.2}
+            onDragEnd={(_, info) => {
+              if (info.offset.x < -40 || info.velocity.x < -250) {
+                nextSlide();
+              } else if (info.offset.x > 40 || info.velocity.x > 250) {
+                prevSlide();
+              }
+            }}
+            className="w-full cursor-grab active:cursor-grabbing"
           >
             <div className="bg-white rounded-3xl border border-zinc-200/90 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-0 relative group">
               {/* Visual Media Column (5 cols) with Parallax Float */}
@@ -596,6 +606,22 @@ export default function FeaturedMenuCarousel() {
             />
           );
         })}
+      </div>
+
+      {/* Autoplay Progress Timer Bar */}
+      <div className="max-w-xs mx-auto mt-3.5 px-4">
+        <div className="h-1 bg-zinc-200/80 rounded-full overflow-hidden">
+          <motion.div
+            key={currentIndex + (isPlaying && !isHovered && !isFocused && !shouldReduceMotion ? "-play" : "-pause")}
+            initial={{ width: "0%" }}
+            animate={{ width: isPlaying && !isHovered && !isFocused && !shouldReduceMotion ? "100%" : "0%" }}
+            transition={{
+              duration: 4.8,
+              ease: "linear",
+            }}
+            className="h-full bg-pak-yellow rounded-full"
+          />
+        </div>
       </div>
     </div>
   );

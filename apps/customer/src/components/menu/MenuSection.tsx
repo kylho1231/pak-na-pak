@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Search,
   Flame,
@@ -39,6 +40,7 @@ export default function MenuSection() {
   const [activeCategory, setActiveCategory] = useState<MenuCategoryId>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [priceFilter, setPriceFilter] = useState<"all" | "under-100" | "unli" | "bundles">("all");
+  const shouldReduceMotion = useReducedMotion();
 
   // Calculate count of items per category for category badges
   const categoryCounts = useMemo(() => {
@@ -159,12 +161,19 @@ export default function MenuSection() {
                   key={p.id}
                   type="button"
                   onClick={() => setPriceFilter(p.id)}
-                  className={`inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2 rounded-xl border whitespace-nowrap transition-all duration-150 cursor-pointer min-h-[44px] ${
+                  className={`relative inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2 rounded-xl border whitespace-nowrap transition-colors cursor-pointer min-h-[44px] z-10 ${
                     isActive
-                      ? "bg-pak-black text-white border-pak-black shadow-sm"
+                      ? "text-white border-pak-black shadow-sm font-black"
                       : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100 hover:text-black"
                   }`}
                 >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeQuickFilterPill"
+                      className="absolute inset-0 bg-pak-black rounded-xl shadow-sm z-[-1]"
+                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                    />
+                  )}
                   <Icon
                     className={`w-3.5 h-3.5 shrink-0 ${
                       isActive ? "text-pak-yellow" : "text-zinc-500"
@@ -192,12 +201,19 @@ export default function MenuSection() {
                     setActiveCategory(cat.id);
                     setSearchQuery("");
                   }}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all duration-150 cursor-pointer shrink-0 min-h-[44px] ${
+                  className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-colors cursor-pointer shrink-0 min-h-[44px] z-10 ${
                     isActive
-                      ? "bg-pak-yellow text-pak-black shadow-md scale-[1.02] ring-2 ring-pak-yellow/50"
+                      ? "text-pak-black font-black"
                       : "bg-white text-zinc-700 hover:text-pak-black hover:bg-zinc-100 border border-zinc-200 shadow-2xs"
                   }`}
                 >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeCategoryPill"
+                      className="absolute inset-0 bg-pak-yellow rounded-xl shadow-md z-[-1] ring-2 ring-pak-yellow/50"
+                      transition={{ type: "spring", stiffness: 340, damping: 30 }}
+                    />
+                  )}
                   <span>{cat.label}</span>
                   {count > 0 && (
                     <span
@@ -270,11 +286,29 @@ export default function MenuSection() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
-            {filteredItems.map((item) => (
-              <MenuCard key={item.id} item={item} />
-            ))}
-          </div>
+          <motion.div
+            layout={!shouldReduceMotion}
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredItems.map((item) => (
+                <motion.div
+                  key={item.id}
+                  layout={!shouldReduceMotion}
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { duration: 0.22, ease: "easeOut" }
+                  }
+                >
+                  <MenuCard item={item} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
     </section>

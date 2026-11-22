@@ -139,16 +139,23 @@ export default function MenuCard({ item }: MenuCardProps) {
             type="button"
             onClick={handleAction}
             disabled={!item.inStock}
-            className={`w-full flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl font-extrabold text-xs transition-all duration-150 cursor-pointer min-h-[44px] ${
+            className={`w-full group/btn relative overflow-hidden flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl font-extrabold text-xs transition-all duration-200 cursor-pointer min-h-[44px] active:scale-[0.97] ${
               item.inStock
-                ? "bg-pak-black hover:bg-zinc-850 text-white hover:text-pak-yellow active:scale-98 shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+                ? "bg-pak-black hover:bg-zinc-850 text-white hover:text-pak-yellow shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                 : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
             }`}
           >
+            {/* Shimmer sweep on hover */}
+            {item.inStock && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -translate-x-full group-hover/btn:translate-x-full duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none transition-transform"
+              />
+            )}
             {isCustomizable ? (
-              <SlidersHorizontal className="w-3.5 h-3.5 text-pak-yellow shrink-0" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:rotate-12 transition-transform duration-200" />
             ) : (
-              <Bike className="w-3.5 h-3.5 text-pak-yellow shrink-0" />
+              <Bike className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:translate-x-1 transition-transform duration-200" />
             )}
             <span className="truncate">
               {item.inStock
