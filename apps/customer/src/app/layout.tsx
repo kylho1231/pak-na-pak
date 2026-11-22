@@ -82,7 +82,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-pak-cream text-pak-black font-body antialiased flex flex-col selection:bg-pak-yellow selection:text-pak-black w-full max-w-full overflow-x-hidden relative">
         <CartProvider>
           <Navbar />
-          <main className="flex-1 w-full max-w-full overflow-x-hidden">{children}</main>
+          <main className="flex-1 w-full max-w-full overflow-x-hidden pb-24 sm:pb-28">{children}</main>
           <Footer />
           <StickyMobileBar />
           <OrderDrawer />

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion, AnimatePresence, useReducedMotion, type Variants } from "framer-motion";
 import {
   Flame,
   Bike,
@@ -11,7 +12,6 @@ import {
   Award,
   SlidersHorizontal,
   LayoutGrid,
-  Layers,
 } from "lucide-react";
 import { MENU_ITEMS } from "@pak-na-pak/shared";
 import type { MenuItem } from "@pak-na-pak/shared";
@@ -29,9 +29,36 @@ const RANK_BADGES = [
   "#6 Loaded Cheesy Hit",
 ];
 
+const SPRING_TRANSITION = {
+  type: "spring",
+  stiffness: 320,
+  damping: 28,
+} as const;
+
+const gridContainerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.04,
+    },
+  },
+};
+
+const gridCardVariants: Variants = {
+  hidden: { opacity: 0, y: 16, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: SPRING_TRANSITION,
+  },
+};
+
 export default function BestSellersSection() {
   const { openCustomizer, openDeliveryModal } = useCart();
   const [viewMode, setViewMode] = useState<"carousel" | "grid">("carousel");
+  const shouldReduceMotion = useReducedMotion();
 
   // Get best sellers
   const bestSellers = MENU_ITEMS.filter((item) => item.isBestSeller).slice(0, 6);
@@ -78,33 +105,51 @@ export default function BestSellersSection() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3">
-            {/* View Mode Toggle: 3D Carousel vs Grid */}
-            <div className="inline-flex bg-zinc-200/90 p-1 rounded-2xl border border-zinc-300/80 shadow-inner">
+            {/* Animated View Mode Switcher with Framer Motion layoutId */}
+            <div className="inline-flex bg-zinc-200/90 p-1.5 rounded-2xl border border-zinc-300/80 shadow-inner relative">
               <button
                 type="button"
                 onClick={() => setViewMode("carousel")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer min-h-[40px] ${
-                  viewMode === "carousel"
-                    ? "bg-pak-black text-white shadow-md scale-[1.02]"
-                    : "text-zinc-700 hover:text-black hover:bg-zinc-300/60"
+                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[40px] flex items-center gap-1.5 z-10 ${
+                  viewMode === "carousel" ? "text-white" : "text-zinc-700 hover:text-black"
                 }`}
                 aria-pressed={viewMode === "carousel"}
               >
-                <Sparkles className="w-3.5 h-3.5 text-pak-yellow" />
+                {viewMode === "carousel" && (
+                  <motion.div
+                    layoutId="activeViewTab"
+                    className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
+                    transition={SPRING_TRANSITION}
+                  />
+                )}
+                <Sparkles
+                  className={`w-3.5 h-3.5 ${
+                    viewMode === "carousel" ? "text-pak-yellow fill-pak-yellow" : "text-zinc-500"
+                  }`}
+                />
                 <span>3D Carousel</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer min-h-[40px] ${
-                  viewMode === "grid"
-                    ? "bg-pak-black text-white shadow-md scale-[1.02]"
-                    : "text-zinc-700 hover:text-black hover:bg-zinc-300/60"
+                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[40px] flex items-center gap-1.5 z-10 ${
+                  viewMode === "grid" ? "text-white" : "text-zinc-700 hover:text-black"
                 }`}
                 aria-pressed={viewMode === "grid"}
               >
-                <LayoutGrid className="w-3.5 h-3.5 text-zinc-400" />
+                {viewMode === "grid" && (
+                  <motion.div
+                    layoutId="activeViewTab"
+                    className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
+                    transition={SPRING_TRANSITION}
+                  />
+                )}
+                <LayoutGrid
+                  className={`w-3.5 h-3.5 ${
+                    viewMode === "grid" ? "text-pak-yellow" : "text-zinc-500"
+                  }`}
+                />
                 <span>Grid View</span>
               </button>
             </div>
@@ -120,116 +165,137 @@ export default function BestSellersSection() {
         </div>
 
         {/* View Mode 1: 3D Carousel View */}
-        {viewMode === "carousel" ? (
-          <div className="animate-fadeIn">
-            <FeaturedMenuCarousel />
-          </div>
-        ) : (
-          /* View Mode 2: 6 Grid Cards with 3D Tilt */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 animate-fadeIn">
-            {bestSellers.map((item, index) => {
-              const isCustomizable =
-                Boolean(item.hasFlavorSelection) ||
-                Boolean(item.hasPastaSelection) ||
-                Boolean(item.sauceOptions && item.sauceOptions.length > 0);
+        <AnimatePresence mode="wait">
+          {viewMode === "carousel" ? (
+            <motion.div
+              key="carousel-view"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={SPRING_TRANSITION}
+            >
+              <FeaturedMenuCarousel />
+            </motion.div>
+          ) : (
+            /* View Mode 2: Staggered Grid Cards with 3D Tilt */
+            <motion.div
+              key="grid-view"
+              variants={gridContainerVariants}
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+            >
+              {bestSellers.map((item, index) => {
+                const isCustomizable =
+                  Boolean(item.hasFlavorSelection) ||
+                  Boolean(item.hasPastaSelection) ||
+                  Boolean(item.sauceOptions && item.sauceOptions.length > 0);
 
-              return (
-                <ThreeDTiltCard
-                  key={item.id}
-                  maxRotation={7}
-                  scaleOnHover={1.02}
-                  className="h-full"
-                >
-                  <div className="group bg-white rounded-3xl overflow-hidden border border-zinc-200 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between h-full">
-                    <div>
-                      {/* Image & Badges Container */}
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-80" />
+                return (
+                  <motion.div key={item.id} variants={gridCardVariants} className="h-full">
+                    <ThreeDTiltCard
+                      maxRotation={7}
+                      scaleOnHover={1.02}
+                      className="h-full"
+                    >
+                      <div className="group bg-white rounded-3xl overflow-hidden border border-zinc-200 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between h-full">
+                        <div>
+                          {/* Image & Badges Container */}
+                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100">
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              fill
+                              className="object-cover group-hover:scale-105 group-hover:-translate-y-1 transition-transform duration-500 ease-out"
+                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent opacity-80" />
 
-                        {/* Rank Badge */}
-                        <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                          <span className="bg-pak-black/90 backdrop-blur-xs text-pak-yellow font-black text-[11px] uppercase tracking-wider px-3 py-1 rounded-full shadow-md flex items-center gap-1 border border-pak-yellow/40">
-                            <Award className="w-3.5 h-3.5 text-pak-yellow" />
-                            <span>{RANK_BADGES[index] || `#${index + 1} Best Seller`}</span>
-                          </span>
-                        </div>
+                            {/* Rank Badge */}
+                            <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                              <span className="bg-pak-black/90 backdrop-blur-xs text-pak-yellow font-black text-[11px] uppercase tracking-wider px-3 py-1 rounded-full shadow-md flex items-center gap-1 border border-pak-yellow/40">
+                                <Award className="w-3.5 h-3.5 text-pak-yellow" />
+                                <span>{RANK_BADGES[index] || `#${index + 1} Best Seller`}</span>
+                              </span>
+                            </div>
 
-                        {/* Portion tag */}
-                        {item.portion && (
-                          <span className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-white/10">
-                            {item.portion}
-                          </span>
-                        )}
-                      </div>
+                            {/* Portion tag */}
+                            {item.portion && (
+                              <span className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-white/10">
+                                {item.portion}
+                              </span>
+                            )}
+                          </div>
 
-                      {/* Card Content */}
-                      <div className="p-5 sm:p-6 space-y-2.5">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-display font-black text-xl text-pak-black leading-snug group-hover:text-amber-700 transition-colors">
-                            {item.name}
-                          </h3>
-                          <div className="text-right shrink-0">
-                            <span className="font-display font-black text-2xl text-pak-black">
-                              ₱{item.price}
-                            </span>
+                          {/* Card Content */}
+                          <div className="p-5 sm:p-6 space-y-2.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <h3 className="font-display font-black text-xl text-pak-black leading-snug group-hover:text-amber-700 transition-colors">
+                                {item.name}
+                              </h3>
+                              <div className="text-right shrink-0">
+                                <span className="font-display font-black text-2xl text-pak-black">
+                                  ₱{item.price}
+                                </span>
+                              </div>
+                            </div>
+
+                            <p className="text-xs sm:text-sm text-zinc-600 line-clamp-2 leading-relaxed font-medium">
+                              {item.description}
+                            </p>
+
+                            {/* Inclusions or flavor tags */}
+                            {item.hasFlavorSelection && (
+                              <div className="pt-1">
+                                <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-200">
+                                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                                  <span>Choice of 12 Glaze Flavors</span>
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
 
-                        <p className="text-xs sm:text-sm text-zinc-600 line-clamp-2 leading-relaxed">
-                          {item.description}
-                        </p>
+                        {/* Action Button with Sheen Sweep */}
+                        <div className="p-5 sm:p-6 pt-0">
+                          <motion.button
+                            type="button"
+                            onClick={() => handleItemClick(item)}
+                            disabled={!item.inStock}
+                            whileHover={{ scale: 1.01 }}
+                            whileTap={{ scale: 0.97 }}
+                            className={`relative w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer min-h-[44px] overflow-hidden group shadow-md ${
+                              item.inStock
+                                ? "bg-pak-black hover:bg-zinc-850 text-white hover:text-pak-yellow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+                                : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                            }`}
+                          >
+                            {/* Animated Sheen Sweep */}
+                            <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
-                        {/* Inclusions or flavor tags */}
-                        {item.hasFlavorSelection && (
-                          <div className="pt-1">
-                            <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-200">
-                              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                              <span>Choice of 12 Glaze Flavors</span>
+                            {isCustomizable ? (
+                              <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0 group-hover:rotate-45 transition-transform" />
+                            ) : (
+                              <Bike className="w-4 h-4 text-pak-yellow shrink-0 group-hover:translate-x-1 transition-transform" />
+                            )}
+                            <span className="truncate relative z-10">
+                              {item.inStock
+                                ? isCustomizable
+                                  ? "Select Glaze & Order via Rider"
+                                  : `Order via Rider • ₱${item.price}`
+                                : "Sold Out Today"}
                             </span>
-                          </div>
-                        )}
+                          </motion.button>
+                        </div>
                       </div>
-                    </div>
-
-                    {/* Action Button */}
-                    <div className="p-5 sm:p-6 pt-0">
-                      <button
-                        type="button"
-                        onClick={() => handleItemClick(item)}
-                        disabled={!item.inStock}
-                        className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm transition-all duration-150 cursor-pointer min-h-[44px] ${
-                          item.inStock
-                            ? "bg-pak-black hover:bg-zinc-850 text-white hover:text-pak-yellow shadow-md active:scale-98 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
-                            : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
-                        }`}
-                      >
-                        {isCustomizable ? (
-                          <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0" />
-                        ) : (
-                          <Bike className="w-4 h-4 text-pak-yellow shrink-0" />
-                        )}
-                        <span className="truncate">
-                          {item.inStock
-                            ? isCustomizable
-                              ? "Select Glaze & Order via Rider"
-                              : `Order via Rider • ₱${item.price}`
-                            : "Sold Out Today"}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </ThreeDTiltCard>
-              );
-            })}
-          </div>
-        )}
+                    </ThreeDTiltCard>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

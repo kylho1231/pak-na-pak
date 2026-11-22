@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
   Bot,
@@ -104,40 +105,52 @@ export default function PakAiAssistant() {
 
   return (
     <>
-      {/* Floating Launcher Button */}
-      <button
+      {/* Floating Launcher Button with Responsive Morph & Tactile Spring Feedback */}
+      <motion.button
         type="button"
         onClick={() => setIsOpen(true)}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
         aria-label="Open Pak AI Food Assistant"
-        className="fixed bottom-20 right-3 sm:bottom-28 sm:right-6 z-30 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold px-3 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-2xl border-2 border-black flex items-center gap-2 sm:gap-2.5 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-black"
+        className="fixed bottom-20 right-3 sm:bottom-28 sm:right-6 z-30 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold w-12 h-12 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full shadow-2xl border-2 border-black flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 transition-shadow cursor-pointer focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-black"
       >
-        <div className="relative">
+        <div className="relative flex items-center justify-center">
           <Bot className="w-5 h-5 text-pak-black stroke-[2.5]" />
           <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-500 rounded-full border border-black animate-pulse" />
         </div>
         <span className="font-display font-black text-xs sm:text-sm tracking-tight hidden sm:inline">
           Ask Pak AI Matcher
         </span>
-        <span className="bg-black text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full">
-          Gemini
+        <span className="hidden sm:inline-flex items-center gap-1 bg-black text-white text-[10px] font-black uppercase px-2 py-0.5 rounded-full shadow-inner">
+          <Sparkles className="w-2.5 h-2.5 text-pak-yellow animate-pulse" />
+          <span>Gemini</span>
         </span>
-      </button>
+      </motion.button>
 
-      {/* Accessible Dialog Modal */}
-      {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pak-ai-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-fade-in overscroll-contain"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsOpen(false);
-          }}
-        >
-          <div
-            ref={modalRef}
-            className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl border-2 border-zinc-900 overflow-hidden overscroll-contain"
+      {/* Accessible Dialog Modal with Snappy Spring Entrance */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pak-ai-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs overscroll-contain"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsOpen(false);
+            }}
           >
+            <motion.div
+              ref={modalRef}
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              transition={{ type: "spring", stiffness: 320, damping: 28 }}
+              className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl border-2 border-zinc-900 overflow-hidden overscroll-contain"
+            >
             {/* Modal Header */}
             <div className="bg-pak-yellow px-5 py-4 border-b-2 border-pak-black flex items-center justify-between text-pak-black">
               <div className="flex items-center gap-2.5">
@@ -354,9 +367,10 @@ export default function PakAiAssistant() {
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
