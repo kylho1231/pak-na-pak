@@ -19,6 +19,7 @@ import {
 import { STORE_INFO } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
 import { MENU_ITEMS } from "@pak-na-pak/shared";
+import ThreeDTiltCard from "@/components/ui/ThreeDTiltCard";
 
 interface ShowcaseDish {
   id: string;
@@ -176,11 +177,12 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right Visual Showcase (5 cols) */}
+          {/* Right Visual Showcase (5 cols) with 3D Motion */}
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Outer Golden Border Card */}
-              <div className="relative rounded-3xl p-2 sm:p-2.5 bg-gradient-to-b from-pak-yellow via-amber-400 to-amber-600 shadow-2xl shadow-pak-yellow/20">
+              <ThreeDTiltCard maxRotation={8} glareEffect={true} scaleOnHover={1.01}>
+                {/* Outer Golden Border Card */}
+                <div className="relative rounded-3xl p-2 sm:p-2.5 bg-gradient-to-b from-pak-yellow via-amber-400 to-amber-600 shadow-2xl shadow-pak-yellow/20">
                 <div className="relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 aspect-[4/4.8]">
                   <Image
                     src={activeDish.image}
@@ -276,6 +278,7 @@ export default function HeroSection() {
                   </div>
                 </div>
               </div>
+            </ThreeDTiltCard>
 
               {/* Floating Highlight Sticker: 12 Flavors */}
               <div className="absolute -bottom-4 left-2 sm:-bottom-5 sm:-left-6 bg-white text-pak-black p-2.5 sm:p-3.5 rounded-2xl shadow-xl border-2 border-pak-yellow flex items-center gap-2.5 sm:gap-3">
