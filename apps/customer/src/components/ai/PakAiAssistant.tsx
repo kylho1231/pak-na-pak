@@ -18,7 +18,9 @@ import {
   Zap,
   Users,
   Utensils,
+  Calendar,
 } from "lucide-react";
+import { resolveSamgyupSetCode } from "@pak-na-pak/shared";
 import { AiRecommendationResult } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
@@ -37,7 +39,7 @@ export default function PakAiAssistant() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<AiRecommendationResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const { openDeliveryModal } = useCart();
+  const { openDeliveryModal, openReservationModal } = useCart();
   const modalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -82,6 +84,20 @@ export default function PakAiAssistant() {
   };
 
   const handleDispatchMeals = (res: AiRecommendationResult) => {
+    const samgyupMeal = res.recommendedMeals.find(
+      (m) => m.category === "samgyupsal" || m.id.startsWith("samgyup")
+    );
+
+    if (samgyupMeal) {
+      setIsOpen(false);
+      openReservationModal(
+        "san-jose",
+        "Unlimited Samgyupsal Grill",
+        resolveSamgyupSetCode(samgyupMeal.id || samgyupMeal.name)
+      );
+      return;
+    }
+
     openDeliveryModal({
       items: res.recommendedMeals.map((m) => ({
         name: m.name,
@@ -310,53 +326,75 @@ export default function PakAiAssistant() {
                   </div>
 
                   {/* Pricing & Savings Breakdown */}
-                  <div className="bg-amber-50/80 rounded-2xl p-4 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
-                        Calculated Combo Total
-                      </span>
-                      <span className="font-display font-black text-2xl text-zinc-900">
-                        ₱{result.totalPrice}
-                      </span>
-                      {result.savingsNote && (
-                        <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-1 mt-0.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
-                          <span>{result.savingsNote}</span>
-                        </span>
-                      )}
-                    </div>
+                  {(() => {
+                    const hasSamgyupMeal = result.recommendedMeals.some(
+                      (m) => m.category === "samgyupsal" || m.id.startsWith("samgyup")
+                    );
+                    return (
+                      <>
+                        <div className="bg-amber-50/80 rounded-2xl p-4 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <span className="text-[10px] font-black uppercase tracking-wider text-amber-800 block">
+                              Calculated Combo Total
+                            </span>
+                            <span className="font-display font-black text-2xl text-zinc-900">
+                              ₱{result.totalPrice}
+                            </span>
+                            {result.savingsNote && (
+                              <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-1 mt-0.5">
+                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                                <span>{result.savingsNote}</span>
+                              </span>
+                            )}
+                          </div>
 
-                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                      <button
-                        type="button"
-                        onClick={() => handleDispatchMeals(result)}
-                        className="bg-black hover:bg-zinc-800 text-pak-yellow font-extrabold text-xs px-4 py-2.5 rounded-xl shadow cursor-pointer transition-transform active:scale-95 flex items-center justify-center gap-1.5"
-                      >
-                        <Bike className="w-4 h-4 text-pak-yellow" />
-                        <span>Order via Courier</span>
-                      </button>
+                          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                            <button
+                              type="button"
+                              onClick={() => handleDispatchMeals(result)}
+                              className="bg-black hover:bg-zinc-800 text-pak-yellow font-extrabold text-xs px-4 py-2.5 rounded-xl shadow cursor-pointer transition-transform active:scale-95 flex items-center justify-center gap-1.5 min-h-[44px]"
+                            >
+                              {hasSamgyupMeal ? (
+                                <>
+                                  <Calendar className="w-4 h-4 text-pak-yellow" aria-hidden="true" />
+                                  <span>Reserve Table (Set A/B/C)</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Bike className="w-4 h-4 text-pak-yellow" aria-hidden="true" />
+                                  <span>Order via Courier</span>
+                                </>
+                              )}
+                            </button>
 
-                      {result.recommendedCourier?.url && (
-                        <a
-                          href={result.recommendedCourier.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1"
-                        >
-                          <span>{result.recommendedCourier.name}</span>
-                          <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                            {result.recommendedCourier?.url && (
+                              <a
+                                href={result.recommendedCourier.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition-colors flex items-center justify-center gap-1 min-h-[44px]"
+                              >
+                                <span>{result.recommendedCourier.name}</span>
+                                <ExternalLink className="w-3.5 h-3.5 text-zinc-500" aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        </div>
 
-                  {/* Courier Delivery Advice */}
-                  {result.recommendedCourier?.tip && (
-                    <div className="flex items-start gap-2 text-[11px] text-zinc-500 bg-zinc-100 p-2.5 rounded-xl">
-                      <Bike className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" />
-                      <span>{result.recommendedCourier.tip}</span>
-                    </div>
-                  )}
+                        {/* Courier / Dine-In Reservation Advice */}
+                        {result.recommendedCourier?.tip && (
+                          <div className="flex items-start gap-2 text-[11px] text-zinc-500 bg-zinc-100 p-2.5 rounded-xl">
+                            {hasSamgyupMeal ? (
+                              <Calendar className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" aria-hidden="true" />
+                            ) : (
+                              <Bike className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" aria-hidden="true" />
+                            )}
+                            <span>{result.recommendedCourier.tip}</span>
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               )}
             </div>

@@ -31,6 +31,12 @@ import {
 import confetti from "canvas-confetti";
 import { useCart } from "@/context/CartContext";
 import { STORE_BRANCHES, STORE_INFO } from "@/data/storeData";
+import {
+  formatSamgyupDiningLabel,
+  getSamgyupSetDetail,
+  type SamgyupSetCode,
+} from "@pak-na-pak/shared";
+import SamgyupSetSelector from "@/components/reservation/SamgyupSetSelector";
 import { BranchInfo, TableReservationRecord } from "@/types";
 
 interface CustomerReview {
@@ -106,13 +112,23 @@ export default function LocationSection() {
   const { openReservationModal } = useCart();
 
   // Table Reservation Form State
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    fullName: string;
+    phone: string;
+    partySize: string;
+    date: string;
+    time: string;
+    diningType: string;
+    samgyupSet: SamgyupSetCode;
+    notes: string;
+  }>({
     fullName: "",
     phone: "",
     partySize: "4",
     date: "",
     time: "18:00",
     diningType: "samgyupsal",
+    samgyupSet: "Set B",
     notes: "",
   });
   const [isReserveSubmitted, setIsReserveSubmitted] = useState(false);
@@ -231,6 +247,14 @@ export default function LocationSection() {
     )}`;
     setReservationRefCode(ref);
 
+    const isSamgyupDining = formData.diningType === "samgyupsal";
+    const selectedSetDetail = getSamgyupSetDetail(formData.samgyupSet);
+    const diningPreferenceLabel = isSamgyupDining
+      ? formatSamgyupDiningLabel(formData.samgyupSet)
+      : formData.diningType === "unlimited"
+      ? "Unlimited Chicken & Rice Feast"
+      : "Ala Carte / Barkada Salo-Salo";
+
     const newRecord: TableReservationRecord = {
       id: `res-${Date.now()}`,
       referenceCode: ref,
@@ -241,7 +265,8 @@ export default function LocationSection() {
       partySize: `${formData.partySize} Persons`,
       date: formData.date || new Date().toISOString().split("T")[0],
       time: formData.time,
-      diningType: formData.diningType,
+      diningType: diningPreferenceLabel,
+      samgyupSet: isSamgyupDining ? selectedSetDetail.code : undefined,
       notes: formData.notes.trim() || undefined,
       idFileName: idFileName || "Government_ID.jpg",
       idFileSize,
@@ -269,12 +294,10 @@ export default function LocationSection() {
 📱 Contact: ${formData.phone}
 👥 Party Size: ${formData.partySize} pax
 📅 Date & Time: ${formData.date} at ${formData.time}
-🍽️ Dining Preference: ${
-      formData.diningType === "samgyupsal"
-        ? "Unlimited Samgyupsal Grill"
-        : formData.diningType === "unlimited"
-        ? "Unlimited Chicken & Rice Feast"
-        : "Ala Carte / Barkada Salo-Salo"
+🍽️ Dining Preference: ${diningPreferenceLabel}${
+      isSamgyupDining
+        ? `\n🔥 Samgyup Set: ${selectedSetDetail.code} — ${selectedSetDetail.tagline} (₱${selectedSetDetail.pricePerHead}/head)`
+        : ""
     }
 📝 Notes: ${formData.notes || "None"}
 🆔 Government ID: Uploaded & Verified (${idType} - ${idFileName})`;
@@ -807,6 +830,14 @@ export default function LocationSection() {
                           Ref: {reservationRefCode}
                         </div>
                       )}
+                      {formData.diningType === "samgyupsal" && (
+                        <div className="mt-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold bg-pak-yellow text-pak-black px-2.5 py-0.5 rounded-full">
+                            <Flame className="w-3 h-3" aria-hidden="true" />
+                            <span>Samgyupsal {formData.samgyupSet} Selected</span>
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     {idPreviewUrl && (
@@ -942,6 +973,16 @@ export default function LocationSection() {
                         })}
                       </div>
                     </div>
+
+                    {formData.diningType === "samgyupsal" && (
+                      <SamgyupSetSelector
+                        value={formData.samgyupSet}
+                        onChange={(code) =>
+                          setFormData({ ...formData, samgyupSet: code })
+                        }
+                        heading="Choose Samgyupsal Set (Dine-In Only)"
+                      />
+                    )}
 
                     <div className="space-y-1">
                       <label className="text-xs font-bold text-zinc-700 block">

@@ -14,8 +14,9 @@ import {
   Pause,
   Utensils,
   CheckCircle2,
+  Calendar,
 } from "lucide-react";
-import type { MenuItem, MenuCategoryId } from "@pak-na-pak/shared";
+import { resolveSamgyupSetCode, type MenuItem, type MenuCategoryId } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 
@@ -113,16 +114,16 @@ const FEATURED_DISHES: FeaturedDish[] = [
     name: "Unlimited Samgyupsal Feast (Set B)",
     tag: "Authentic Korean Grill",
     category: "samgyupsal",
-    price: 329,
-    origPrice: 379,
+    price: 299,
+    origPrice: 349,
     image: "/dishes/samgyup-table-spread.jpg",
     description:
       "All-you-can-eat tender pork belly, marinated beef cuts, and chicken fillets with 8 Korean banchan side dishes, warm melted cheese dip, and hot rice for 2 full hours.",
     inStock: true,
     portion: "Pork + Beef + 8 Sides + Melted Cheese",
-    badge: "2 Hrs All-You-Can-Eat",
+    badge: "2 Hrs All-You-Can-Eat • Dine-In Only",
     isBestSeller: true,
-    flavorHighlights: ["Gochujang Spicy", "Korean BBQ", "Garlic Sesame"],
+    flavorHighlights: ["Set A • ₱249/hd", "Set B • ₱299/hd", "Set C • ₱499/hd"],
   },
   {
     id: "cheesy-fries",
@@ -203,7 +204,7 @@ const contentItemVariants: Variants = {
 };
 
 export default function FeaturedMenuCarousel() {
-  const { openCustomizer, openDeliveryModal } = useCart();
+  const { openCustomizer, openDeliveryModal, openReservationModal } = useCart();
   const shouldReduceMotion = useReducedMotion();
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -272,6 +273,15 @@ export default function FeaturedMenuCarousel() {
   };
 
   const handleItemOrder = (dish: FeaturedDish) => {
+    if (dish.category === "samgyupsal") {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Samgyupsal Grill",
+        resolveSamgyupSetCode(dish.id)
+      );
+      return;
+    }
+
     const isCustomizable =
       Boolean(dish.hasFlavorSelection) ||
       Boolean(dish.hasPastaSelection) ||
@@ -312,6 +322,15 @@ export default function FeaturedMenuCarousel() {
   };
 
   const handleSelectFlavor = (dish: FeaturedDish, flavor: string) => {
+    if (dish.category === "samgyupsal") {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Samgyupsal Grill",
+        resolveSamgyupSetCode(flavor)
+      );
+      return;
+    }
+
     const isCustomizable =
       Boolean(dish.hasFlavorSelection) ||
       Boolean(dish.hasPastaSelection) ||
@@ -551,6 +570,12 @@ export default function FeaturedMenuCarousel() {
                   {/* Flavor Chips & Ingredients */}
                   <motion.div variants={contentItemVariants} className="space-y-2 pt-1">
                     <div className="flex flex-wrap gap-2 text-xs font-extrabold">
+                      {currentDish.category === "samgyupsal" && (
+                        <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-xl">
+                          <Calendar className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                          <span>Dine-In Only • Table Reservation (Set A / B / C)</span>
+                        </span>
+                      )}
                       {currentDish.hasFlavorSelection && (
                         <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-xl">
                           <Sparkles className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
@@ -566,13 +591,21 @@ export default function FeaturedMenuCarousel() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[11px] text-zinc-600 font-bold">Popular Flavors:</span>
+                      <span className="text-[11px] text-zinc-600 font-bold">
+                        {currentDish.category === "samgyupsal"
+                          ? "Choose Set (Dine-In Only):"
+                          : "Popular Flavors:"}
+                      </span>
                       {currentDish.flavorHighlights.map((flavor) => (
                         <button
                           key={flavor}
                           type="button"
                           onClick={() => handleSelectFlavor(currentDish, flavor)}
-                          title={`Click to order with ${flavor} glaze`}
+                          title={
+                            currentDish.category === "samgyupsal"
+                              ? `Reserve table with ${flavor}`
+                              : `Click to order with ${flavor} glaze`
+                          }
                           className="text-[11px] bg-zinc-100 hover:bg-amber-100 text-zinc-800 hover:text-amber-950 font-bold px-2.5 py-1.5 rounded-lg border border-zinc-200 hover:border-amber-300 transition-colors cursor-pointer active:scale-95 min-h-[34px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-600"
                         >
                           {flavor}
@@ -599,15 +632,19 @@ export default function FeaturedMenuCarousel() {
                     {/* Animated Shiny Sheen Sweep on Hover */}
                     <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
-                    {currentDish.hasFlavorSelection || currentDish.hasPastaSelection ? (
-                      <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0 stroke-[2.4] transition-transform duration-200 group-hover:rotate-45" />
+                    {currentDish.category === "samgyupsal" ? (
+                      <Calendar className="w-4 h-4 text-pak-yellow shrink-0 stroke-[2.4] transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
+                    ) : currentDish.hasFlavorSelection || currentDish.hasPastaSelection ? (
+                      <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0 stroke-[2.4] transition-transform duration-200 group-hover:rotate-45" aria-hidden="true" />
                     ) : (
-                      <Bike className="w-4 h-4 text-pak-yellow shrink-0 stroke-[2.4] transition-transform duration-200 group-hover:translate-x-1" />
+                      <Bike className="w-4 h-4 text-pak-yellow shrink-0 stroke-[2.4] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
                     )}
 
                     <span className="relative z-10">
                       {currentDish.inStock
-                        ? currentDish.hasFlavorSelection || currentDish.hasPastaSelection
+                        ? currentDish.category === "samgyupsal"
+                          ? `Reserve Table (Pick Set A/B/C) • ₱${currentDish.price}/hd`
+                          : currentDish.hasFlavorSelection || currentDish.hasPastaSelection
                           ? `Customize Glaze & Order • ₱${currentDish.price}`
                           : `Order via Delivery Rider • ₱${currentDish.price}`
                         : "Sold Out Today"}

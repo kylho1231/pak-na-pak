@@ -12,8 +12,9 @@ import {
   Award,
   SlidersHorizontal,
   LayoutGrid,
+  Calendar,
 } from "lucide-react";
-import { MENU_ITEMS } from "@pak-na-pak/shared";
+import { MENU_ITEMS, resolveSamgyupSetCode } from "@pak-na-pak/shared";
 import type { MenuItem } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
@@ -56,7 +57,7 @@ const gridCardVariants: Variants = {
 };
 
 export default function BestSellersSection() {
-  const { openCustomizer, openDeliveryModal } = useCart();
+  const { openCustomizer, openDeliveryModal, openReservationModal } = useCart();
   const [viewMode, setViewMode] = useState<"carousel" | "grid">("carousel");
   const shouldReduceMotion = useReducedMotion();
 
@@ -64,6 +65,15 @@ export default function BestSellersSection() {
   const bestSellers = MENU_ITEMS.filter((item) => item.isBestSeller).slice(0, 6);
 
   const handleItemClick = (item: MenuItem) => {
+    if (item.category === "samgyupsal") {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Samgyupsal Grill",
+        resolveSamgyupSetCode(item.id)
+      );
+      return;
+    }
+
     if (
       item.hasFlavorSelection ||
       item.hasPastaSelection ||
@@ -191,6 +201,7 @@ export default function BestSellersSection() {
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
             >
               {bestSellers.map((item, index) => {
+                const isSamgyupsal = item.category === "samgyupsal";
                 const isCustomizable =
                   Boolean(item.hasFlavorSelection) ||
                   Boolean(item.hasPastaSelection) ||
@@ -253,8 +264,16 @@ export default function BestSellersSection() {
                             {item.hasFlavorSelection && (
                               <div className="pt-1">
                                 <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-200">
-                                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                                  <Sparkles className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
                                   <span>Choice of 12 Glaze Flavors</span>
+                                </span>
+                              </div>
+                            )}
+                            {isSamgyupsal && (
+                              <div className="pt-1">
+                                <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-200">
+                                  <Calendar className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                                  <span>Dine-In Only • Table Reservation (Set A / B / C)</span>
                                 </span>
                               </div>
                             )}
@@ -278,14 +297,18 @@ export default function BestSellersSection() {
                             {/* Animated Sheen Sweep */}
                             <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
-                            {isCustomizable ? (
-                              <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0 group-hover:rotate-45 transition-transform" />
+                            {isSamgyupsal ? (
+                              <Calendar className="w-4 h-4 text-pak-yellow shrink-0 group-hover:scale-110 transition-transform" aria-hidden="true" />
+                            ) : isCustomizable ? (
+                              <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0 group-hover:rotate-45 transition-transform" aria-hidden="true" />
                             ) : (
-                              <Bike className="w-4 h-4 text-pak-yellow shrink-0 group-hover:translate-x-1 transition-transform" />
+                              <Bike className="w-4 h-4 text-pak-yellow shrink-0 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                             )}
                             <span className="truncate relative z-10">
                               {item.inStock
-                                ? isCustomizable
+                                ? isSamgyupsal
+                                  ? `Reserve Table (${resolveSamgyupSetCode(item.id)}) • ₱${item.price}/hd`
+                                  : isCustomizable
                                   ? "Select Glaze & Order via Rider"
                                   : `Order via Rider • ₱${item.price}`
                                 : "Sold Out Today"}

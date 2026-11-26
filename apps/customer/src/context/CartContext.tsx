@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { CartItem, MenuItem } from "@/types";
+import { resolveSamgyupSetCode, type SamgyupSetCode } from "@pak-na-pak/shared";
 
 export interface DeliveryLiveLocation {
   lat: number;
@@ -67,8 +68,16 @@ interface CartContextType {
   closeDeliveryModal: () => void;
   // Table Reservation modal
   isReservationModalOpen: boolean;
-  reservationPrefill: { branch?: "san-jose" | "sibalom"; diningType?: string } | null;
-  openReservationModal: (branch?: "san-jose" | "sibalom", diningType?: string) => void;
+  reservationPrefill: {
+    branch?: "san-jose" | "sibalom";
+    diningType?: string;
+    samgyupSet?: SamgyupSetCode;
+  } | null;
+  openReservationModal: (
+    branch?: "san-jose" | "sibalom",
+    diningType?: string,
+    samgyupSet?: SamgyupSetCode
+  ) => void;
   closeReservationModal: () => void;
 }
 
@@ -97,6 +106,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [reservationPrefill, setReservationPrefill] = useState<{
     branch?: "san-jose" | "sibalom";
     diningType?: string;
+    samgyupSet?: SamgyupSetCode;
   } | null>(null);
 
   // Load from localStorage on mount
@@ -237,8 +247,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setIsDeliveryModalOpen(false);
   };
 
-  const openReservationModal = (branch?: "san-jose" | "sibalom", diningType?: string) => {
-    setReservationPrefill({ branch, diningType });
+  const openReservationModal = (
+    branch?: "san-jose" | "sibalom",
+    diningType?: string,
+    samgyupSet?: SamgyupSetCode
+  ) => {
+    const isSamgyup = diningType?.toLowerCase().includes("samgyup");
+    const normalizedDiningType = isSamgyup ? "Unlimited Samgyupsal Grill" : diningType;
+    const resolvedSet =
+      samgyupSet || (isSamgyup ? resolveSamgyupSetCode(diningType) : undefined);
+
+    setReservationPrefill({
+      branch,
+      diningType: normalizedDiningType,
+      samgyupSet: resolvedSet,
+    });
     setIsReservationModalOpen(true);
   };
 

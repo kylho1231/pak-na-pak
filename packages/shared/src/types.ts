@@ -67,9 +67,11 @@ export interface MenuItem {
   sideDishes?: string[];
 }
 
+export type SamgyupSetCode = "Set A" | "Set B" | "Set C";
+
 export interface SamgyupSetDetail {
   id: string;
-  code: "Set A" | "Set B" | "Set C";
+  code: SamgyupSetCode;
   pricePerHead: number;
   minPersons: number;
   timeLimit: string;
@@ -184,6 +186,7 @@ export interface TableReservationRecord {
   date: string;
   time: string;
   diningType: string;
+  samgyupSet?: SamgyupSetCode;
   notes?: string;
   idFileName: string;
   idFileSize?: string;

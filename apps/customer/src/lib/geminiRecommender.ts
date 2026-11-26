@@ -50,12 +50,12 @@ function generateAlgorithmicRecommendation(
       budget,
       savingsNote: "Dine-in exclusive with FREE pitcher of iced tea for every 2 persons!",
       recommendedCourier: {
-        id: DELIVERY_PARTNERS[0].id,
-        name: DELIVERY_PARTNERS[0].name,
+        id: "dine-in-reservation",
+        name: "Reserve via Messenger",
         url: `${STORE_INFO.messengerUrl}?text=${encodeURIComponent(
           `Hi Pak na Pak Antique! Gusto po sana namin magpa-reserve ng Samgyupsal Set B table for ${Math.max(2, pax)} pax.`
         )}`,
-        tip: "Dine-in recommended for Samgyupsal. Book via Messenger ahead of time to secure your table!",
+        tip: "Samgyupsal Set A (₱249), Set B (₱299) & Set C (₱499) are Dine-In Only (2 hours unlimited). Reserve a table and choose your Set!",
       },
       disclaimer: "Samgyupsal is strictly dine-in for 2 hours with no leftovers. Minimum 2 persons.",
     };
@@ -243,6 +243,7 @@ Your mission is to recommend the best and most "sulit" (great value/affordable) 
 You speak warm English with natural Filipino/Ilonggo flair (e.g. "Sulit!", "Busog sarap!", "Kaon ta!").
 Always recommend actual items from the provided menu with their exact prices.
 Always calculate the exact sum total of the items.
+Important rule: Unlimited Samgyupsal items (Set A ₱249, Set B ₱299, Set C ₱499, and Samgyup grill add-ons) are strictly DINE-IN ONLY and NEVER delivered via courier rider. When recommending Samgyupsal, instruct the customer to reserve a dine-in table and choose Set A, Set B, or Set C.
 Provide the response strictly in JSON matching the specified schema.`;
 
     const prompt = `Customer request: "${req.query}"
@@ -308,9 +309,15 @@ Return a JSON object with:
       const match = MENU_ITEMS.find((m) => m.id === rm.id) || MENU_ITEMS[0];
       return {
         ...rm,
+        category: rm.category || match.category,
         image: match.image,
       };
     });
+
+    const hasSamgyupMeal = hydratedMeals.some(
+      (meal: { category?: string; id?: string }) =>
+        meal.category === "samgyupsal" || (meal.id || "").startsWith("samgyup")
+    );
 
     const courierMatch =
       DELIVERY_PARTNERS.find((d) => d.name.toLowerCase().includes((parsed.recommendedCourier?.name || "").toLowerCase())) ||
@@ -324,12 +331,19 @@ Return a JSON object with:
       totalPrice: parsed.totalPrice || hydratedMeals.reduce((acc: number, m: any) => acc + m.price * (m.quantity || 1), 0),
       budget: req.budget,
       savingsNote: parsed.savingsNote,
-      recommendedCourier: {
-        id: courierMatch.id,
-        name: courierMatch.name,
-        url: courierMatch.facebookUrl,
-        tip: parsed.recommendedCourier?.tip || "Send them a message with your orders for fast pickup and delivery in San Jose.",
-      },
+      recommendedCourier: hasSamgyupMeal
+        ? {
+            id: "dine-in-reservation",
+            name: "Reserve via Messenger",
+            url: STORE_INFO.messengerUrl,
+            tip: "Samgyupsal Set A (₱249), Set B (₱299) & Set C (₱499) are Dine-In Only (2 hours unlimited). Reserve a table and pick your Set!",
+          }
+        : {
+            id: courierMatch.id,
+            name: courierMatch.name,
+            url: courierMatch.facebookUrl,
+            tip: parsed.recommendedCourier?.tip || "Send them a message with your orders for fast pickup and delivery in San Jose.",
+          },
       disclaimer: parsed.disclaimer || "Prices and availability subject to change.",
     };
   } catch (error) {

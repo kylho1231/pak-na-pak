@@ -27,6 +27,12 @@ import {
 import confetti from "canvas-confetti";
 import { useCart } from "@/context/CartContext";
 import { STORE_BRANCHES } from "@/data/storeData";
+import {
+  formatSamgyupDiningLabel,
+  getSamgyupSetDetail,
+  type SamgyupSetCode,
+} from "@pak-na-pak/shared";
+import SamgyupSetSelector from "@/components/reservation/SamgyupSetSelector";
 import { BranchInfo, TableReservationRecord } from "@/types";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
@@ -74,6 +80,7 @@ export default function TableReservationModal() {
   const [time, setTime] = useState("06:00 PM (Dinner Rush)");
   const [partySize, setPartySize] = useState("4 Persons");
   const [diningType, setDiningType] = useState("Unlimited Samgyupsal Grill");
+  const [samgyupSet, setSamgyupSet] = useState<SamgyupSetCode>("Set B");
   const [notes, setNotes] = useState("");
 
   // Government ID upload state
@@ -100,13 +107,16 @@ export default function TableReservationModal() {
     initialFocusRef: closeBtnRef,
   });
 
-  // Sync prefilled values from callers (e.g. Samgyup showcase)
+  // Sync prefilled values from callers (e.g. Samgyup showcase or menu cards)
   useEffect(() => {
     if (reservationPrefill?.branch) {
       setSelectedBranchId(reservationPrefill.branch);
     }
     if (reservationPrefill?.diningType) {
       setDiningType(reservationPrefill.diningType);
+    }
+    if (reservationPrefill?.samgyupSet) {
+      setSamgyupSet(reservationPrefill.samgyupSet);
     }
     // Set default date to today
     const today = new Date().toISOString().split("T")[0];
@@ -174,6 +184,8 @@ export default function TableReservationModal() {
       1000 + Math.random() * 9000
     )}`;
 
+    const isSamgyupDining = diningType === "Unlimited Samgyupsal Grill";
+
     const newRecord: TableReservationRecord = {
       id: `res-${Date.now()}`,
       referenceCode: refCode,
@@ -185,7 +197,10 @@ export default function TableReservationModal() {
       partySize,
       date,
       time,
-      diningType,
+      diningType: isSamgyupDining
+        ? formatSamgyupDiningLabel(samgyupSet)
+        : diningType,
+      samgyupSet: isSamgyupDining ? samgyupSet : undefined,
       notes: notes.trim() || undefined,
       idFileName,
       idFileSize,
@@ -235,6 +250,10 @@ export default function TableReservationModal() {
     msg += `⏰ TIME: ${rec.time}\n`;
     msg += `👥 NUMBER OF GUESTS: ${rec.partySize}\n`;
     msg += `🍽️ DINING PREFERENCE: ${rec.diningType}\n`;
+    if (rec.samgyupSet) {
+      const chosenSet = getSamgyupSetDetail(rec.samgyupSet);
+      msg += `🔥 SAMGYUP SET: ${chosenSet.code} — ${chosenSet.tagline} (₱${chosenSet.pricePerHead}/head)\n`;
+    }
     if (rec.notes) msg += `📝 SPECIAL REQUESTS / OCCASION: ${rec.notes}\n`;
     msg += `🆔 GOVERNMENT ID: Uploaded & Verified (${rec.idType} - ${rec.idFileName})\n\n`;
     msg += `👋 Hello Pak na Pak ${rec.branchName}! Magpapa-confirm po sana ako ng aming table reservation. Naka-ready na po ang aking Government ID details for verification. Paki-check po availability. Maraming salamat!`;
@@ -354,6 +373,12 @@ export default function TableReservationModal() {
                   <div>
                     <span className="text-zinc-500 block">Dining Type:</span>
                     <strong className="text-pak-black">{submittedRecord.diningType}</strong>
+                    {submittedRecord.samgyupSet && (
+                      <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-extrabold bg-pak-yellow text-pak-black px-2 py-0.5 rounded-full">
+                        <Flame className="w-3 h-3" aria-hidden="true" />
+                        <span>{submittedRecord.samgyupSet} Selected</span>
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -596,19 +621,24 @@ export default function TableReservationModal() {
                           key={opt.id}
                           type="button"
                           onClick={() => setDiningType(opt.id)}
-                          className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors flex items-center justify-center gap-1.5 min-h-[44px] ${
+                          aria-pressed={diningType === opt.id}
+                          className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors flex items-center justify-center gap-1.5 min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                             diningType === opt.id
                               ? "bg-pak-yellow text-pak-black border-pak-yellow font-extrabold shadow-2xs"
                               : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100"
                           }`}
                         >
-                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           <span>{opt.label}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
+
+                {diningType === "Unlimited Samgyupsal Grill" && (
+                  <SamgyupSetSelector value={samgyupSet} onChange={setSamgyupSet} />
+                )}
 
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-zinc-700 block">

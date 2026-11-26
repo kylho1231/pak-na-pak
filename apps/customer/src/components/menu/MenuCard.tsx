@@ -2,8 +2,8 @@
 
 import React from "react";
 import Image from "next/image";
-import { Bike, Sparkles, Flame, SlidersHorizontal, Utensils } from "lucide-react";
-import type { MenuItem } from "@pak-na-pak/shared";
+import { Bike, Sparkles, Flame, SlidersHorizontal, Utensils, Calendar } from "lucide-react";
+import { resolveSamgyupSetCode, type MenuItem } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 import ThreeDTiltCard from "@/components/ui/ThreeDTiltCard";
@@ -13,7 +13,11 @@ interface MenuCardProps {
 }
 
 export default function MenuCard({ item }: MenuCardProps) {
-  const { openCustomizer, openDeliveryModal } = useCart();
+  const { openCustomizer, openDeliveryModal, openReservationModal } = useCart();
+
+  const isSamgyupsal = item.category === "samgyupsal";
+  const isSamgyupSet = isSamgyupsal && item.id.startsWith("samgyup-set-");
+  const samgyupSetCode = resolveSamgyupSetCode(item.id);
 
   const isCustomizable =
     Boolean(item.hasFlavorSelection) ||
@@ -21,6 +25,15 @@ export default function MenuCard({ item }: MenuCardProps) {
     Boolean(item.sauceOptions && item.sauceOptions.length > 0);
 
   const handleAction = () => {
+    if (isSamgyupsal) {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Samgyupsal Grill",
+        samgyupSetCode
+      );
+      return;
+    }
+
     if (isCustomizable) {
       openCustomizer(item);
     } else {
@@ -112,6 +125,12 @@ export default function MenuCard({ item }: MenuCardProps) {
 
             {/* Customization Options Hints */}
             <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-extrabold">
+              {isSamgyupsal && (
+                <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md">
+                  <Calendar className="w-2.5 h-2.5 text-amber-700" aria-hidden="true" />
+                  <span>Dine-In Only • Table Reservation</span>
+                </span>
+              )}
               {item.hasFlavorSelection && (
                 <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md">
                   <Sparkles className="w-2.5 h-2.5 text-amber-600" />
@@ -152,14 +171,20 @@ export default function MenuCard({ item }: MenuCardProps) {
                 className="absolute inset-0 -translate-x-full group-hover/btn:translate-x-full duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none transition-transform"
               />
             )}
-            {isCustomizable ? (
-              <SlidersHorizontal className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:rotate-12 transition-transform duration-200" />
+            {isSamgyupsal ? (
+              <Calendar className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:scale-110 transition-transform duration-200" aria-hidden="true" />
+            ) : isCustomizable ? (
+              <SlidersHorizontal className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:rotate-12 transition-transform duration-200" aria-hidden="true" />
             ) : (
-              <Bike className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:translate-x-1 transition-transform duration-200" />
+              <Bike className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:translate-x-1 transition-transform duration-200" aria-hidden="true" />
             )}
             <span className="truncate">
               {item.inStock
-                ? isCustomizable
+                ? isSamgyupsal
+                  ? isSamgyupSet
+                    ? `Reserve Table (${samgyupSetCode}) • ₱${item.price}/hd`
+                    : "Reserve Samgyup Table (Dine-In)"
+                  : isCustomizable
                   ? "Select Glaze & Order"
                   : `Order via Rider • ₱${item.price}`
                 : "Unavailable Today"}

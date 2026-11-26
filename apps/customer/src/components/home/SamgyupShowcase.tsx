@@ -293,7 +293,7 @@ export default function SamgyupShowcase() {
                 <button
                   type="button"
                   onClick={() =>
-                    openReservationModal("san-jose", `Unlimited Samgyupsal ${currentSet.code}`)
+                    openReservationModal("san-jose", "Unlimited Samgyupsal Grill", currentSet.code)
                   }
                   className="flex-1 flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-[0.98] min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
                 >

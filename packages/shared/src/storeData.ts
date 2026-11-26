@@ -1,4 +1,4 @@
-import type { StoreInfo, CategoryInfo, ChickenFlavorDetail, SamgyupSetDetail, PromoBanner, DeliveryPartner, BranchInfo } from "./types";
+import type { StoreInfo, CategoryInfo, ChickenFlavorDetail, SamgyupSetDetail, SamgyupSetCode, PromoBanner, DeliveryPartner, BranchInfo } from "./types";
 
 export const DELIVERY_PARTNERS: DeliveryPartner[] = [
   {
@@ -373,6 +373,36 @@ export const SAMGYUP_SETS: SamgyupSetDetail[] = [
     sauceDips: ["Ssamjang Paste", "Bulgogi Sweet Dip", "Sour Dip"],
   },
 ];
+
+/**
+ * Resolves a Samgyupsal menu item ID, name, or dining preference text
+ * into its canonical Samgyupsal Set code ("Set A" | "Set B" | "Set C").
+ */
+export function resolveSamgyupSetCode(input?: string): SamgyupSetCode {
+  const normalized = (input || "").toLowerCase();
+  if (normalized.includes("set c") || normalized.includes("set-c") || normalized.includes("vip")) {
+    return "Set C";
+  }
+  if (normalized.includes("set a") || normalized.includes("set-a")) {
+    return "Set A";
+  }
+  return "Set B";
+}
+
+/**
+ * Looks up full details for a Samgyupsal Set code ("Set A" | "Set B" | "Set C").
+ */
+export function getSamgyupSetDetail(setCode: SamgyupSetCode): SamgyupSetDetail {
+  return SAMGYUP_SETS.find((s) => s.code === setCode) ?? SAMGYUP_SETS[1];
+}
+
+/**
+ * Formats the stored dining preference label for Samgyupsal table reservations.
+ */
+export function formatSamgyupDiningLabel(setCode: SamgyupSetCode): string {
+  const detail = getSamgyupSetDetail(setCode);
+  return `Unlimited Samgyupsal Grill — ${detail.code} (₱${detail.pricePerHead}/head)`;
+}
 
 export const PROMO_BANNERS: PromoBanner[] = [
   {
