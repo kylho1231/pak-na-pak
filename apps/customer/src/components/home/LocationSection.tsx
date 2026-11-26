@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   MapPin,
   Clock,
@@ -24,6 +25,8 @@ import {
   AlertCircle,
   Trash2,
   ShieldCheck,
+  Flame,
+  Utensils,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useCart } from "@/context/CartContext";
@@ -84,6 +87,7 @@ const COMPLIMENT_TAGS = [
 export default function LocationSection() {
   const [selectedBranchId, setSelectedBranchId] = useState<"san-jose" | "sibalom">("san-jose");
   const [activeTab, setActiveTab] = useState<"rate" | "reserve">("rate");
+  const shouldReduceMotion = useReducedMotion();
 
   const currentBranch: BranchInfo =
     STORE_BRANCHES.find((b) => b.id === selectedBranchId) || STORE_BRANCHES[0];
@@ -91,8 +95,8 @@ export default function LocationSection() {
   // 1-10 Rating Form State
   const [score, setScore] = useState<number>(10);
   const [selectedTags, setSelectedTags] = useState<string[]>([
-    "🍗 Crispy Fried Chicken",
-    "⭐ Super Sulit ₱99",
+    "Crispy Fried Chicken",
+    "Super Sulit ₱99",
   ]);
   const [reviewerName, setReviewerName] = useState("");
   const [reviewComment, setReviewComment] = useState("");
@@ -162,14 +166,14 @@ export default function LocationSection() {
     );
   };
 
-  const getScoreLabel = (val: number) => {
-    if (val === 10) return "🔥 10/10 — Pak na Pak sa Sarap! (Super Sulit)";
-    if (val === 9) return "⭐ 9/10 — Namit Guid! Highly Recommended";
-    if (val === 8) return "👍 8/10 — Busog & Very Satisfied";
-    if (val === 7) return "👌 7/10 — Good Food & Great Value";
-    if (val === 6) return "🙂 6/10 — Satisfactory Experience";
-    if (val === 5) return "😐 5/10 — Average";
-    return "⚠️ 1-4/10 — Needs Improvement";
+  const getScoreInfo = (val: number) => {
+    if (val === 10) return { text: "10/10 — Pak na Pak sa Sarap! (Super Sulit)", tone: "fire" as const };
+    if (val === 9) return { text: "9/10 — Namit Guid! Highly Recommended", tone: "star" as const };
+    if (val === 8) return { text: "8/10 — Busog & Very Satisfied", tone: "thumb" as const };
+    if (val === 7) return { text: "7/10 — Good Food & Great Value", tone: "check" as const };
+    if (val === 6) return { text: "6/10 — Satisfactory Experience", tone: "check" as const };
+    if (val === 5) return { text: "5/10 — Average Experience", tone: "alert" as const };
+    return { text: "1-4/10 — Needs Improvement (Tell us below)", tone: "alert" as const };
   };
 
   const handleRateSubmit = (e: React.FormEvent) => {
@@ -207,7 +211,7 @@ export default function LocationSection() {
 
     // MANDATORY ID CHECK
     if (!idPreviewUrl) {
-      setIdError("⚠️ Government ID is strictly required to secure your table reservation. Please upload your ID below.");
+      setIdError("Government ID is strictly required to secure your table reservation. Please upload your ID below.");
       return;
     }
 
@@ -281,12 +285,12 @@ export default function LocationSection() {
   };
 
   return (
-    <section id="contact" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-hidden">
+    <section id="contact" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-800 bg-amber-200/70 px-3.5 py-1 rounded-full">
-            <MapPin className="w-3.5 h-3.5 text-amber-800" />
+          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200/70 px-3.5 py-1 rounded-full">
+            <MapPin className="w-3.5 h-3.5 text-amber-900" aria-hidden="true" />
             Official Store Branches & Reviews
           </span>
           <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
@@ -299,26 +303,36 @@ export default function LocationSection() {
 
         {/* Branch Selector Tabs */}
         <div className="flex justify-center mb-8 px-2">
-          <div className="inline-flex w-full sm:w-auto bg-zinc-200/80 p-1.5 rounded-2xl gap-2 shadow-inner">
+          <div role="tablist" aria-label="Select Antique store branch" className="inline-flex w-full sm:w-auto bg-zinc-200/80 p-1.5 rounded-2xl gap-2 shadow-inner relative">
             {STORE_BRANCHES.map((branch) => {
               const isSelected = selectedBranchId === branch.id;
               return (
                 <button
                   key={branch.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isSelected}
                   onClick={() => {
                     setSelectedBranchId(branch.id);
                     setIsRatingSubmitted(false);
                   }}
-                  className={`flex-1 sm:flex-initial py-3 px-3 sm:px-7 rounded-xl font-display font-black text-xs sm:text-sm transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap min-h-[44px] ${
+                  className={`relative flex-1 sm:flex-initial py-3 px-3 sm:px-7 rounded-xl font-display font-black text-xs sm:text-sm transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap min-h-[44px] z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                     isSelected
-                      ? "bg-pak-black text-white shadow-md scale-[1.02]"
+                      ? "text-white"
                       : "text-zinc-700 hover:text-black hover:bg-zinc-300/60"
                   }`}
                 >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="activeBranchTab"
+                      className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+                    />
+                  )}
                   <MapPin
+                    aria-hidden="true"
                     className={`w-4 h-4 shrink-0 ${
-                      isSelected ? "text-pak-yellow" : "text-zinc-500"
+                      isSelected ? "text-pak-yellow" : "text-zinc-600"
                     }`}
                   />
                   <span>{branch.town}</span>
@@ -326,7 +340,7 @@ export default function LocationSection() {
                     className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-black shrink-0 ${
                       isSelected
                         ? "bg-pak-yellow text-pak-black"
-                        : "bg-zinc-300 text-zinc-700"
+                        : "bg-zinc-300 text-zinc-800"
                     }`}
                   >
                     {branch.badge}
@@ -426,9 +440,9 @@ export default function LocationSection() {
                   href={currentBranch.facebookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 bg-[#1877F2] hover:bg-[#166fe5] text-white font-extrabold text-xs py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-98"
+                  className="flex items-center justify-center gap-2 bg-[#1877F2] hover:bg-[#166fe5] text-white font-extrabold text-xs py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-[0.98] min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                 >
-                  <ThumbsUp className="w-4 h-4 fill-white" />
+                  <ThumbsUp className="w-4 h-4 fill-white" aria-hidden="true" />
                   <span>Follow on Facebook</span>
                 </a>
 
@@ -436,9 +450,9 @@ export default function LocationSection() {
                   href={currentBranch.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-98"
+                  className="flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-[0.98] min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                 >
-                  <Star className="w-4 h-4 fill-pak-black text-pak-black" />
+                  <Star className="w-4 h-4 fill-pak-black text-pak-black" aria-hidden="true" />
                   <span>Rate on Google Maps</span>
                 </a>
               </div>
@@ -483,30 +497,48 @@ export default function LocationSection() {
           {/* Right Column: Interactive 1-10 Rating & Reservation Tabs (6 cols) */}
           <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-zinc-200 shadow-lg space-y-6">
             {/* Top Mode Switcher: Rate 1-10 vs Reservation */}
-            <div className="flex bg-zinc-100 p-1.5 rounded-2xl gap-1">
+            <div role="tablist" aria-label="Branch feedback or reservation mode" className="flex bg-zinc-100 p-1.5 rounded-2xl gap-1 relative">
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === "rate"}
                 onClick={() => setActiveTab("rate")}
-                className={`flex-1 py-2.5 px-3 rounded-xl font-display font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                className={`relative flex-1 py-2.5 px-3 rounded-xl font-display font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[44px] z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                   activeTab === "rate"
-                    ? "bg-pak-black text-white shadow-sm"
-                    : "text-zinc-600 hover:text-black hover:bg-zinc-200/60"
+                    ? "text-white"
+                    : "text-zinc-700 hover:text-black hover:bg-zinc-200/60"
                 }`}
               >
-                <Star className="w-4 h-4 fill-pak-yellow text-pak-yellow" />
+                {activeTab === "rate" && (
+                  <motion.div
+                    layoutId="activeLocationModeTab"
+                    className="absolute inset-0 bg-pak-black rounded-xl shadow-sm z-[-1]"
+                    transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+                  />
+                )}
+                <Star className="w-4 h-4 fill-pak-yellow text-pak-yellow" aria-hidden="true" />
                 <span>Rate Us (1 - 10)</span>
               </button>
 
               <button
                 type="button"
+                role="tab"
+                aria-selected={activeTab === "reserve"}
                 onClick={() => setActiveTab("reserve")}
-                className={`flex-1 py-2.5 px-3 rounded-xl font-display font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                className={`relative flex-1 py-2.5 px-3 rounded-xl font-display font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[44px] z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                   activeTab === "reserve"
-                    ? "bg-pak-black text-white shadow-sm"
-                    : "text-zinc-600 hover:text-black hover:bg-zinc-200/60"
+                    ? "text-white"
+                    : "text-zinc-700 hover:text-black hover:bg-zinc-200/60"
                 }`}
               >
-                <Calendar className="w-4 h-4 text-pak-yellow" />
+                {activeTab === "reserve" && (
+                  <motion.div
+                    layoutId="activeLocationModeTab"
+                    className="absolute inset-0 bg-pak-black rounded-xl shadow-sm z-[-1]"
+                    transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+                  />
+                )}
+                <Calendar className="w-4 h-4 text-pak-yellow" aria-hidden="true" />
                 <span>Book a Table</span>
               </button>
             </div>
@@ -543,8 +575,9 @@ export default function LocationSection() {
 
                     {/* Follow Up CTAs */}
                     <div className="bg-white p-4 rounded-2xl border border-amber-200 space-y-3">
-                      <p className="text-xs font-bold text-zinc-800">
-                        ⭐ Help more people find us in Antique! Please drop your 5-star rating on Google Maps and follow our Facebook page:
+                      <p className="text-xs font-bold text-zinc-800 flex items-center justify-center gap-1.5">
+                        <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" aria-hidden="true" />
+                        <span>Help more people find us in Antique! Drop a 5-star rating on Google Maps &amp; follow us on Facebook:</span>
                       </p>
 
                       <div className="flex flex-col sm:flex-row gap-2.5">
@@ -616,8 +649,13 @@ export default function LocationSection() {
                         })}
                       </div>
 
-                      <div className="bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl text-xs font-bold text-center">
-                        {getScoreLabel(score)}
+                      <div className="bg-amber-50 text-amber-900 border border-amber-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+                        {getScoreInfo(score).tone === "fire" && <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-600 shrink-0" aria-hidden="true" />}
+                        {getScoreInfo(score).tone === "star" && <Star className="w-3.5 h-3.5 text-amber-600 fill-amber-600 shrink-0" aria-hidden="true" />}
+                        {getScoreInfo(score).tone === "thumb" && <ThumbsUp className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />}
+                        {getScoreInfo(score).tone === "check" && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />}
+                        {getScoreInfo(score).tone === "alert" && <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />}
+                        <span>{getScoreInfo(score).text}</span>
                       </div>
                     </div>
 
@@ -633,11 +671,12 @@ export default function LocationSection() {
                             <button
                               key={tag}
                               type="button"
+                              aria-pressed={isTagSelected}
                               onClick={() => toggleTag(tag)}
-                              className={`text-xs px-2.5 py-1.5 rounded-xl border transition-all cursor-pointer font-bold ${
+                              className={`text-xs px-3 py-2 rounded-xl border transition-all cursor-pointer font-bold min-h-[40px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                                 isTagSelected
                                   ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-2xs font-extrabold"
-                                  : "bg-zinc-50 hover:bg-zinc-100 text-zinc-600 border-zinc-200"
+                                  : "bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border-zinc-200"
                               }`}
                             >
                               {tag}
@@ -649,30 +688,32 @@ export default function LocationSection() {
 
                     {/* Reviewer Name */}
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-zinc-700 block">
+                      <label htmlFor="reviewer-name" className="text-xs font-bold text-zinc-700 block">
                         Your Name / Barkada Nickname *
                       </label>
                       <input
+                        id="reviewer-name"
                         type="text"
                         required
                         placeholder="e.g. Kuya Kevin (San Jose)"
                         value={reviewerName}
                         onChange={(e) => setReviewerName(e.target.value)}
-                        className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
+                        className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900 placeholder:text-zinc-500 min-h-[44px]"
                       />
                     </div>
 
                     {/* Feedback Comment */}
                     <div className="space-y-1">
-                      <label className="text-xs font-bold text-zinc-700 block">
+                      <label htmlFor="reviewer-comment" className="text-xs font-bold text-zinc-700 block">
                         Comments or Message to the Chef / Crew (Optional)
                       </label>
                       <textarea
+                        id="reviewer-comment"
                         rows={3}
                         placeholder="Tell us what you liked, your favorite chicken glaze flavor, or how we can improve..."
                         value={reviewComment}
                         onChange={(e) => setReviewComment(e.target.value)}
-                        className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
+                        className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900 placeholder:text-zinc-500"
                       />
                     </div>
 
@@ -709,7 +750,7 @@ export default function LocationSection() {
                         </div>
                         {rev.comment && (
                           <p className="text-xs text-zinc-600 leading-snug">
-                            "{rev.comment}"
+                            &ldquo;{rev.comment}&rdquo;
                           </p>
                         )}
                         <div className="flex flex-wrap gap-1 pt-0.5">
@@ -876,23 +917,29 @@ export default function LocationSection() {
                       </label>
                       <div className="grid grid-cols-3 gap-2">
                         {[
-                          { id: "samgyupsal", label: "🥩 Samgyupsal" },
-                          { id: "unlimited", label: "🍗 Unli Chicken" },
-                          { id: "alacarte", label: "🍛 ₱99 Meals" },
-                        ].map((t) => (
-                          <button
-                            key={t.id}
-                            type="button"
-                            onClick={() => setFormData({ ...formData, diningType: t.id })}
-                            className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors ${
-                              formData.diningType === t.id
-                                ? "bg-pak-yellow text-pak-black border-pak-yellow font-extrabold shadow-2xs"
-                                : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100"
-                            }`}
-                          >
-                            {t.label}
-                          </button>
-                        ))}
+                          { id: "samgyupsal", label: "Samgyupsal", icon: Flame },
+                          { id: "unlimited", label: "Unli Chicken", icon: Sparkles },
+                          { id: "alacarte", label: "₱99 Meals", icon: Utensils },
+                        ].map((t) => {
+                          const Icon = t.icon;
+                          const isActivePref = formData.diningType === t.id;
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              aria-pressed={isActivePref}
+                              onClick={() => setFormData({ ...formData, diningType: t.id })}
+                              className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors flex items-center justify-center gap-1.5 min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
+                                isActivePref
+                                  ? "bg-pak-yellow text-pak-black border-pak-yellow font-extrabold shadow-2xs"
+                                  : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100"
+                              }`}
+                            >
+                              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{t.label}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 

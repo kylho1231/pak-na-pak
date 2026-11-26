@@ -10,7 +10,7 @@ export default function PromoSection() {
   const { openScanModal } = useCart();
 
   return (
-    <section id="promos" className="py-16 sm:py-20 bg-pak-black text-white relative overflow-hidden w-full max-w-full">
+    <section id="promos" className="py-16 sm:py-20 bg-pak-black text-white relative overflow-x-clip w-full max-w-full">
       <div className="absolute inset-0 bg-food-pattern opacity-30 pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">

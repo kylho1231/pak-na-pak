@@ -16,7 +16,7 @@ import { STORE_INFO } from "@/data/storeData";
 
 export default function AboutSection() {
   return (
-    <section id="about" className="py-16 sm:py-20 bg-white relative overflow-hidden border-t border-zinc-200 w-full max-w-full">
+    <section id="about" className="py-16 sm:py-20 bg-white relative overflow-x-clip border-t border-zinc-200 w-full max-w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: Image Collage (5 cols) */}
@@ -68,18 +68,18 @@ export default function AboutSection() {
           {/* Right Column: Story & Principles (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full">
-                <Flame className="w-3.5 h-3.5 fill-amber-700" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-100 px-3 py-1 rounded-full">
+                <Flame className="w-3.5 h-3.5 fill-amber-800 text-amber-800" aria-hidden="true" />
                 Our Story
               </span>
               <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight leading-tight">
                 Crafted for Antiqueños. <br />
-                <span className="text-amber-600">Busog Every Time.</span>
+                <span className="text-amber-700">Busog Every Time.</span>
               </h2>
-              <p className="text-zinc-600 text-sm sm:text-base leading-relaxed pt-1">
+              <p className="text-zinc-700 text-sm sm:text-base leading-relaxed pt-1">
                 At <strong>Pak na Pak</strong>, we believe great food shouldn’t break the bank. We started right here in <strong>San Jose, Antique</strong> with a vision to create a vibrant food haven where students, office barkadas, and families can gather over generous portions of mouth-watering comfort food.
               </p>
-              <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
+              <p className="text-zinc-700 text-sm sm:text-base leading-relaxed">
                 Whether it’s our signature <strong>₱99 Pak Meals</strong> with crispy fried chicken and savory pasta, sizzling hot plates, or our all-you-can-eat <strong>Samgyupsal grill</strong>, we prepare every dish with heart, authentic flavor, and sincere hospitality.
               </p>
             </div>
@@ -87,38 +87,38 @@ export default function AboutSection() {
             {/* Three Pillars Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-1.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
-                  <ShieldCheck className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800">
+                  <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h4 className="font-display font-black text-sm text-zinc-900">
+                <h3 className="font-display font-black text-sm text-zinc-900">
                   Always Fresh
-                </h4>
-                <p className="text-xs text-zinc-500 leading-snug">
+                </h3>
+                <p className="text-xs text-zinc-600 leading-snug">
                   Freshly fried to order with golden crispiness in every bite.
                 </p>
               </div>
 
               <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-1.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
-                  <Sparkles className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800">
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h4 className="font-display font-black text-sm text-zinc-900">
+                <h3 className="font-display font-black text-sm text-zinc-900">
                   12 Glaze Flavors
-                </h4>
-                <p className="text-xs text-zinc-500 leading-snug">
+                </h3>
+                <p className="text-xs text-zinc-600 leading-snug">
                   From Garlic Parmesan to Orange Glazed and Spicy Buffalo.
                 </p>
               </div>
 
               <div className="bg-zinc-50 p-4 rounded-2xl border border-zinc-200 space-y-1.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
-                  <Users className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-800">
+                  <Users className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <h4 className="font-display font-black text-sm text-zinc-900">
+                <h3 className="font-display font-black text-sm text-zinc-900">
                   Barkada Friendly
-                </h4>
-                <p className="text-xs text-zinc-500 leading-snug">
-                  Cozy dine-in spaces, party packages & friendly local service.
+                </h3>
+                <p className="text-xs text-zinc-600 leading-snug">
+                  Cozy dine-in spaces, party packages &amp; friendly local service.
                 </p>
               </div>
             </div>

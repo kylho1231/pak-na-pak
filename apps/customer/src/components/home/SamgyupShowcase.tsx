@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Flame,
   Check,
@@ -44,16 +45,17 @@ export default function SamgyupShowcase() {
   const [selectedSetIndex, setSelectedSetIndex] = useState(1); // Set B default
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const { openScanModal, addToCart, openReservationModal } = useCart();
+  const shouldReduceMotion = useReducedMotion();
 
   const currentSet = SAMGYUP_SETS[selectedSetIndex];
 
   return (
-    <section id="samgyup" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-hidden">
+    <section id="samgyup" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200 px-3.5 py-1 rounded-full">
-            <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" />
+            <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" aria-hidden="true" />
             Korean Grill Experience
           </span>
           <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
@@ -66,27 +68,41 @@ export default function SamgyupShowcase() {
 
         {/* Set Selector Tabs */}
         <div className="flex justify-center mb-8 px-2">
-          <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto bg-zinc-200/80 p-1.5 rounded-2xl gap-1.5 shadow-inner">
-            {SAMGYUP_SETS.map((set, idx) => (
-              <button
-                key={set.id}
-                type="button"
-                onClick={() => setSelectedSetIndex(idx)}
-                className={`py-2.5 px-2 sm:px-6 rounded-xl font-display font-black text-xs sm:text-sm transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] ${
-                  selectedSetIndex === idx
-                    ? "bg-pak-black text-white shadow-md scale-[1.02]"
-                    : "text-zinc-700 hover:text-black hover:bg-zinc-300/60"
-                }`}
-              >
-                <span>{set.code}</span>
-                <span className="text-pak-yellow font-black">₱{set.pricePerHead}</span>
-                {set.highlightBadge && (
-                  <span className="hidden md:inline text-[9px] bg-pak-yellow text-pak-black px-1.5 py-0.2 rounded font-extrabold uppercase">
-                    {set.highlightBadge}
+          <div role="tablist" aria-label="Unlimited Samgyupsal sets" className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto bg-zinc-200/80 p-1.5 rounded-2xl gap-1.5 shadow-inner relative">
+            {SAMGYUP_SETS.map((set, idx) => {
+              const isSelected = selectedSetIndex === idx;
+              return (
+                <button
+                  key={set.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedSetIndex(idx)}
+                  className={`relative py-2.5 px-2 sm:px-6 rounded-xl font-display font-black text-xs sm:text-sm transition-colors duration-150 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
+                    isSelected
+                      ? "text-white"
+                      : "text-zinc-700 hover:text-black hover:bg-zinc-300/60"
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.div
+                      layoutId="activeSamgyupSetPill"
+                      className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+                    />
+                  )}
+                  <span>{set.code}</span>
+                  <span className={isSelected ? "text-pak-yellow font-black" : "text-amber-800 font-black"}>
+                    ₱{set.pricePerHead}
                   </span>
-                )}
-              </button>
-            ))}
+                  {set.highlightBadge && (
+                    <span className="hidden md:inline text-[9px] bg-pak-yellow text-pak-black px-1.5 py-0.5 rounded font-extrabold uppercase">
+                      {set.highlightBadge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -279,16 +295,16 @@ export default function SamgyupShowcase() {
                   onClick={() =>
                     openReservationModal("san-jose", `Unlimited Samgyupsal ${currentSet.code}`)
                   }
-                  className="flex-1 flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-98"
+                  className="flex-1 flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-[0.98] min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <Calendar className="w-4 h-4 stroke-[2.3]" />
+                  <Calendar className="w-4 h-4 stroke-[2.3]" aria-hidden="true" />
                   <span>Reserve Table &amp; Verify ID</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => openScanModal(4)}
-                  className="flex items-center justify-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold py-3 px-4 rounded-xl border border-zinc-700 cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold py-3 px-4 rounded-xl border border-zinc-700 cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                 >
                   <span>View Original Menu Scan</span>
                 </button>

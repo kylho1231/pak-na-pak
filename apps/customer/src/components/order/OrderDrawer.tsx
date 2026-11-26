@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import {
   X,
@@ -29,6 +29,7 @@ import {
 import confetti from "canvas-confetti";
 import { useCart, DeliveryLiveLocation } from "@/context/CartContext";
 import { STORE_INFO, SUGO_PACKAGING_FEE } from "@/data/storeData";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
 export default function OrderDrawer() {
   const {
@@ -43,6 +44,16 @@ export default function OrderDrawer() {
     openDeliveryModal,
     openReservationModal,
   } = useCart();
+
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useModalAccessibility({
+    isOpen: isCartOpen,
+    onClose: () => setIsCartOpen(false),
+    dialogRef: drawerRef,
+    initialFocusRef: closeBtnRef,
+  });
 
   const [orderType, setOrderType] = useState<"dine-in" | "take-out" | "delivery">("delivery");
   const [customerName, setCustomerName] = useState("");
@@ -271,7 +282,9 @@ export default function OrderDrawer() {
 
       {/* Drawer */}
       <div
-        className="relative w-full max-w-md bg-pak-cream h-full max-h-[100dvh] shadow-2xl flex flex-col z-10 border-l border-zinc-300 overscroll-contain"
+        ref={drawerRef}
+        tabIndex={-1}
+        className="relative w-full max-w-md bg-pak-cream h-full max-h-[100dvh] shadow-2xl flex flex-col z-10 border-l border-zinc-300 overscroll-contain focus:outline-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="order-drawer-title"
@@ -280,7 +293,7 @@ export default function OrderDrawer() {
         <div className="bg-pak-black text-white p-4 sm:p-5 flex items-center justify-between border-b border-zinc-800 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-pak-yellow flex items-center justify-center text-pak-black">
-              <ShoppingBag className="w-5 h-5" />
+              <ShoppingBag className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <h2
@@ -296,11 +309,13 @@ export default function OrderDrawer() {
           </div>
 
           <button
+            ref={closeBtnRef}
+            type="button"
             onClick={() => setIsCartOpen(false)}
-            className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer"
-            aria-label="Close cart"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+            aria-label="Close order bag drawer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -458,7 +473,7 @@ export default function OrderDrawer() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="text-xs font-black text-pak-black">SUGO Food Packaging Container</span>
-                          <span className="text-[10px] bg-pak-yellow text-pak-black font-extrabold px-1.5 py-0.2 rounded">Add-on</span>
+                          <span className="text-[10px] bg-pak-yellow text-pak-black font-extrabold px-1.5 py-0.5 rounded">Add-on</span>
                         </div>
                         <p className="text-[10px] text-zinc-600">Puts your food securely in takeout boxes for delivery</p>
                       </div>
@@ -490,7 +505,7 @@ export default function OrderDrawer() {
                           type="button"
                           onClick={handleDetectLocation}
                           disabled={isLocating}
-                          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-pak-yellow to-amber-400 hover:from-amber-400 hover:to-pak-yellow text-pak-black font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-xs transition-all active:scale-98 cursor-pointer"
+                          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-pak-yellow to-amber-400 hover:from-amber-400 hover:to-pak-yellow text-pak-black font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                         >
                           {isLocating ? (
                             <>
@@ -656,9 +671,9 @@ export default function OrderDrawer() {
               <button
                 type="button"
                 onClick={handleOpenDeliveryPartnerModal}
-                className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-98 cursor-pointer min-h-[44px]"
+                className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
               >
-                <Bike className="w-5 h-5 stroke-[2.3]" />
+                <Bike className="w-5 h-5 stroke-[2.3]" aria-hidden="true" />
                 <span>Contact Delivery Riders (Mr. Cartman, SUGO, ErrandPro)</span>
               </button>
 

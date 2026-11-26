@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   X,
   Bike,
@@ -25,6 +25,7 @@ import {
 import confetti from "canvas-confetti";
 import { useCart, DeliveryLiveLocation } from "@/context/CartContext";
 import { DELIVERY_PARTNERS, STORE_INFO, SUGO_PACKAGING_FEE } from "@/data/storeData";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
 const POPULAR_ANTIQUE_LANDMARKS = [
   "EBJ Freedom Park, San Jose",
@@ -36,6 +37,15 @@ const POPULAR_ANTIQUE_LANDMARKS = [
 
 export default function DeliveryRidersModal() {
   const { isDeliveryModalOpen, closeDeliveryModal, deliveryPayload } = useCart();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useModalAccessibility({
+    isOpen: isDeliveryModalOpen,
+    onClose: closeDeliveryModal,
+    dialogRef,
+    initialFocusRef: closeBtnRef,
+  });
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [landmarkNotes, setLandmarkNotes] = useState("");
   const [copied, setCopied] = useState(false);
@@ -278,7 +288,9 @@ export default function DeliveryRidersModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fadeIn overscroll-contain"
     >
       <div
-        className="relative w-full max-w-xl bg-pak-cream rounded-3xl shadow-2xl flex flex-col border border-zinc-300 overflow-hidden max-h-[92dvh] sm:max-h-[90dvh] overscroll-contain"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-xl bg-pak-cream rounded-3xl shadow-2xl flex flex-col border border-zinc-300 overflow-hidden max-h-[92dvh] sm:max-h-[90dvh] overscroll-contain focus:outline-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="delivery-modal-title"
@@ -287,7 +299,7 @@ export default function DeliveryRidersModal() {
         <div className="bg-pak-black text-white p-4 sm:p-5 flex items-center justify-between border-b border-zinc-800 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-pak-yellow flex items-center justify-center text-pak-black shadow-md">
-              <Bike className="w-6 h-6 stroke-[2.2]" />
+              <Bike className="w-6 h-6 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
               <h2
@@ -303,11 +315,13 @@ export default function DeliveryRidersModal() {
           </div>
 
           <button
+            ref={closeBtnRef}
+            type="button"
             onClick={closeDeliveryModal}
-            className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
             aria-label="Close delivery modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -372,7 +386,7 @@ export default function DeliveryRidersModal() {
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="font-black text-amber-950">SUGO Food Packaging Container</span>
-                      <span className="text-[10px] bg-pak-yellow text-pak-black font-extrabold px-1.5 py-0.2 rounded">Add-on</span>
+                      <span className="text-[10px] bg-pak-yellow text-pak-black font-extrabold px-1.5 py-0.5 rounded">Add-on</span>
                     </div>
                     <span className="text-[10px] text-zinc-600 block">Puts food in secure takeout containers for delivery</span>
                   </div>
@@ -383,7 +397,7 @@ export default function DeliveryRidersModal() {
               {/* Total to Pay at Store */}
               <div className="border-t border-zinc-200 pt-2 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] text-zinc-500 block">Estimated Amount to Pay at Store</span>
+                  <span className="text-[11px] text-zinc-600 block">Estimated Amount to Pay at Store</span>
                   <span className="text-[10px] text-emerald-700 font-semibold">(Food ₱{foodTotal} + ₱{sugoFee} SUGO container)</span>
                 </div>
                 <span className="font-display font-black text-xl text-pak-black">
@@ -394,12 +408,12 @@ export default function DeliveryRidersModal() {
           ) : (
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-amber-200 flex items-center justify-center shrink-0">
-                <Package className="w-4 h-4 text-amber-900" />
+                <Package className="w-4 h-4 text-amber-900" aria-hidden="true" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
                   <strong className="block font-bold text-amber-950">SUGO Delivery Container Add-on: ₱5</strong>
-                  <span className="text-[10px] bg-pak-yellow text-pak-black font-extrabold px-1.5 py-0.2 rounded">Add-on</span>
+                  <span className="text-[10px] bg-pak-yellow text-pak-black font-extrabold px-1.5 py-0.5 rounded">Add-on</span>
                 </div>
                 <p className="text-zinc-700 mt-0.5">
                   Pak na Pak securely puts your order in clean takeout boxes for the delivery rider for only 5 pesos! Choose your rider below to dispatch.
@@ -435,7 +449,7 @@ export default function DeliveryRidersModal() {
                   type="button"
                   onClick={handleDetectLocation}
                   disabled={isLocating}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-pak-yellow via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-pak-yellow text-pak-black font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-md transition-all active:scale-98 cursor-pointer min-h-[44px]"
+                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-pak-yellow via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-pak-yellow text-pak-black font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                 >
                   {isLocating ? (
                     <>

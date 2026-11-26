@@ -139,10 +139,10 @@ export default function MenuCard({ item }: MenuCardProps) {
             type="button"
             onClick={handleAction}
             disabled={!item.inStock}
-            className={`w-full group/btn relative overflow-hidden flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl font-extrabold text-xs transition-all duration-200 cursor-pointer min-h-[44px] active:scale-[0.97] ${
+            className={`w-full group/btn relative overflow-hidden flex items-center justify-center gap-2 py-3 px-3.5 rounded-xl font-extrabold text-xs transition-all duration-200 cursor-pointer min-h-[44px] active:scale-[0.98] ${
               item.inStock
-                ? "bg-pak-black hover:bg-zinc-850 text-white hover:text-pak-yellow shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
-                : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                ? "bg-pak-black hover:bg-zinc-800 text-white hover:text-pak-yellow shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2"
+                : "bg-zinc-200 text-zinc-500 cursor-not-allowed"
             }`}
           >
             {/* Shimmer sweep on hover */}

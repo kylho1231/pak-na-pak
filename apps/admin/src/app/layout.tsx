@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${plusJakarta.variable} w-full max-w-full overflow-x-hidden`}
+      className={`${montserrat.variable} ${plusJakarta.variable} w-full max-w-full overflow-x-clip`}
     >
       <body className="min-h-screen bg-zinc-950 text-white font-body antialiased selection:bg-pak-yellow selection:text-black">
         <AdminProvider>{children}</AdminProvider>

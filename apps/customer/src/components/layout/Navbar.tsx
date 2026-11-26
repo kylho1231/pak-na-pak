@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ShoppingBag,
   Menu as MenuIcon,
@@ -23,6 +23,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { cartCount, cartTotal, setIsCartOpen, openScanModal, openDeliveryModal, openReservationModal } = useCart();
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -52,9 +53,12 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full max-w-full overflow-hidden transition-all duration-300">
+    <header className="sticky top-0 z-40 w-full max-w-full overflow-x-clip transition-all duration-300">
+      <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {cartCount} {cartCount === 1 ? "item" : "items"} in order bag
+      </span>
       {/* Top Notification Strip */}
-      <div className="bg-pak-black text-white text-xs font-medium py-1.5 px-2.5 sm:px-4 border-b border-zinc-800 w-full overflow-hidden">
+      <div className="bg-pak-black text-white text-xs font-medium py-1.5 px-2.5 sm:px-4 border-b border-zinc-800 w-full overflow-x-clip">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-pak-yellow font-semibold text-[11px] sm:text-xs truncate">
@@ -91,7 +95,8 @@ export default function Navbar() {
 
       {/* Main Navbar */}
       <nav
-        className={`w-full max-w-full overflow-hidden transition-all duration-300 ${
+        aria-label="Primary navigation"
+        className={`w-full max-w-full overflow-x-clip transition-all duration-300 ${
           isScrolled
             ? "bg-pak-black/95 backdrop-blur-md text-white shadow-xl border-b border-pak-yellow/20 py-2.5"
             : "bg-pak-black text-white py-3.5"
@@ -174,20 +179,20 @@ export default function Navbar() {
 
             {/* Cart / Order Bag Button */}
             <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
+              whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
               onClick={() => setIsCartOpen(true)}
-              className="relative inline-flex items-center gap-1.5 sm:gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-md transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pak-yellow min-h-[40px]"
+              className="relative inline-flex items-center gap-1.5 sm:gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-md transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-pak-yellow min-h-[44px]"
               aria-label={`Open order bag with ${cartCount} items, total ₱${cartTotal}`}
             >
-              <ShoppingBag className="w-4 h-4 shrink-0" />
+              <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Bag</span>
               {cartCount > 0 && (
                 <motion.span
                   key={cartCount}
-                  initial={{ scale: 0.6 }}
+                  initial={shouldReduceMotion ? false : { scale: 0.6 }}
                   animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 450, damping: 20 }}
+                  transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 450, damping: 20 }}
                   className="bg-pak-black text-pak-yellow font-black text-xs px-2 py-0.5 rounded-full shrink-0"
                 >
                   {cartCount}
@@ -202,11 +207,13 @@ export default function Navbar() {
 
             {/* Mobile Hamburger Toggle */}
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-pak-yellow transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-pak-yellow shrink-0"
+              aria-expanded={isMobileMenuOpen}
+              className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-pak-yellow transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow shrink-0"
               aria-label="Toggle mobile menu"
             >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
+              {isMobileMenuOpen ? <X className="w-6 h-6" aria-hidden="true" /> : <MenuIcon className="w-6 h-6" aria-hidden="true" />}
             </button>
           </div>
         </div>

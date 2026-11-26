@@ -15,7 +15,7 @@ import {
   Utensils,
   CheckCircle2,
 } from "lucide-react";
-import type { MenuItem } from "@pak-na-pak/shared";
+import type { MenuItem, MenuCategoryId } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 
@@ -55,7 +55,7 @@ const FEATURED_DISHES: FeaturedDish[] = [
     portion: "2 pcs Chicken + Spaghetti + Rice",
     badge: "₱99 Hit",
     isBestSeller: true,
-    flavorHighlights: ["Garlic Parmesan", "Spicy Buffalo", "Honey Glaze"],
+    flavorHighlights: ["Garlic Parmesan", "Spicy Buffalo", "Honey Glazed"],
   },
   {
     id: "fried-chicken-chao-fan",
@@ -89,7 +89,7 @@ const FEATURED_DISHES: FeaturedDish[] = [
     portion: "10 pcs Double-Fried Wings",
     badge: "Party Size",
     isBestSeller: true,
-    flavorHighlights: ["Spicy Buffalo", "Garlic Parm", "Chili Cheese"],
+    flavorHighlights: ["Spicy Buffalo", "Garlic Parmesan", "Chili Cheese"],
   },
   {
     id: "sizzling-sisig",
@@ -280,7 +280,7 @@ export default function FeaturedMenuCarousel() {
     const menuItem: MenuItem = {
       id: dish.id,
       name: dish.name,
-      category: dish.category as any,
+      category: dish.category as MenuCategoryId,
       price: dish.price,
       image: dish.image,
       description: dish.description,
@@ -312,10 +312,15 @@ export default function FeaturedMenuCarousel() {
   };
 
   const handleSelectFlavor = (dish: FeaturedDish, flavor: string) => {
+    const isCustomizable =
+      Boolean(dish.hasFlavorSelection) ||
+      Boolean(dish.hasPastaSelection) ||
+      Boolean(dish.sauceOptions && dish.sauceOptions.length > 0);
+
     const menuItem: MenuItem = {
       id: dish.id,
       name: dish.name,
-      category: dish.category as any,
+      category: dish.category as MenuCategoryId,
       price: dish.price,
       image: dish.image,
       description: dish.description,
@@ -327,7 +332,31 @@ export default function FeaturedMenuCarousel() {
       badge: dish.badge,
       isBestSeller: dish.isBestSeller,
     };
-    openCustomizer(menuItem, { flavor });
+
+    if (dish.hasFlavorSelection) {
+      openCustomizer(menuItem, { flavor });
+    } else if (dish.sauceOptions && dish.sauceOptions.length > 0) {
+      const matchedSauce =
+        dish.sauceOptions.find((s) =>
+          s.toLowerCase().includes(flavor.split(" ")[0].toLowerCase())
+        ) || dish.sauceOptions[0];
+      openCustomizer(menuItem, { sauce: matchedSauce });
+    } else if (isCustomizable) {
+      openCustomizer(menuItem);
+    } else {
+      openDeliveryModal({
+        items: [
+          {
+            name: dish.name,
+            price: dish.price,
+            quantity: 1,
+            details: `${dish.portion || ""} (${flavor})`.trim(),
+          },
+        ],
+        total: dish.price,
+        packagingFee: SUGO_PACKAGING_FEE,
+      });
+    }
   };
 
   // 3D Perspective Card Slide Variants
@@ -357,13 +386,24 @@ export default function FeaturedMenuCarousel() {
   return (
     <div
       ref={containerRef}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Signature Dishes 3D Carousel"
+      aria-live={isPlaying && !isHovered && !isFocused ? "off" : "polite"}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onFocusCapture={() => setIsFocused(true)}
       onBlurCapture={() => setIsFocused(false)}
-      className="relative w-full overflow-hidden select-none"
-      aria-roledescription="carousel"
-      aria-label="Signature Dishes 3D Carousel"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          nextSlide();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          prevSlide();
+        }
+      }}
+      className="relative w-full overflow-x-clip select-none"
     >
       {/* Top Header & Tactile Controls */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
@@ -492,12 +532,12 @@ export default function FeaturedMenuCarousel() {
 
                     {/* Stationary Price Anchor (Visual Anchor Rule) */}
                     <div className="text-right shrink-0">
-                      <span className="text-xs text-zinc-400 block font-bold">Price</span>
+                      <span className="text-xs text-zinc-600 block font-bold">Price</span>
                       <span className="font-display font-black text-3xl sm:text-4xl text-pak-black leading-none">
                         ₱{currentDish.price}
                       </span>
                       {currentDish.origPrice > currentDish.price && (
-                        <span className="text-xs text-zinc-400 line-through block mt-0.5 font-bold">
+                        <span className="text-xs text-zinc-600 line-through block mt-0.5 font-bold">
                           ₱{currentDish.origPrice}
                         </span>
                       )}
@@ -513,27 +553,27 @@ export default function FeaturedMenuCarousel() {
                     <div className="flex flex-wrap gap-2 text-xs font-extrabold">
                       {currentDish.hasFlavorSelection && (
                         <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-xl">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
                           <span>Choice of 12 Chicken Glazes</span>
                         </span>
                       )}
                       {currentDish.hasPastaSelection && (
                         <span className="inline-flex items-center gap-1.5 bg-orange-50 text-orange-900 border border-orange-200 px-3 py-1 rounded-xl">
-                          <Utensils className="w-3.5 h-3.5 text-orange-600" />
+                          <Utensils className="w-3.5 h-3.5 text-orange-600" aria-hidden="true" />
                           <span>Spaghetti or Carbonara Pasta</span>
                         </span>
                       )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[11px] text-zinc-500 font-bold">Popular Flavors:</span>
+                      <span className="text-[11px] text-zinc-600 font-bold">Popular Flavors:</span>
                       {currentDish.flavorHighlights.map((flavor) => (
                         <button
                           key={flavor}
                           type="button"
                           onClick={() => handleSelectFlavor(currentDish, flavor)}
                           title={`Click to order with ${flavor} glaze`}
-                          className="text-[11px] bg-zinc-100 hover:bg-amber-100 text-zinc-700 hover:text-amber-900 font-bold px-2 py-0.5 rounded-lg border border-zinc-200 hover:border-amber-300 transition-colors cursor-pointer active:scale-95"
+                          className="text-[11px] bg-zinc-100 hover:bg-amber-100 text-zinc-800 hover:text-amber-950 font-bold px-2.5 py-1.5 rounded-lg border border-zinc-200 hover:border-amber-300 transition-colors cursor-pointer active:scale-95 min-h-[34px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-600"
                         >
                           {flavor}
                         </button>
@@ -548,12 +588,12 @@ export default function FeaturedMenuCarousel() {
                     type="button"
                     onClick={() => handleItemOrder(currentDish)}
                     disabled={!currentDish.inStock}
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                     className={`relative w-full flex items-center justify-center gap-2 py-4 px-6 rounded-2xl font-black text-sm transition-all cursor-pointer min-h-[48px] overflow-hidden group shadow-lg ${
                       currentDish.inStock
-                        ? "bg-pak-black hover:bg-zinc-850 text-white hover:text-pak-yellow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
-                        : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                        ? "bg-pak-black hover:bg-zinc-800 text-white hover:text-pak-yellow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2"
+                        : "bg-zinc-200 text-zinc-500 cursor-not-allowed"
                     }`}
                   >
                     {/* Animated Shiny Sheen Sweep on Hover */}

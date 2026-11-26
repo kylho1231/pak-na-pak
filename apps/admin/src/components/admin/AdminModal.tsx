@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   Lock,
@@ -11,6 +11,7 @@ import {
   Sparkles,
   DollarSign,
   Layers,
+  Star,
 } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
 
@@ -32,6 +33,17 @@ export default function AdminModal() {
   const [pinError, setPinError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [successToast, setSuccessToast] = useState("");
+
+  useEffect(() => {
+    if (!isAdminOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAdminOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isAdminOpen, setIsAdminOpen]);
 
   if (!isAdminOpen) return null;
 
@@ -82,11 +94,12 @@ export default function AdminModal() {
           </div>
 
           <button
+            type="button"
             onClick={() => setIsAdminOpen(false)}
-            className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
             aria-label="Close admin modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -204,8 +217,9 @@ export default function AdminModal() {
                           {item.category}
                         </span>
                         {item.isBestSeller && (
-                          <span className="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
-                            ★ Best Seller
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded">
+                            <Star className="w-2.5 h-2.5 fill-amber-700 text-amber-700" aria-hidden="true" />
+                            <span>Best Seller</span>
                           </span>
                         )}
                         {!item.inStock && (
@@ -242,14 +256,18 @@ export default function AdminModal() {
                           toggleBestSeller(item.id);
                           showToast(`Updated Best Seller tag for ${item.name}`);
                         }}
-                        className={`text-xs font-bold px-2.5 py-1.5 rounded-xl border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-xl border transition-colors cursor-pointer min-h-[40px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow ${
                           item.isBestSeller
                             ? "bg-amber-400 text-pak-black border-amber-400"
-                            : "bg-white text-zinc-500 border-zinc-200 hover:bg-zinc-100"
+                            : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100"
                         }`}
                         title="Toggle Best Seller"
                       >
-                        ★ Best
+                        <Star
+                          aria-hidden="true"
+                          className={`w-3 h-3 ${item.isBestSeller ? "fill-pak-black text-pak-black" : "text-zinc-500"}`}
+                        />
+                        <span>Best</span>
                       </button>
 
                       {/* Stock Toggle */}

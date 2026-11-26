@@ -87,13 +87,13 @@ export default function BestSellersSection() {
   };
 
   return (
-    <section id="bestsellers" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-hidden border-b border-zinc-200">
+    <section id="bestsellers" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-x-clip border-b border-zinc-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 text-center md:text-left">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200/80 px-3.5 py-1.5 rounded-full mb-2 shadow-2xs">
-              <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" />
+              <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" aria-hidden="true" />
               <span>Antique’s Top Picks</span>
             </span>
             <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-pak-black tracking-tight">
@@ -106,25 +106,27 @@ export default function BestSellersSection() {
 
           <div className="flex flex-col sm:flex-row items-center gap-3">
             {/* Animated View Mode Switcher with Framer Motion layoutId */}
-            <div className="inline-flex bg-zinc-200/90 p-1.5 rounded-2xl border border-zinc-300/80 shadow-inner relative">
+            <div role="tablist" aria-label="Featured display mode" className="inline-flex bg-zinc-200/90 p-1.5 rounded-2xl border border-zinc-300/80 shadow-inner relative">
               <button
                 type="button"
+                role="tab"
                 onClick={() => setViewMode("carousel")}
-                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[40px] flex items-center gap-1.5 z-10 ${
+                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5 z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                   viewMode === "carousel" ? "text-white" : "text-zinc-700 hover:text-black"
                 }`}
-                aria-pressed={viewMode === "carousel"}
+                aria-selected={viewMode === "carousel"}
               >
                 {viewMode === "carousel" && (
                   <motion.div
                     layoutId="activeViewTab"
                     className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
-                    transition={SPRING_TRANSITION}
+                    transition={shouldReduceMotion ? { duration: 0 } : SPRING_TRANSITION}
                   />
                 )}
                 <Sparkles
+                  aria-hidden="true"
                   className={`w-3.5 h-3.5 ${
-                    viewMode === "carousel" ? "text-pak-yellow fill-pak-yellow" : "text-zinc-500"
+                    viewMode === "carousel" ? "text-pak-yellow fill-pak-yellow" : "text-zinc-600"
                   }`}
                 />
                 <span>3D Carousel</span>
@@ -132,22 +134,24 @@ export default function BestSellersSection() {
 
               <button
                 type="button"
+                role="tab"
                 onClick={() => setViewMode("grid")}
-                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[40px] flex items-center gap-1.5 z-10 ${
+                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5 z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                   viewMode === "grid" ? "text-white" : "text-zinc-700 hover:text-black"
                 }`}
-                aria-pressed={viewMode === "grid"}
+                aria-selected={viewMode === "grid"}
               >
                 {viewMode === "grid" && (
                   <motion.div
                     layoutId="activeViewTab"
                     className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
-                    transition={SPRING_TRANSITION}
+                    transition={shouldReduceMotion ? { duration: 0 } : SPRING_TRANSITION}
                   />
                 )}
                 <LayoutGrid
+                  aria-hidden="true"
                   className={`w-3.5 h-3.5 ${
-                    viewMode === "grid" ? "text-pak-yellow" : "text-zinc-500"
+                    viewMode === "grid" ? "text-pak-yellow" : "text-zinc-600"
                   }`}
                 />
                 <span>Grid View</span>
@@ -263,12 +267,12 @@ export default function BestSellersSection() {
                             type="button"
                             onClick={() => handleItemClick(item)}
                             disabled={!item.inStock}
-                            whileHover={{ scale: 1.01 }}
-                            whileTap={{ scale: 0.97 }}
+                            whileHover={shouldReduceMotion ? undefined : { scale: 1.01 }}
+                            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                             className={`relative w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-black text-xs sm:text-sm transition-all cursor-pointer min-h-[44px] overflow-hidden group shadow-md ${
                               item.inStock
-                                ? "bg-pak-black hover:bg-zinc-850 text-white hover:text-pak-yellow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
-                                : "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                                ? "bg-pak-black hover:bg-zinc-800 text-white hover:text-pak-yellow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2"
+                                : "bg-zinc-200 text-zinc-500 cursor-not-allowed"
                             }`}
                           >
                             {/* Animated Sheen Sweep */}

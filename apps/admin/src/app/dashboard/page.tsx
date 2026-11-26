@@ -159,6 +159,18 @@ export default function DashboardPage() {
     }
   }, []);
 
+  // Close ID inspection modal cleanly on Escape
+  useEffect(() => {
+    if (!selectedResForId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedResForId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedResForId]);
+
   const handleUpdateResStatus = (id: string, status: TableReservationRecord["status"]) => {
     setReservations((prev) => {
       const updated = prev.map((r) => (r.id === id ? { ...r, status } : r));
@@ -285,7 +297,7 @@ export default function DashboardPage() {
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-98 cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
               >
                 <Unlock className="w-4 h-4" />
                 <span>Unlock Store Intelligence</span>
@@ -383,7 +395,7 @@ export default function DashboardPage() {
             <Link
               href="/"
               target="_blank"
-              className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-pak-yellow bg-zinc-900 hover:bg-zinc-850 px-3 py-2 rounded-xl border border-zinc-800 transition-colors"
+              className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-zinc-200 hover:text-pak-yellow bg-zinc-900 hover:bg-zinc-800 px-3 py-2 rounded-xl border border-zinc-800 transition-colors min-h-[40px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
             >
               <span>View Customer Site</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -826,9 +838,9 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedResForId(res)}
-                            className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-750 text-white font-extrabold text-xs py-2 px-3 rounded-xl border border-zinc-700 transition-colors cursor-pointer"
+                            className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl border border-zinc-700 transition-colors cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                           >
-                            <Eye className="w-3.5 h-3.5 text-pak-yellow" />
+                            <Eye className="w-3.5 h-3.5 text-pak-yellow" aria-hidden="true" />
                             <span>Inspect Customer ID</span>
                           </button>
                         </div>
@@ -840,9 +852,9 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleUpdateResStatus(res.id, "confirmed")}
-                            className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-xs py-2.5 px-3 rounded-xl shadow transition-transform active:scale-98 cursor-pointer"
+                            className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-xs py-2.5 px-3 rounded-xl shadow transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                           >
-                            <Check className="w-4 h-4 stroke-[2.5]" />
+                            <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                             <span>Verify ID &amp; Confirm Table</span>
                           </button>
                         )}
@@ -851,9 +863,9 @@ export default function DashboardPage() {
                           <button
                             type="button"
                             onClick={() => handleUpdateResStatus(res.id, "seated")}
-                            className="w-full flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl shadow transition-transform active:scale-98 cursor-pointer"
+                            className="w-full flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl shadow transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                           >
-                            <UserCheck className="w-4 h-4" />
+                            <UserCheck className="w-4 h-4" aria-hidden="true" />
                             <span>Customer Has Arrived (Seated)</span>
                           </button>
                         )}
@@ -861,9 +873,9 @@ export default function DashboardPage() {
                         <div className="flex items-center gap-2">
                           <a
                             href={`tel:${res.phone}`}
-                            className="flex-1 flex items-center justify-center gap-1.5 bg-zinc-900 hover:bg-zinc-850 text-zinc-300 hover:text-white text-xs font-bold py-2 px-3 rounded-xl border border-zinc-800 transition-colors"
+                            className="flex-1 flex items-center justify-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white text-xs font-bold py-2 px-3 rounded-xl border border-zinc-800 transition-colors min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                           >
-                            <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                            <Phone className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                             <span>Call</span>
                           </a>
 
@@ -1000,7 +1012,7 @@ export default function DashboardPage() {
                         {dish.name}
                       </h3>
                       {dish.badge && (
-                        <span className="text-[9px] bg-pak-yellow text-pak-black font-black px-1.5 py-0.2 rounded shrink-0">
+                        <span className="text-[9px] bg-pak-yellow text-pak-black font-black px-1.5 py-0.5 rounded shrink-0">
                           {dish.badge}
                         </span>
                       )}
@@ -1049,22 +1061,25 @@ export default function DashboardPage() {
             ========================================================================= */}
         {selectedResForId && (
           <div
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto overscroll-contain"
             onClick={() => setSelectedResForId(null)}
           >
             <div
-              className="bg-zinc-900 border border-zinc-700 max-w-2xl w-full rounded-3xl overflow-hidden shadow-2xl my-auto text-zinc-100 flex flex-col max-h-[92vh]"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="id-inspection-title"
+              className="bg-zinc-900 border border-zinc-700 max-w-2xl w-full rounded-3xl overflow-hidden shadow-2xl my-auto text-zinc-100 flex flex-col max-h-[92dvh] overscroll-contain"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
               <div className="p-4 sm:p-5 border-b border-zinc-800 flex items-center justify-between gap-3 bg-zinc-950/80 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-10 h-10 rounded-2xl bg-pak-yellow/20 text-pak-yellow flex items-center justify-center shrink-0">
-                    <IdCard className="w-5 h-5" />
+                    <IdCard className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-display font-black text-base sm:text-lg text-white truncate">
+                      <h3 id="id-inspection-title" className="font-display font-black text-base sm:text-lg text-white truncate">
                         Government ID Inspection
                       </h3>
                       <span className="font-mono text-[11px] font-black text-pak-yellow bg-pak-yellow/10 border border-pak-yellow/20 px-2 py-0.5 rounded-md">
@@ -1080,10 +1095,10 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedResForId(null)}
-                  className="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  className="min-w-[44px] min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                   aria-label="Close Government ID modal"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
@@ -1237,9 +1252,9 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => handleUpdateResStatus(selectedResForId.id, "confirmed")}
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition-transform active:scale-98 cursor-pointer"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                     >
-                      <Check className="w-4 h-4 stroke-[2.5]" />
+                      <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                       <span>Confirm Reservation</span>
                     </button>
                   )}
@@ -1248,9 +1263,9 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => handleUpdateResStatus(selectedResForId.id, "seated")}
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition-transform active:scale-98 cursor-pointer"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                     >
-                      <UserCheck className="w-4 h-4" />
+                      <UserCheck className="w-4 h-4" aria-hidden="true" />
                       <span>Mark as Seated</span>
                     </button>
                   )}

@@ -1,48 +1,71 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
-import { X, Plus, Minus, Check, Flame, Bike, ShoppingBag, Sparkles } from "lucide-react";
+import { X, Plus, Minus, Check, Flame, Bike, Sparkles, Utensils } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { CHICKEN_FLAVORS_LIST, SUGO_PACKAGING_FEE } from "@/data/storeData";
-import { ChickenFlavorName } from "@/types";
+import { ChickenFlavorName, MenuItem } from "@/types";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
 export default function ItemCustomizerModal() {
   const { customizingItem, customizingInitialOptions, closeCustomizer, addToCart, openDeliveryModal } = useCart();
 
-  const [selectedFlavor, setSelectedFlavor] = useState<ChickenFlavorName>("Garlic Parmesan");
-  const [selectedPasta, setSelectedPasta] = useState<"Spaghetti" | "Carbonara">("Spaghetti");
-  const [selectedSauce, setSelectedSauce] = useState<string>("");
+  if (!customizingItem) return null;
+
+  const modalKey = `${customizingItem.id}-${customizingInitialOptions?.flavor ?? ""}-${customizingInitialOptions?.pasta ?? ""}-${customizingInitialOptions?.sauce ?? ""}`;
+
+  return (
+    <ItemCustomizerDialog
+      key={modalKey}
+      item={customizingItem}
+      initialOptions={customizingInitialOptions}
+      closeCustomizer={closeCustomizer}
+      addToCart={addToCart}
+      openDeliveryModal={openDeliveryModal}
+    />
+  );
+}
+
+interface ItemCustomizerDialogProps {
+  item: MenuItem;
+  initialOptions: { flavor?: string; pasta?: string; sauce?: string } | null;
+  closeCustomizer: () => void;
+  addToCart: ReturnType<typeof useCart>["addToCart"];
+  openDeliveryModal: ReturnType<typeof useCart>["openDeliveryModal"];
+}
+
+function ItemCustomizerDialog({
+  item: customizingItem,
+  initialOptions: customizingInitialOptions,
+  closeCustomizer,
+  addToCart,
+  openDeliveryModal,
+}: ItemCustomizerDialogProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  const [selectedFlavor, setSelectedFlavor] = useState<ChickenFlavorName>(
+    (customizingInitialOptions?.flavor as ChickenFlavorName) || "Garlic Parmesan"
+  );
+  const [selectedPasta, setSelectedPasta] = useState<"Spaghetti" | "Carbonara">(
+    (customizingInitialOptions?.pasta as "Spaghetti" | "Carbonara") || "Spaghetti"
+  );
+  const [selectedSauce, setSelectedSauce] = useState<string>(
+    customizingInitialOptions?.sauce ||
+      (customizingItem.sauceOptions && customizingItem.sauceOptions.length > 0
+        ? customizingItem.sauceOptions[0]
+        : "")
+  );
   const [instructions, setInstructions] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
 
-  useEffect(() => {
-    if (customizingItem) {
-      if (customizingInitialOptions?.flavor) {
-        setSelectedFlavor(customizingInitialOptions.flavor as ChickenFlavorName);
-      } else {
-        setSelectedFlavor("Garlic Parmesan");
-      }
-
-      if (customizingInitialOptions?.pasta) {
-        setSelectedPasta(customizingInitialOptions.pasta as ("Spaghetti" | "Carbonara"));
-      } else {
-        setSelectedPasta("Spaghetti");
-      }
-
-      if (customizingInitialOptions?.sauce) {
-        setSelectedSauce(customizingInitialOptions.sauce);
-      } else if (customizingItem.sauceOptions && customizingItem.sauceOptions.length > 0) {
-        setSelectedSauce(customizingItem.sauceOptions[0]);
-      } else {
-        setSelectedSauce("");
-      }
-      setInstructions("");
-      setQuantity(1);
-    }
-  }, [customizingItem, customizingInitialOptions]);
-
-  if (!customizingItem) return null;
+  useModalAccessibility({
+    isOpen: true,
+    onClose: closeCustomizer,
+    dialogRef,
+    initialFocusRef: closeBtnRef,
+  });
 
   const handleOrderViaRider = () => {
     const details = [
@@ -90,7 +113,9 @@ export default function ItemCustomizerModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn overscroll-contain"
     >
       <div
-        className="relative w-full max-w-lg bg-pak-cream rounded-3xl shadow-2xl overflow-hidden border border-zinc-200 flex flex-col max-h-[90dvh] sm:max-h-[88dvh] overscroll-contain"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-lg bg-pak-cream rounded-3xl shadow-2xl overflow-hidden border border-zinc-200 flex flex-col max-h-[90dvh] sm:max-h-[88dvh] overscroll-contain focus:outline-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-item-title"
@@ -104,15 +129,17 @@ export default function ItemCustomizerModal() {
             className="object-cover opacity-85"
             sizes="(max-width: 640px) 100vw, 500px"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-pak-cream via-transparent to-black/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-pak-cream via-pak-cream/85 to-black/30" />
 
           {/* Close button */}
           <button
+            ref={closeBtnRef}
+            type="button"
             onClick={closeCustomizer}
-            className="absolute top-3 right-3 p-2 rounded-full bg-black/60 hover:bg-black text-white transition-colors cursor-pointer"
-            aria-label="Close modal"
+            className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/75 hover:bg-black text-white transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+            aria-label="Close customization modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
 
           {/* Badge */}
@@ -227,14 +254,21 @@ export default function ItemCustomizerModal() {
                   <button
                     type="button"
                     key={pasta}
+                    aria-pressed={selectedPasta === pasta}
                     onClick={() => setSelectedPasta(pasta)}
-                    className={`py-2.5 px-3 rounded-xl font-bold text-xs text-center border transition-all cursor-pointer ${
+                    className={`py-2.5 px-3 rounded-xl font-bold text-xs text-center border transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow ${
                       selectedPasta === pasta
                         ? "bg-pak-black text-white border-pak-black shadow-md"
                         : "bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-100"
                     }`}
                   >
-                    {pasta === "Spaghetti" ? "🍝 Sweet Spaghetti" : "🧀 Creamy Carbonara"}
+                    <Utensils
+                      aria-hidden="true"
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        selectedPasta === pasta ? "text-pak-yellow" : "text-amber-700"
+                      }`}
+                    />
+                    <span>{pasta === "Spaghetti" ? "Sweet Spaghetti" : "Creamy Carbonara"}</span>
                   </button>
                 ))}
               </div>
@@ -313,25 +347,25 @@ export default function ItemCustomizerModal() {
 
           {/* Submit Actions */}
           <div className="flex-1 flex flex-col sm:flex-row items-center gap-2">
-            <button
-              type="button"
-              onClick={handleOrderViaRider}
-              className="w-full sm:flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-2.5 sm:py-3 px-4 rounded-xl shadow-lg transition-transform active:scale-98 cursor-pointer min-h-[44px]"
-            >
-              <div className="flex items-center gap-1.5">
-                <Bike className="w-4 h-4 stroke-[2.3]" />
-                <span>Order via Delivery Rider • ₱{totalPrice + SUGO_PACKAGING_FEE}</span>
-              </div>
-              <span className="text-[10px] text-zinc-800 font-semibold">(Includes ₱5 SUGO container)</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleAdd}
-              className="w-full sm:w-auto text-xs font-bold text-zinc-700 hover:text-black hover:bg-zinc-100 py-2.5 sm:py-3 px-3.5 rounded-xl border border-zinc-200 transition-colors cursor-pointer text-center min-h-[44px]"
-              title="Add to multi-item pabili list"
-            >
-              + Add to List
-            </button>
+              <button
+                type="button"
+                onClick={handleOrderViaRider}
+                className="w-full sm:flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-2.5 sm:py-3 px-4 rounded-xl shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
+              >
+                <div className="flex items-center gap-1.5">
+                  <Bike className="w-4 h-4 stroke-[2.3]" aria-hidden="true" />
+                  <span>Order via Delivery Rider • ₱{totalPrice + SUGO_PACKAGING_FEE}</span>
+                </div>
+                <span className="text-[10px] text-zinc-800 font-semibold">(Includes ₱5 SUGO container)</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleAdd}
+                className="w-full sm:w-auto text-xs font-bold text-zinc-700 hover:text-black hover:bg-zinc-100 py-2.5 sm:py-3 px-3.5 rounded-xl border border-zinc-300 transition-colors cursor-pointer text-center min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+                title="Add to multi-item pabili list"
+              >
+                + Add to List
+              </button>
           </div>
         </div>
       </div>

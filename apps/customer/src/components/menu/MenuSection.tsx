@@ -99,12 +99,12 @@ export default function MenuSection() {
   };
 
   return (
-    <section id="menu" className="py-16 sm:py-20 bg-zinc-50 border-t border-zinc-200 w-full max-w-full overflow-hidden">
+    <section id="menu" className="py-16 sm:py-20 bg-zinc-50 border-t border-zinc-200 w-full max-w-full overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pak-black bg-pak-yellow px-3.5 py-1.5 rounded-full shadow-xs">
-            <Utensils className="w-3.5 h-3.5 fill-pak-black" />
+            <Utensils className="w-3.5 h-3.5 fill-pak-black" aria-hidden="true" />
             <span>Official Restaurant Menu</span>
           </span>
           <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
@@ -118,9 +118,9 @@ export default function MenuSection() {
             <button
               type="button"
               onClick={() => openScanModal(0)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-100/90 hover:bg-amber-200/90 px-4 py-2 rounded-full border border-amber-300 transition-colors cursor-pointer shadow-2xs min-h-[44px]"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100/90 hover:bg-amber-200/90 px-4 py-2 rounded-full border border-amber-300 transition-colors cursor-pointer shadow-2xs min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
             >
-              <FileText className="w-3.5 h-3.5" />
+              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Tap here to view photos of the original printed menu</span>
             </button>
           </div>
@@ -130,29 +130,30 @@ export default function MenuSection() {
         <div className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* Search Box */}
           <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3.5 pointer-events-none" />
+            <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5 pointer-events-none" aria-hidden="true" />
             <input
               type="text"
+              aria-label="Search menu items"
               placeholder="Search chicken, chao fan, fries, sisig..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-xs sm:text-sm pl-10 pr-9 py-2.5 rounded-2xl border border-zinc-200 bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow focus:border-pak-yellow shadow-2xs text-zinc-900 transition-all min-h-[44px]"
+              className="w-full text-xs sm:text-sm pl-10 pr-11 py-2.5 rounded-2xl border border-zinc-300 bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow focus:border-pak-yellow shadow-2xs text-zinc-900 placeholder:text-zinc-500 transition-all min-h-[44px]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-3 text-zinc-400 hover:text-zinc-700 cursor-pointer p-0.5 rounded-md"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-zinc-500 hover:text-zinc-900 cursor-pointer rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                 aria-label="Clear search query"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
 
           {/* Quick Filter Pills (Using Lucide SVG Icons, Zero Emojis) */}
           <div className="flex items-center gap-2 overflow-x-auto w-full min-w-0 max-w-full pb-1 md:pb-0 no-scrollbar">
-            <span className="text-xs font-bold text-zinc-500 hidden sm:inline shrink-0">Filter:</span>
+            <span className="text-xs font-bold text-zinc-600 hidden sm:inline shrink-0">Filter:</span>
             {QUICK_FILTERS.map((p) => {
               const Icon = p.icon;
               const isActive = priceFilter === p.id;
@@ -161,7 +162,8 @@ export default function MenuSection() {
                   key={p.id}
                   type="button"
                   onClick={() => setPriceFilter(p.id)}
-                  className={`relative inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2 rounded-xl border whitespace-nowrap transition-colors cursor-pointer min-h-[44px] z-10 ${
+                  aria-pressed={isActive}
+                  className={`relative inline-flex items-center gap-1.5 text-xs font-extrabold px-3.5 py-2 rounded-xl border whitespace-nowrap transition-colors cursor-pointer min-h-[44px] z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow ${
                     isActive
                       ? "text-white border-pak-black shadow-sm font-black"
                       : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100 hover:text-black"
@@ -171,12 +173,13 @@ export default function MenuSection() {
                     <motion.div
                       layoutId="activeQuickFilterPill"
                       className="absolute inset-0 bg-pak-black rounded-xl shadow-sm z-[-1]"
-                      transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
                     />
                   )}
                   <Icon
+                    aria-hidden="true"
                     className={`w-3.5 h-3.5 shrink-0 ${
-                      isActive ? "text-pak-yellow" : "text-zinc-500"
+                      isActive ? "text-pak-yellow" : "text-zinc-600"
                     }`}
                   />
                   <span>{p.label}</span>
@@ -187,7 +190,7 @@ export default function MenuSection() {
         </div>
 
         {/* Horizontal Category Navigation Bar */}
-        <div className="sticky top-[68px] z-20 bg-zinc-50/95 backdrop-blur-md py-3 -mx-4 px-4 sm:mx-0 sm:px-0 mb-8 border-y border-zinc-200/80 w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] overflow-hidden">
+        <div className="sticky top-[76px] z-20 bg-zinc-50/95 backdrop-blur-md py-3 -mx-4 px-4 sm:mx-0 sm:px-0 mb-8 border-y border-zinc-200/80 w-[calc(100%+2rem)] sm:w-full max-w-[calc(100%+2rem)] sm:max-w-full overflow-x-clip">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth w-full min-w-0 max-w-full">
             {MENU_CATEGORIES.map((cat) => {
               const isActive = activeCategory === cat.id;
@@ -201,7 +204,8 @@ export default function MenuSection() {
                     setActiveCategory(cat.id);
                     setSearchQuery("");
                   }}
-                  className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-colors cursor-pointer shrink-0 min-h-[44px] z-10 ${
+                  aria-pressed={isActive}
+                  className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition-colors cursor-pointer shrink-0 min-h-[44px] z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
                     isActive
                       ? "text-pak-black font-black"
                       : "bg-white text-zinc-700 hover:text-pak-black hover:bg-zinc-100 border border-zinc-200 shadow-2xs"
@@ -211,7 +215,7 @@ export default function MenuSection() {
                     <motion.div
                       layoutId="activeCategoryPill"
                       className="absolute inset-0 bg-pak-yellow rounded-xl shadow-md z-[-1] ring-2 ring-pak-yellow/50"
-                      transition={{ type: "spring", stiffness: 340, damping: 30 }}
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 340, damping: 30 }}
                     />
                   )}
                   <span>{cat.label}</span>
@@ -220,7 +224,7 @@ export default function MenuSection() {
                       className={`text-[10px] font-black px-1.5 py-0.5 rounded-md ${
                         isActive
                           ? "bg-pak-black text-pak-yellow"
-                          : "bg-zinc-100 text-zinc-500"
+                          : "bg-zinc-100 text-zinc-700"
                       }`}
                     >
                       {count}
@@ -231,7 +235,7 @@ export default function MenuSection() {
                       className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded shadow-2xs ${
                         isActive
                           ? "bg-pak-black text-pak-yellow"
-                          : "bg-amber-100 text-amber-800"
+                          : "bg-amber-100 text-amber-900"
                       }`}
                     >
                       {cat.bannerBadge}
@@ -244,7 +248,7 @@ export default function MenuSection() {
         </div>
 
         {/* Results Counter & Active Category info */}
-        <div className="flex items-center justify-between mb-6 text-xs text-zinc-500 font-semibold">
+        <div className="flex items-center justify-between mb-6 text-xs text-zinc-600 font-semibold">
           <span>
             Showing <strong className="text-zinc-900 font-black">{filteredItems.length}</strong> items
             {activeCategory !== "all" && ` in ${MENU_CATEGORIES.find((c) => c.id === activeCategory)?.label}`}

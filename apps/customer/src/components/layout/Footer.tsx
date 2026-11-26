@@ -149,14 +149,15 @@ export default function Footer() {
                     href="https://www.google.com/maps/search/?api=1&query=10.74189637279932,121.93939029205245"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block text-[11px] text-pak-yellow hover:underline mt-0.5"
+                    className="inline-flex items-center gap-1 text-[11px] text-pak-yellow hover:underline mt-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow rounded"
                   >
-                    📍 Map Pin (10.741896, 121.939390)
+                    <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>Map Pin (10.741896, 121.939390)</span>
                   </a>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-pak-yellow mt-0.5 shrink-0" />
+                <MapPin className="w-4 h-4 text-pak-yellow mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <span className="text-white font-semibold block text-xs">Sibalom Branch:</span>
                   <span className="text-xs">Sibalom, 5701 Antique</span>
@@ -164,9 +165,10 @@ export default function Footer() {
                     href="https://www.google.com/maps/search/?api=1&query=10.786897358232114,122.01643319435914"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block text-[11px] text-pak-yellow hover:underline mt-0.5"
+                    className="inline-flex items-center gap-1 text-[11px] text-pak-yellow hover:underline mt-0.5 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow rounded"
                   >
-                    📍 Map Pin (10.786897, 122.016433)
+                    <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>Map Pin (10.786897, 122.016433)</span>
                   </a>
                 </div>
               </li>
@@ -204,9 +206,9 @@ export default function Footer() {
                 href="https://www.facebook.com/pork.ever"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-colors cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
-                <Share2 className="w-4 h-4 text-pak-yellow shrink-0" />
+                <Share2 className="w-4 h-4 text-pak-yellow shrink-0" aria-hidden="true" />
                 <span>San Jose FB (@pork.ever)</span>
               </a>
 
@@ -214,17 +216,18 @@ export default function Footer() {
                 href="https://www.facebook.com/profile.php?id=61594810508350"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-colors cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
-                <Share2 className="w-4 h-4 text-pak-yellow shrink-0" />
+                <Share2 className="w-4 h-4 text-pak-yellow shrink-0" aria-hidden="true" />
                 <span>Sibalom FB (Official Page)</span>
               </a>
 
               <button
+                type="button"
                 onClick={() => openScanModal(0)}
-                className="inline-flex items-center gap-2 bg-zinc-850 hover:bg-zinc-750 text-pak-yellow text-xs font-bold py-2 px-3 rounded-xl transition-colors cursor-pointer text-left mt-1 border border-zinc-700"
+                className="inline-flex items-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-pak-yellow text-xs font-bold py-2.5 px-3 rounded-xl transition-colors cursor-pointer text-left mt-1 border border-zinc-700 min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
-                <FileText className="w-4 h-4 shrink-0" />
+                <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>View Original Menu Cards</span>
               </button>
             </div>

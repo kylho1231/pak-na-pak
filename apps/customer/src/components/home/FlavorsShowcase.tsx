@@ -92,7 +92,7 @@ export default function FlavorsShowcase() {
 
   const handleOrderWithFlavor = () => {
     const pakMeal = MENU_ITEMS.find((m) => m.id === "pak-meal") || MENU_ITEMS[0];
-    openCustomizer(pakMeal);
+    openCustomizer(pakMeal, { flavor: currentFlavor.name });
   };
 
   const filteredFlavors = CHICKEN_FLAVORS_LIST.filter((f) => {
@@ -102,7 +102,7 @@ export default function FlavorsShowcase() {
   });
 
   return (
-    <section id="flavors" className="py-16 sm:py-20 bg-pak-black text-white relative overflow-hidden border-y border-zinc-800 w-full max-w-full">
+    <section id="flavors" className="py-16 sm:py-20 bg-pak-black text-white relative overflow-x-clip border-y border-zinc-800 w-full max-w-full">
       {/* Background glow and subtle pattern */}
       <div className="absolute inset-0 bg-food-pattern opacity-40 pointer-events-none" />
       <div
@@ -137,10 +137,11 @@ export default function FlavorsShowcase() {
                 key={cat.id}
                 type="button"
                 onClick={() => setFilterCategory(cat.id as any)}
-                className={`text-xs font-extrabold px-3 py-1.5 rounded-xl border transition-all duration-150 cursor-pointer ${
+                aria-pressed={filterCategory === cat.id}
+                className={`text-xs font-extrabold px-3.5 py-2 rounded-xl border transition-all duration-150 cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow ${
                   filterCategory === cat.id
                     ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-md"
-                    : "bg-zinc-900/90 text-zinc-300 border-zinc-800 hover:border-zinc-700 hover:text-white"
+                    : "bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-700 hover:text-white"
                 }`}
               >
                 {cat.label}
@@ -161,10 +162,11 @@ export default function FlavorsShowcase() {
                 type="button"
                 key={flavor.id}
                 onClick={() => setSelectedFlavorId(flavor.id)}
-                className={`p-3 rounded-2xl text-left transition-all duration-200 cursor-pointer border flex flex-col justify-between h-28 relative group min-h-[44px] ${
+                aria-pressed={isSelected}
+                className={`p-3 rounded-2xl text-left transition-all duration-200 cursor-pointer border flex flex-col justify-between min-h-[112px] relative group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white ${
                   isSelected
                     ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-xl shadow-pak-yellow/20 scale-[1.03] ring-2 ring-pak-yellow"
-                    : "bg-zinc-900/90 text-zinc-300 border-zinc-800 hover:bg-zinc-850 hover:border-zinc-700"
+                    : "bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:bg-zinc-800 hover:border-zinc-700"
                 }`}
               >
                 <div className="flex items-center justify-between w-full">
@@ -278,11 +280,11 @@ export default function FlavorsShowcase() {
             <button
               type="button"
               onClick={handleOrderWithFlavor}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-black text-sm px-7 py-4 rounded-2xl shadow-xl shadow-pak-yellow/20 hover:scale-[1.02] active:scale-98 transition-all cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-black text-sm px-7 py-4 rounded-2xl shadow-xl shadow-pak-yellow/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
-              <Utensils className="w-4 h-4 shrink-0" />
+              <Utensils className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Order Pak Meal with {currentFlavor.name} (₱99)</span>
-              <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+              <ChevronRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -43,7 +43,7 @@ const SHOWCASE_DISHES: ShowcaseDish[] = [
     origPrice: 129,
     image: "/dishes/full-pak-meal-spaghetti.jpg",
     badge: "₱99 Hit",
-    recommendedGlazes: ["Garlic Parm", "Spicy Buffalo", "Honey Glazed"],
+    recommendedGlazes: ["Garlic Parmesan", "Spicy Buffalo", "Honey Glazed"],
   },
   {
     id: "fried-chicken-chao-fan",
@@ -65,7 +65,7 @@ const SHOWCASE_DISHES: ShowcaseDish[] = [
     origPrice: 349,
     image: "/dishes/chicken-bundle-wings.jpg",
     badge: "Barkada Feast",
-    recommendedGlazes: ["Spicy Buffalo", "Garlic Parm", "Chili Cheese"],
+    recommendedGlazes: ["Spicy Buffalo", "Garlic Parmesan", "Chili Cheese"],
   },
 ];
 
@@ -75,13 +75,13 @@ export default function HeroSection() {
 
   const activeDish = SHOWCASE_DISHES[selectedDishIndex];
 
-  const handleOrderShowcaseDish = () => {
+  const handleOrderShowcaseDish = (initialFlavor?: string) => {
     const menuItem = MENU_ITEMS.find((m) => m.id === activeDish.id) || MENU_ITEMS[0];
-    openCustomizer(menuItem);
+    openCustomizer(menuItem, initialFlavor ? { flavor: initialFlavor } : undefined);
   };
 
   return (
-    <section className="relative bg-pak-black text-white overflow-hidden pt-8 pb-16 lg:py-20 border-b border-zinc-800 w-full max-w-full">
+    <section className="relative bg-pak-black text-white overflow-x-clip pt-8 pb-16 lg:py-20 border-b border-zinc-800 w-full max-w-full">
       {/* Background Glows and Food Pattern */}
       <div className="absolute inset-0 bg-food-pattern opacity-60 pointer-events-none" />
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-pak-yellow/15 rounded-full blur-3xl pointer-events-none" />
@@ -132,10 +132,10 @@ export default function HeroSection() {
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-2">
               <Link
                 href="#menu"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-base px-8 py-4 rounded-2xl shadow-xl shadow-pak-yellow/25 hover:scale-[1.02] active:scale-98 transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-base px-8 py-4 rounded-2xl shadow-xl shadow-pak-yellow/25 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
               >
                 <span>View Full Menu</span>
-                <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+                <ArrowRight className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
               </Link>
 
               <button
@@ -143,16 +143,16 @@ export default function HeroSection() {
                 onClick={() => openDeliveryModal()}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-base px-7 py-4 rounded-2xl border border-zinc-700 hover:border-pak-yellow transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
-                <Bike className="w-5 h-5 text-pak-yellow stroke-[2.4]" />
+                <Bike className="w-5 h-5 text-pak-yellow stroke-[2.4]" aria-hidden="true" />
                 <span>Order via Delivery Riders</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => openScanModal(0)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-pak-yellow py-3 px-4 rounded-xl hover:bg-zinc-900 transition-colors cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-200 hover:text-pak-yellow py-3 px-4 rounded-xl hover:bg-zinc-900 transition-colors cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
-                <FileText className="w-4 h-4 text-pak-yellow" />
+                <FileText className="w-4 h-4 text-pak-yellow" aria-hidden="true" />
                 <span>Original Menu Scans</span>
               </button>
             </div>
@@ -254,25 +254,28 @@ export default function HeroSection() {
 
                     {/* Glaze Recommendations & Direct Order Button */}
                     <div className="pt-2 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-1 overflow-hidden">
-                        <span className="text-[10px] text-zinc-400 font-semibold hidden xs:inline">Glazes:</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] text-zinc-300 font-semibold hidden xs:inline">Glazes:</span>
                         {activeDish.recommendedGlazes.map((glaze) => (
-                          <span
+                          <button
                             key={glaze}
-                            className="text-[9px] sm:text-[10px] bg-zinc-800/90 text-amber-300 font-bold px-1.5 py-0.5 rounded border border-zinc-700 whitespace-nowrap"
+                            type="button"
+                            onClick={() => handleOrderShowcaseDish(glaze)}
+                            title={`Order ${activeDish.title} with ${glaze}`}
+                            className="text-[10px] bg-zinc-800 hover:bg-amber-400 text-amber-300 hover:text-pak-black font-bold px-2 py-1 rounded border border-zinc-700 hover:border-amber-300 whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
                           >
                             {glaze}
-                          </span>
+                          </button>
                         ))}
                       </div>
 
                       <button
                         type="button"
-                        onClick={handleOrderShowcaseDish}
-                        className="inline-flex items-center gap-1 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-black text-xs px-3 py-1.5 rounded-xl transition-transform active:scale-95 cursor-pointer shadow-sm ml-auto"
+                        onClick={() => handleOrderShowcaseDish()}
+                        className="inline-flex items-center gap-1 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-black text-xs px-3.5 py-2 rounded-xl transition-transform active:scale-[0.98] cursor-pointer shadow-sm ml-auto min-h-[40px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
                       >
                         <span>Customize &amp; Order</span>
-                        <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                        <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                       </button>
                     </div>
                   </div>

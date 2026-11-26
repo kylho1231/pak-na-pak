@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Sparkles,
   Bot,
@@ -19,9 +19,10 @@ import {
   Users,
   Utensils,
 } from "lucide-react";
-import { AiRecommendationResult, AiRecommendedMeal } from "@/types";
+import { AiRecommendationResult } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
 const QUICK_PROMPTS = [
   { label: "Sulit ₱100 Solo Meal", icon: Zap, query: "Anong pinakasulit na solo lunch meal under ₱100?", budget: 100, pax: 1 },
@@ -39,24 +40,14 @@ export default function PakAiAssistant() {
   const { openDeliveryModal } = useCart();
   const modalRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const shouldReduceMotion = useReducedMotion();
 
-  // Close on ESC key (modern web accessibility)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
-
-  // Focus input when opened
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150);
-    }
-  }, [isOpen]);
+  useModalAccessibility({
+    isOpen,
+    onClose: () => setIsOpen(false),
+    dialogRef: modalRef,
+    initialFocusRef: inputRef,
+  });
 
   const handleAsk = async (customQuery?: string, budget?: number, pax?: number) => {
     const textToAsk = (customQuery || query).trim();
@@ -109,8 +100,8 @@ export default function PakAiAssistant() {
       <motion.button
         type="button"
         onClick={() => setIsOpen(true)}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
+        whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
         aria-label="Open Pak AI Food Assistant"
         className="fixed bottom-20 right-3 sm:bottom-28 sm:right-6 z-30 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold w-12 h-12 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full shadow-2xl border-2 border-black flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 transition-shadow cursor-pointer focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-black"
       >
@@ -145,23 +136,24 @@ export default function PakAiAssistant() {
           >
             <motion.div
               ref={modalRef}
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              tabIndex={-1}
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.94, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 12 }}
-              transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl border-2 border-zinc-900 overflow-hidden overscroll-contain"
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
+              transition={shouldReduceMotion ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 28 }}
+              className="bg-white rounded-3xl w-full max-w-2xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col shadow-2xl border-2 border-zinc-900 overflow-hidden overscroll-contain focus:outline-hidden"
             >
             {/* Modal Header */}
             <div className="bg-pak-yellow px-5 py-4 border-b-2 border-pak-black flex items-center justify-between text-pak-black">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl bg-black text-pak-yellow flex items-center justify-center font-black shadow-inner">
-                  <Bot className="w-5 h-5" />
+                  <Bot className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
                   <h3 id="pak-ai-title" className="font-display font-black text-base sm:text-lg text-pak-black leading-tight flex items-center gap-1.5">
                     <span>Pak AI Food Matcher</span>
-                    <span className="bg-black text-white text-[9px] uppercase font-black px-1.5 py-0.2 rounded">
-                      Gemini 3.8
+                    <span className="bg-black text-white text-[9px] uppercase font-black px-1.5 py-0.5 rounded">
+                      Gemini
                     </span>
                   </h3>
                   <p className="text-[11px] font-bold text-zinc-800">
@@ -174,9 +166,9 @@ export default function PakAiAssistant() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close Assistant"
-                className="w-8 h-8 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center text-pak-black transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center text-pak-black transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -199,9 +191,9 @@ export default function PakAiAssistant() {
                           setQuery(prompt.query);
                           handleAsk(prompt.query, prompt.budget, prompt.pax);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs bg-white hover:bg-pak-yellow hover:text-pak-black text-zinc-800 font-bold px-3 py-1.5 rounded-xl border border-zinc-200 shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-50 text-left min-h-[36px]"
+                        className="inline-flex items-center gap-1.5 text-xs bg-white hover:bg-pak-yellow hover:text-pak-black text-zinc-800 font-bold px-3 py-2 rounded-xl border border-zinc-200 shadow-2xs transition-all duration-150 cursor-pointer disabled:opacity-50 text-left min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                       >
-                        <Icon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <Icon className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden="true" />
                         <span>{prompt.label}</span>
                       </button>
                     );
@@ -327,8 +319,9 @@ export default function PakAiAssistant() {
                         ₱{result.totalPrice}
                       </span>
                       {result.savingsNote && (
-                        <span className="text-[11px] text-emerald-700 font-bold block mt-0.5">
-                          ✓ {result.savingsNote}
+                        <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-1 mt-0.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                          <span>{result.savingsNote}</span>
                         </span>
                       )}
                     </div>

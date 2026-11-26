@@ -28,6 +28,7 @@ import confetti from "canvas-confetti";
 import { useCart } from "@/context/CartContext";
 import { STORE_BRANCHES } from "@/data/storeData";
 import { BranchInfo, TableReservationRecord } from "@/types";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
 const ACCEPTED_GOVT_IDS = [
   "Philippine National ID (PhilSys)",
@@ -89,6 +90,15 @@ export default function TableReservationModal() {
   const [isCopied, setIsCopied] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useModalAccessibility({
+    isOpen: isReservationModalOpen,
+    onClose: closeReservationModal,
+    dialogRef,
+    initialFocusRef: closeBtnRef,
+  });
 
   // Sync prefilled values from callers (e.g. Samgyup showcase)
   useEffect(() => {
@@ -150,7 +160,7 @@ export default function TableReservationModal() {
 
     // STRICT VALIDATION: Government ID is required!
     if (!idPreviewUrl || !idFileName) {
-      setIdError("⚠️ Government ID is required to reserve a table. Please upload your valid ID below.");
+      setIdError("Government ID is required to reserve a table. Please upload your valid ID below.");
       return;
     }
 
@@ -257,7 +267,9 @@ export default function TableReservationModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fadeIn overscroll-contain"
     >
       <div
-        className="relative w-full max-w-2xl bg-pak-cream rounded-3xl shadow-2xl flex flex-col border border-zinc-300 overflow-hidden max-h-[92dvh] sm:max-h-[90dvh] overscroll-contain"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-2xl bg-pak-cream rounded-3xl shadow-2xl flex flex-col border border-zinc-300 overflow-hidden max-h-[92dvh] sm:max-h-[90dvh] overscroll-contain focus:outline-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="reservation-modal-title"
@@ -266,7 +278,7 @@ export default function TableReservationModal() {
         <div className="bg-pak-black text-white p-4 sm:p-5 flex items-center justify-between border-b border-zinc-800 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-pak-yellow flex items-center justify-center text-pak-black shadow-md">
-              <Calendar className="w-6 h-6 stroke-[2.2]" />
+              <Calendar className="w-6 h-6 stroke-[2.2]" aria-hidden="true" />
             </div>
             <div>
               <h2
@@ -282,11 +294,13 @@ export default function TableReservationModal() {
           </div>
 
           <button
+            ref={closeBtnRef}
+            type="button"
             onClick={closeReservationModal}
-            className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
             aria-label="Close reservation modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -369,7 +383,7 @@ export default function TableReservationModal() {
                 <button
                   type="button"
                   onClick={handleOpenMessenger}
-                  className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-98 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                 >
                   <MessageCircle className="w-5 h-5 fill-pak-black" />
                   <span>Send Confirmation to {submittedRecord.branchName} on Messenger</span>
@@ -747,7 +761,7 @@ export default function TableReservationModal() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-98 cursor-pointer min-h-[44px]"
+                  className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                 >
                   <Calendar className="w-5 h-5 stroke-[2.3]" />
                   <span>

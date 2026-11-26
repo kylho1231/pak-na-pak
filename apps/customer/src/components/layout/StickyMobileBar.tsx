@@ -17,9 +17,9 @@ export default function StickyMobileBar() {
         <motion.div whileTap={{ scale: 0.92 }} className="flex-1">
           <Link
             href="/#menu"
-            className="w-full flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-pak-yellow hover:bg-zinc-850 transition-colors min-h-[44px]"
+            className="w-full flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-200 hover:text-pak-yellow hover:bg-zinc-800 transition-colors min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
           >
-            <Utensils className="w-5 h-5 text-pak-yellow" />
+            <Utensils className="w-5 h-5 text-pak-yellow" aria-hidden="true" />
             <span className="text-[10px] font-bold mt-0.5">Menu</span>
           </Link>
         </motion.div>
@@ -29,9 +29,9 @@ export default function StickyMobileBar() {
           whileTap={{ scale: 0.92 }}
           type="button"
           onClick={() => openDeliveryModal()}
-          className="flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-pak-yellow hover:bg-zinc-850 transition-colors min-h-[44px] cursor-pointer"
+          className="flex-1 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-200 hover:text-pak-yellow hover:bg-zinc-800 transition-colors min-h-[44px] cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
         >
-          <Bike className="w-5 h-5 text-pak-yellow stroke-[2.2]" />
+          <Bike className="w-5 h-5 text-pak-yellow stroke-[2.2]" aria-hidden="true" />
           <span className="text-[10px] font-bold mt-0.5">Riders</span>
         </motion.button>
 
@@ -39,9 +39,9 @@ export default function StickyMobileBar() {
         <motion.div whileTap={{ scale: 0.92 }} className="flex-1">
           <a
             href={`tel:${STORE_INFO.contactNumber}`}
-            className="w-full flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-pak-yellow hover:bg-zinc-850 transition-colors min-h-[44px]"
+            className="w-full flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-200 hover:text-pak-yellow hover:bg-zinc-800 transition-colors min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
           >
-            <Phone className="w-5 h-5 text-pak-yellow" />
+            <Phone className="w-5 h-5 text-pak-yellow" aria-hidden="true" />
             <span className="text-[10px] font-bold mt-0.5">Call</span>
           </a>
         </motion.div>
@@ -52,9 +52,9 @@ export default function StickyMobileBar() {
             href={STORE_INFO.messengerUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-300 hover:text-pak-yellow hover:bg-zinc-850 transition-colors min-h-[44px]"
+            className="w-full flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-200 hover:text-pak-yellow hover:bg-zinc-800 transition-colors min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
           >
-            <MessageCircle className="w-5 h-5 text-pak-yellow" />
+            <MessageCircle className="w-5 h-5 text-pak-yellow" aria-hidden="true" />
             <span className="text-[10px] font-bold mt-0.5">Chat</span>
           </a>
         </motion.div>
@@ -63,11 +63,11 @@ export default function StickyMobileBar() {
         <motion.button
           whileTap={{ scale: 0.96 }}
           onClick={() => setIsCartOpen(true)}
-          className="flex-2 flex items-center justify-between bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold px-2.5 sm:px-3 py-2 rounded-xl shadow-lg cursor-pointer min-h-[44px] shrink-0"
-          aria-label="View Order Bag"
+          className="flex-2 flex items-center justify-between bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold px-2.5 sm:px-3 py-2 rounded-xl shadow-lg cursor-pointer min-h-[44px] shrink-0 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+          aria-label={`View Order Bag (${cartCount} items, ₱${cartTotal > 0 ? cartTotal : 0})`}
         >
           <div className="flex items-center gap-1">
-            <ShoppingBag className="w-4 h-4 shrink-0" />
+            <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="text-xs font-black">Bag</span>
             {cartCount > 0 && (
               <motion.span
@@ -75,7 +75,7 @@ export default function StickyMobileBar() {
                 initial={{ scale: 0.6 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 450, damping: 20 }}
-                className="bg-pak-black text-pak-yellow text-[10px] font-black px-1.5 py-0.2 rounded-full shrink-0"
+                className="bg-pak-black text-pak-yellow text-[10px] font-black px-1.5 py-0.5 rounded-full shrink-0"
               >
                 {cartCount}
               </motion.span>

@@ -1,14 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight, FileText, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { MENU_SCAN_PAGES } from "@/data/storeData";
+import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
 export default function MenuScanModal() {
   const { isScanModalOpen, closeScanModal, selectedScanIndex, setSelectedScanIndex } = useCart();
   const [zoomLevel, setZoomLevel] = useState(1);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  useModalAccessibility({
+    isOpen: isScanModalOpen,
+    onClose: closeScanModal,
+    dialogRef,
+    initialFocusRef: closeBtnRef,
+  });
 
   if (!isScanModalOpen) return null;
 
@@ -32,7 +42,18 @@ export default function MenuScanModal() {
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn overscroll-contain"
     >
       <div
-        className="relative w-full max-w-4xl h-[92dvh] sm:h-[90dvh] bg-zinc-950 rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-zinc-800 overscroll-contain"
+        ref={dialogRef}
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            handleNext();
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            handlePrev();
+          }
+        }}
+        className="relative w-full max-w-4xl h-[92dvh] sm:h-[90dvh] bg-zinc-950 rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-zinc-800 overscroll-contain focus:outline-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="scan-modal-title"
@@ -81,11 +102,13 @@ export default function MenuScanModal() {
             </div>
 
             <button
+              ref={closeBtnRef}
+              type="button"
               onClick={closeScanModal}
-              className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               aria-label="Close menu scans modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -29,8 +29,6 @@ export const viewport: Viewport = {
   themeColor: "#FFC700",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
@@ -77,12 +75,24 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${plusJakarta.variable} scroll-smooth w-full max-w-full overflow-x-hidden`}
+      className={`${montserrat.variable} ${plusJakarta.variable} scroll-smooth w-full max-w-full overflow-x-clip`}
     >
-      <body className="min-h-screen bg-pak-cream text-pak-black font-body antialiased flex flex-col selection:bg-pak-yellow selection:text-pak-black w-full max-w-full overflow-x-hidden relative">
+      <body className="min-h-screen bg-pak-cream text-pak-black font-body antialiased flex flex-col selection:bg-pak-yellow selection:text-pak-black w-full max-w-full overflow-x-clip relative">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 bg-pak-yellow text-pak-black font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-xl border-2 border-pak-black"
+        >
+          Skip to main content
+        </a>
         <CartProvider>
           <Navbar />
-          <main className="flex-1 w-full max-w-full overflow-x-hidden pb-24 sm:pb-28">{children}</main>
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="flex-1 w-full max-w-full overflow-x-clip pb-24 sm:pb-28 focus:outline-hidden"
+          >
+            {children}
+          </main>
           <Footer />
           <StickyMobileBar />
           <OrderDrawer />
