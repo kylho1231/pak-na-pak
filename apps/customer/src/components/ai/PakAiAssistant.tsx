@@ -119,7 +119,7 @@ export default function PakAiAssistant() {
         whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
         whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
         aria-label="Open Pak AI Food Assistant"
-        className="fixed bottom-20 right-3 sm:bottom-28 sm:right-6 z-30 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold w-12 h-12 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full shadow-2xl border-2 border-black flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 transition-shadow cursor-pointer focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-black"
+        className="fixed bottom-20 right-3 md:bottom-5 md:right-6 z-30 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold w-12 h-12 sm:w-auto sm:h-auto p-0 sm:px-4 sm:py-3 rounded-full shadow-2xl border-2 border-black flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 transition-shadow cursor-pointer focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-black"
       >
         <div className="relative flex items-center justify-center">
           <Bot className="w-5 h-5 text-pak-black stroke-[2.5]" />
