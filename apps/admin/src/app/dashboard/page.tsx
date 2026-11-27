@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import {
   TrendingUp,
@@ -114,6 +113,9 @@ const INITIAL_SAMPLE_RESERVATIONS: TableReservationRecord[] = [
   },
 ];
 
+const CUSTOMER_SITE_URL =
+  process.env.NEXT_PUBLIC_CUSTOMER_URL || "https://pak-na-pak.vercel.app";
+
 export default function DashboardPage() {
   const {
     isAdminLoggedIn,
@@ -202,17 +204,8 @@ export default function DashboardPage() {
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanPin = pinInput.trim().toLowerCase();
-    const valid =
-      cleanPin === "pak" ||
-      cleanPin === "1234" ||
-      cleanPin === "admin" ||
-      cleanPin === "0000" ||
-      cleanPin === "8888" ||
-      cleanPin === "porkever";
-
-    if (valid) {
-      loginAdmin(pinInput);
+    const ok = loginAdmin(pinInput);
+    if (ok) {
       setPinError(false);
       setPinInput("");
     } else {
@@ -313,13 +306,15 @@ export default function DashboardPage() {
 
           {/* Safe Exit to Public Customer Site */}
           <div className="text-center">
-            <Link
-              href="/"
+            <a
+              href={CUSTOMER_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-pak-yellow transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Return to Public Customer Website</span>
-            </Link>
+            </a>
           </div>
         </div>
 
@@ -392,14 +387,15 @@ export default function DashboardPage() {
             </div>
 
             {/* Visit Customer Site */}
-            <Link
-              href="/"
+            <a
+              href={CUSTOMER_SITE_URL}
               target="_blank"
+              rel="noopener noreferrer"
               className="hidden md:inline-flex items-center gap-1.5 text-xs font-bold text-zinc-200 hover:text-pak-yellow bg-zinc-900 hover:bg-zinc-800 px-3 py-2 rounded-xl border border-zinc-800 transition-colors min-h-[40px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
             >
               <span>View Customer Site</span>
               <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
+            </a>
 
             {/* Lock / Sign Out Button */}
             <button

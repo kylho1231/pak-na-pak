@@ -63,9 +63,14 @@ function generateAlgorithmicRecommendation(
 
   // Scenario 2: Barkada / Family Take-out Bundle
   if (queryLower.includes("bundle") || queryLower.includes("family") || queryLower.includes("party") || pax >= 4 || budget >= 600) {
-    const bundle20 = MENU_ITEMS.find((m) => m.id === "bundle-20pcs")!;
-    const familyPasta = MENU_ITEMS.find((m) => m.id === "pan-carbonara")!;
-    const pitcherTea = MENU_ITEMS.find((m) => m.id === "pitcher-iced-tea")!;
+    const bundle20 =
+      MENU_ITEMS.find((m) => m.id === "bundle-20pcs-chicken") ||
+      MENU_ITEMS.find((m) => m.id === "bundle-10pcs-chicken") ||
+      MENU_ITEMS[0];
+    const familyPasta =
+      MENU_ITEMS.find((m) => m.id === "family-pan-carbonara") ||
+      MENU_ITEMS.find((m) => m.id === "family-pan-spaghetti") ||
+      MENU_ITEMS[1];
 
     const total = bundle20.price + familyPasta.price;
 
@@ -158,7 +163,7 @@ function generateAlgorithmicRecommendation(
   }
 
   // Scenario 4: Chao Fan & Sizzling Plate Combo
-  const chaoFan = MENU_ITEMS.find((m) => m.id === "chao-fan-chicken") || MENU_ITEMS[0];
+  const chaoFan = MENU_ITEMS.find((m) => m.id === "fried-chicken-chao-fan") || MENU_ITEMS[0];
   const sisig = MENU_ITEMS.find((m) => m.id === "sizzling-sisig") || MENU_ITEMS[1];
   const fries = MENU_ITEMS.find((m) => m.id === "loaded-cheesy-fries") || MENU_ITEMS[2];
 

@@ -57,13 +57,35 @@ const gridCardVariants: Variants = {
   },
 };
 
+const FEATURED_BEST_SELLER_IDS = [
+  "full-pak-meal",
+  "bundle-10pcs-chicken",
+  "siomai-chao-fan",
+  "sizzling-sisig",
+  "samgyup-set-b",
+  "loaded-cheesy-fries",
+] as const;
+
 export default function BestSellersSection() {
   const { openCustomizer, openDeliveryModal, openReservationModal } = useCart();
   const [viewMode, setViewMode] = useState<"carousel" | "grid">("carousel");
   const shouldReduceMotion = useReducedMotion();
 
-  // Get best sellers
-  const bestSellers = MENU_ITEMS.filter((item) => item.isBestSeller).slice(0, 6);
+  // Preserve curated rank order matching RANK_BADGES (#1-#6), falling back cleanly if an item ID is absent.
+  const curatedBestSellers = FEATURED_BEST_SELLER_IDS.map((id) =>
+    MENU_ITEMS.find((item) => item.id === id)
+  ).filter((item): item is MenuItem => Boolean(item));
+  const bestSellers =
+    curatedBestSellers.length >= 6
+      ? curatedBestSellers
+      : [
+          ...curatedBestSellers,
+          ...MENU_ITEMS.filter(
+            (item) =>
+              item.isBestSeller &&
+              !curatedBestSellers.some((selected) => selected.id === item.id)
+          ),
+        ].slice(0, 6);
 
   const handleItemClick = (item: MenuItem) => {
     if (item.category === "samgyupsal") {

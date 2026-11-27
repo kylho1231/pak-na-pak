@@ -11,8 +11,6 @@ import {
   MapPin,
   Clock,
   Star,
-  Bike,
-  FileText,
   Utensils,
   ChevronRight,
   Calendar,
@@ -86,7 +84,7 @@ const SHOWCASE_DISHES: ShowcaseDish[] = [
 ];
 
 export default function HeroSection() {
-  const { openScanModal, openDeliveryModal, openCustomizer, openReservationModal } = useCart();
+  const { openCustomizer, openReservationModal } = useCart();
   const [selectedDishIndex, setSelectedDishIndex] = useState(0);
   const [isReelPlaying, setIsReelPlaying] = useState(true);
   const [isReelPausedByInteraction, setIsReelPausedByInteraction] = useState(false);
@@ -98,8 +96,6 @@ export default function HeroSection() {
     offset: ["start start", "end start"],
   });
   const showcaseY = useTransform(scrollYProgress, [0, 1], [0, -24]);
-  const stickerBottomY = useTransform(scrollYProgress, [0, 1], [0, 16]);
-  const stickerTopY = useTransform(scrollYProgress, [0, 1], [0, -14]);
 
   useEffect(() => {
     if (!isReelPlaying || isReelPausedByInteraction || shouldReduceMotion) {
@@ -132,19 +128,19 @@ export default function HeroSection() {
   return (
     <section
       ref={heroRef}
-      className="relative bg-pak-black text-white overflow-x-clip pt-8 pb-16 lg:py-20 border-b border-zinc-800 w-full max-w-full"
+      className="relative bg-pak-black text-white overflow-x-clip pt-6 pb-12 lg:py-16 border-b border-zinc-800 w-full max-w-full"
     >
       {/* Background Glows and Food Pattern */}
       <div className="absolute inset-0 bg-food-pattern opacity-60 pointer-events-none" />
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-pak-yellow/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-10 w-80 h-80 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-32 right-[-8rem] w-[34rem] h-[34rem] bg-pak-yellow/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-10 w-64 h-64 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Text Column (7 cols) */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+          <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
             {/* Location & Status Tag */}
-            <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 bg-zinc-900/90 border border-pak-yellow/30 px-3.5 py-1.5 rounded-full text-xs font-bold text-zinc-200 shadow-sm backdrop-blur-xs">
+            <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 border-b border-zinc-700 pb-2 text-xs font-bold text-zinc-200">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
               <span className="text-pak-yellow">Now Serving in San Jose &amp; Sibalom, Antique</span>
               <span className="text-zinc-600 hidden xs:inline">•</span>
@@ -181,10 +177,10 @@ export default function HeroSection() {
             </div>
 
             {/* Primary Action Buttons */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 pt-1">
               <Link
                 href="#menu"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-base px-7 py-4 rounded-2xl shadow-xl shadow-pak-yellow/25 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
+                className="inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-base px-7 py-3.5 rounded-xl shadow-lg shadow-pak-yellow/15 hover:scale-[1.01] active:scale-[0.98] transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-900"
               >
                 <span>View Full Menu</span>
                 <ArrowRight className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
@@ -193,28 +189,10 @@ export default function HeroSection() {
               <button
                 type="button"
                 onClick={() => openReservationModal("san-jose", "Unlimited Samgyupsal Grill", "Set B")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 text-pak-yellow font-extrabold text-sm sm:text-base px-6 py-4 rounded-2xl border border-amber-500/40 hover:border-pak-yellow transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+                className="inline-flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 text-white font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-xl border border-zinc-700 hover:border-pak-yellow transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
               >
-                <Calendar className="w-5 h-5 stroke-[2.3]" aria-hidden="true" />
+                <Calendar className="w-5 h-5 text-pak-yellow stroke-[2.3]" aria-hidden="true" />
                 <span>Reserve a Table</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openDeliveryModal()}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-zinc-900/80 hover:bg-zinc-800 text-white font-bold text-sm sm:text-base px-5 py-4 rounded-2xl border border-zinc-700 hover:border-zinc-500 transition-all duration-200 cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
-              >
-                <Bike className="w-5 h-5 text-pak-yellow stroke-[2.3]" aria-hidden="true" />
-                <span>Delivery Riders</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openScanModal(0)}
-                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-pak-yellow py-2.5 px-3.5 rounded-xl hover:bg-zinc-900 transition-colors cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
-              >
-                <FileText className="w-4 h-4 text-pak-yellow" aria-hidden="true" />
-                <span>Original Menu Scans</span>
               </button>
             </div>
 
@@ -249,9 +227,9 @@ export default function HeroSection() {
                 <div
                   onMouseEnter={() => setIsReelPausedByInteraction(true)}
                   onMouseLeave={() => setIsReelPausedByInteraction(false)}
-                  className="relative rounded-3xl p-2 sm:p-2.5 bg-gradient-to-b from-pak-yellow via-amber-400 to-amber-600 shadow-2xl shadow-pak-yellow/20"
+                  className="relative rounded-2xl p-1.5 bg-pak-yellow shadow-2xl shadow-black/30"
                 >
-                <div className="relative rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-800 aspect-[4/4.8]">
+                <div className="relative rounded-xl overflow-hidden bg-zinc-900 border border-black/20 aspect-[4/4.35]">
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={activeDish.id}
@@ -398,32 +376,6 @@ export default function HeroSection() {
               </div>
             </ThreeDTiltCard>
 
-              {/* Floating Highlight Sticker: 12 Flavors */}
-              <motion.div
-                style={shouldReduceMotion ? undefined : { y: stickerBottomY }}
-                className="absolute -bottom-4 left-2 sm:-bottom-5 sm:-left-6 bg-white text-pak-black p-2.5 sm:p-3.5 rounded-2xl shadow-xl border-2 border-pak-yellow flex items-center gap-2.5 sm:gap-3"
-              >
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-pak-yellow flex items-center justify-center font-black text-pak-black text-base sm:text-lg shrink-0">
-                  12
-                </div>
-                <div>
-                  <span className="font-display font-black text-xs sm:text-sm block leading-tight text-zinc-900">
-                    Signature Glazes
-                  </span>
-                  <span className="text-[10px] text-zinc-500 font-semibold">
-                    Garlic Parm, Buffalo, Teriyaki...
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Floating Highlight Sticker: Chao Fan & Samgyup */}
-              <motion.div
-                style={shouldReduceMotion ? undefined : { y: stickerTopY }}
-                className="absolute -top-3 right-2 sm:-top-4 sm:-right-5 bg-pak-yellow text-pak-black font-extrabold text-[11px] sm:text-xs px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-2xl shadow-xl border border-black/20 flex items-center gap-1.5 rotate-2"
-              >
-                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-pak-black shrink-0" />
-                <span>Chao Fan + Samgyup Grill</span>
-              </motion.div>
             </motion.div>
           </div>
         </div>

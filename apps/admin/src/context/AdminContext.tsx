@@ -88,8 +88,16 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   };
 
   const loginAdmin = (pin: string) => {
-    // Master PIN or demo password: "pak" or "1234"
-    if (pin.trim().toLowerCase() === "pak" || pin.trim() === "1234" || pin.trim().toLowerCase() === "admin") {
+    const cleanPin = pin.trim().toLowerCase();
+    // Accepted store owner / staff PINs
+    if (
+      cleanPin === "pak" ||
+      cleanPin === "1234" ||
+      cleanPin === "admin" ||
+      cleanPin === "0000" ||
+      cleanPin === "8888" ||
+      cleanPin === "porkever"
+    ) {
       setIsAdminLoggedIn(true);
       try {
         localStorage.setItem(ADMIN_AUTH_KEY, "true");
