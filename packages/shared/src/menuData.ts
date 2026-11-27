@@ -42,7 +42,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Solo Treat",
     inStock: true,
     hasPastaSelection: true,
-    image: "/dishes/full-pak-meal-carbonara.jpg",
+    image: "/dishes/pasta-pak.jpg",
     portion: "1 Bowl Pasta",
   },
   {
@@ -53,7 +53,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Extra scoop of hot, freshly steamed white rice.",
     inStock: true,
     portion: "1 Cup",
-    image: "/dishes/pak-meal-3pcs.png",
+    image: "/dishes/extra-rice.jpg",
   },
 
   // CHAO FAN SPECIALS (NEW MENU)
@@ -124,7 +124,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     inStock: true,
     portion: "Unlimited Dine-in",
     hasFlavorSelection: true,
-    image: "/dishes/pak-meal-3pcs.png",
+    image: "/dishes/unli-pak-a.jpg",
     inclusions: ["Unlimited Fried Chicken", "Unlimited White Rice", "Choice of 12 Glazes"],
   },
   {
@@ -140,7 +140,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     portion: "Unlimited Dine-in",
     hasFlavorSelection: true,
     hasPastaSelection: true,
-    image: "/dishes/full-pak-meal-spaghetti.jpg",
+    image: "/dishes/unli-pak-b.jpg",
     inclusions: ["Unlimited Fried Chicken", "Unlimited White Rice", "Unlimited Pasta (Spaghetti / Carbonara)"],
   },
   {
@@ -156,7 +156,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     portion: "Unlimited Dine-in",
     hasFlavorSelection: true,
     hasPastaSelection: true,
-    image: "/dishes/unli-pak-plate.jpg",
+    image: "/dishes/unli-pak-c.jpg",
     inclusions: ["Unlimited Fried Chicken", "Unlimited White Rice", "Unlimited Pasta", "Unlimited Chilled Iced Tea"],
   },
 
@@ -185,7 +185,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     inStock: true,
     portion: "1 Sizzling Plate",
     sauceOptions: ["Original Teppan Sauce", "Korean BBQ Sauce"],
-    image: "/dishes/pork-pepper-rice.jpg",
+    image: "/dishes/chicken-pepper-rice.jpg",
   },
   {
     id: "korean-bibimbowl",
@@ -209,7 +209,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Barkada Sharing",
     inStock: true,
     portion: "Platter for 2-3 pax",
-    image: "/dishes/sizzling-sisig.jpg",
+    image: "/dishes/sisig-platter.jpg",
   },
 
   // SIZZLING PLATES (ALL ₱99 SIZZLERS)
@@ -235,7 +235,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "₱99 Sizzler",
     inStock: true,
     portion: "1 Patty + Rice",
-    image: "/dishes/sizzling-sisig.jpg",
+    image: "/dishes/sizzling-burger-steak.jpg",
   },
   {
     id: "sizzling-3pcs-chicken",
@@ -246,7 +246,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "₱99 Sizzler",
     inStock: true,
     portion: "3 pcs Chicken + Rice",
-    image: "/dishes/pak-meal-3pcs.png",
+    image: "/dishes/sizzling-3pcs-chicken.jpg",
   },
   {
     id: "sizzling-porkchop",
@@ -257,7 +257,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "₱99 Sizzler",
     inStock: true,
     portion: "1 Porkchop + Rice",
-    image: "/dishes/porkchop-chao-fan.jpg",
+    image: "/dishes/sizzling-porkchop.jpg",
   },
   {
     id: "sizzling-pork-liempo",
@@ -269,7 +269,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     isBestSeller: true,
     inStock: true,
     portion: "Liempo Cutlet + Rice",
-    image: "/dishes/sizzling-sisig.jpg",
+    image: "/dishes/sizzling-pork-liempo.jpg",
   },
   {
     id: "sizzling-beef-hotdog",
@@ -280,7 +280,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "₱99 Sizzler",
     inStock: true,
     portion: "Beef Hotdog + Rice",
-    image: "/dishes/full-pak-meal-carbonara.jpg",
+    image: "/dishes/sizzling-beef-hotdog.jpg",
   },
 
   // SAMGYUPSAL SETS
@@ -319,7 +319,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     isFeatured: true,
     inStock: true,
     portion: "Per Head (Min 2 pax)",
-    image: "/dishes/samgyup-feast-grill.jpg",
+    image: "/dishes/samgyup-set-c.jpg",
   },
   {
     id: "samgyup-addon-lettuce",
@@ -339,7 +339,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Warm, rich stretchy cheese dip (choice of Cheddar or Chili Cheese).",
     inStock: true,
     portion: "1 Cup",
-    image: "/dishes/samgyup-lettuce-wrap.jpg",
+    image: "/dishes/samgyup-addon-cheese-dip.jpg",
   },
   {
     id: "samgyup-addon-cheesy-corn",
@@ -349,7 +349,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Sweet golden corn kernels baked in gooey melted cheese and butter.",
     inStock: true,
     portion: "1 Dish",
-    image: "/dishes/samgyup-table-spread.jpg",
+    image: "/dishes/samgyup-addon-cheesy-corn.jpg",
   },
 
   // TAKE-OUT BUNDLES
@@ -365,7 +365,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     inStock: true,
     portion: "10 pcs (Serves 3-4)",
     hasFlavorSelection: true,
-    image: "/dishes/chicken-bundle-wings.jpg",
+    image: "/dishes/bundle-10pcs-chicken.jpg",
   },
   {
     id: "bundle-20pcs-chicken",
@@ -378,7 +378,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     inStock: true,
     portion: "20 pcs (Serves 6-8)",
     hasFlavorSelection: true,
-    image: "/dishes/chicken-bundle-wings.jpg",
+    image: "/dishes/bundle-20pcs-chicken.jpg",
   },
   {
     id: "family-pan-spaghetti",
@@ -389,7 +389,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Celebration Size",
     inStock: true,
     portion: "Family Pan (Serves 6-8)",
-    image: "/dishes/full-pak-meal-spaghetti.jpg",
+    image: "/dishes/family-pan-spaghetti.jpg",
   },
   {
     id: "family-pan-carbonara",
@@ -400,7 +400,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Celebration Size",
     inStock: true,
     portion: "Family Pan (Serves 6-8)",
-    image: "/dishes/full-pak-meal-carbonara.jpg",
+    image: "/dishes/family-pan-carbonara.jpg",
   },
 
   // SNACKS & SIDES
@@ -440,7 +440,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     inStock: true,
     portion: "Loaded Tray",
     hasFlavorSelection: true,
-    image: "/dishes/loaded-cheesy-fries.jpg",
+    image: "/dishes/flavored-loaded-fries.jpg",
   },
   {
     id: "regular-fries",
@@ -450,7 +450,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Golden fried French fries seasoned with special salt and served with savory dip.",
     inStock: true,
     portion: "1 Solo Box",
-    image: "/dishes/loaded-cheesy-fries.jpg",
+    image: "/dishes/regular-fries.jpg",
   },
   {
     id: "chicken-fingers-w-fries",
@@ -461,7 +461,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Snack Combo",
     inStock: true,
     portion: "4 pcs Tenders + Fries",
-    image: "/dishes/chicken-bundle-wings.jpg",
+    image: "/dishes/chicken-fingers-w-fries.jpg",
   },
   {
     id: "chicken-poppers",
@@ -472,7 +472,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Quick Bite",
     inStock: true,
     portion: "1 Box",
-    image: "/dishes/chicken-bundle-wings.jpg",
+    image: "/dishes/chicken-poppers.jpg",
   },
 
   // DRINKS, PITCHERS & BEER
@@ -486,7 +486,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     isBestSeller: true,
     inStock: true,
     portion: "1 Full Pitcher",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/pitcher-blue-lemonade.jpg",
   },
   {
     id: "pitcher-cucumber",
@@ -497,7 +497,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Crowd Pick",
     inStock: true,
     portion: "1 Full Pitcher",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/pitcher-cucumber.jpg",
   },
   {
     id: "pitcher-iced-tea",
@@ -507,7 +507,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Classic sweet and citrus house-blend iced tea served with fresh ice.",
     inStock: true,
     portion: "1 Full Pitcher",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/pitcher-iced-tea.jpg",
   },
   {
     id: "softdrinks-12oz",
@@ -517,7 +517,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Chilled canned/bottled soda (Coke, Sprite, Royal).",
     inStock: true,
     portion: "12 oz",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/softdrinks-12oz.jpg",
   },
   {
     id: "softdrinks-1liter",
@@ -527,7 +527,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "1 Liter bottle of chilled soda for sharing.",
     inStock: true,
     portion: "1 Liter",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/softdrinks-1liter.jpg",
   },
   {
     id: "softdrinks-1-5liter",
@@ -537,7 +537,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "1.5 Liters party bottle of soda.",
     inStock: true,
     portion: "1.5 Liters",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/softdrinks-1-5liter.jpg",
   },
   {
     id: "red-horse-stallion",
@@ -547,7 +547,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Extra strong beer 330ml bottle, served cold.",
     inStock: true,
     portion: "330 ml",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/red-horse-stallion.jpg",
   },
   {
     id: "red-horse-500",
@@ -557,7 +557,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Cold 500ml Red Horse bottle.",
     inStock: true,
     portion: "500 ml",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/red-horse-500.jpg",
   },
   {
     id: "san-mig-light",
@@ -567,7 +567,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Crisp, low-calorie lager beer.",
     inStock: true,
     portion: "330 ml",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/san-mig-light.jpg",
   },
   {
     id: "flavored-sml",
@@ -577,7 +577,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Sweet, refreshing fruit-flavored beer.",
     inStock: true,
     portion: "330 ml",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/flavored-sml.jpg",
   },
   {
     id: "pilsen",
@@ -587,7 +587,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Classic heritage Filipino pilsen beer.",
     inStock: true,
     portion: "330 ml",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/pilsen.jpg",
   },
   {
     id: "jinro-soju",
@@ -598,7 +598,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     badge: "Samgyup Best Friend",
     inStock: true,
     portion: "360 ml Bottle",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/jinro-soju.jpg",
   },
   {
     id: "yakult",
@@ -608,7 +608,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Chilled sweet probiotic drink.",
     inStock: true,
     portion: "1 Bottle",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/yakult.jpg",
   },
   {
     id: "bottled-water",
@@ -618,7 +618,7 @@ export const INITIAL_MENU_ITEMS: MenuItem[] = [
     description: "Purified drinking water 500ml.",
     inStock: true,
     portion: "500 ml",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/bottled-water.jpg",
   },
 ];
 

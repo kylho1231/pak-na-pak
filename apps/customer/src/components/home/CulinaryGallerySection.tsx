@@ -74,7 +74,7 @@ const GALLERY_SHOWCASE: GalleryShowcaseEntry[] = [
     menuItemId: "bundle-10pcs-chicken",
     title: "10 pcs Chicken Bucket",
     subtitle: "Shareable crispy party bucket customizable with your favorite Pak na Pak glazes.",
-    image: "/dishes/chicken-bundle-wings.jpg",
+    image: "/dishes/bundle-10pcs-chicken.jpg",
     tag: "Barkada Bucket • ₱269",
   },
   {
@@ -88,7 +88,7 @@ const GALLERY_SHOWCASE: GalleryShowcaseEntry[] = [
     menuItemId: "pitcher-blue-lemonade",
     title: "Ice-Cold Pitchers & Soju",
     subtitle: "Refreshing blue lemonade, cucumber pitchers, chilled beer, and Jinro Soju bottles.",
-    image: "/dishes/drinks-and-soju.jpg",
+    image: "/dishes/pitcher-blue-lemonade.jpg",
     tag: "Refreshments • From ₱65",
   },
 ];

@@ -82,7 +82,7 @@ const FEATURED_DISHES: FeaturedDish[] = [
     category: "takeout-bundles",
     price: 299,
     origPrice: 349,
-    image: "/dishes/chicken-bundle-wings.jpg",
+    image: "/dishes/bundle-10pcs-chicken.jpg",
     description:
       "10 crunchy, double-fried party wings tossed in up to 2 secret house glazes. Extra-crispy seasoned skin on the outside and juicy, tender chicken on the inside.",
     inStock: true,
