@@ -110,7 +110,7 @@ function ItemCustomizerDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) closeCustomizer();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn overscroll-contain"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn overscroll-contain"
     >
       <div
         ref={dialogRef}

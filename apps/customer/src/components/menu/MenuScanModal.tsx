@@ -39,7 +39,7 @@ export default function MenuScanModal() {
       onClick={(e) => {
         if (e.target === e.currentTarget) closeScanModal();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn overscroll-contain"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn overscroll-contain"
     >
       <div
         ref={dialogRef}

@@ -372,7 +372,7 @@ export default function CulinaryGallerySection() {
             onClick={(e) => {
               if (e.target === e.currentTarget) setSelectedEntry(null);
             }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overscroll-contain"
+            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overscroll-contain"
           >
             <motion.div
               ref={lightboxRef}

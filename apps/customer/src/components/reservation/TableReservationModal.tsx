@@ -283,7 +283,7 @@ export default function TableReservationModal() {
       onClick={(e) => {
         if (e.target === e.currentTarget) closeReservationModal();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fadeIn overscroll-contain"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fadeIn overscroll-contain"
     >
       <div
         ref={dialogRef}

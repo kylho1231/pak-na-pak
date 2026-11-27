@@ -75,7 +75,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${plusJakarta.variable} scroll-smooth w-full max-w-full overflow-x-clip`}
+      className={`${montserrat.variable} ${plusJakarta.variable} scroll-smooth scroll-pt-24 sm:scroll-pt-28 w-full max-w-full overflow-x-clip`}
     >
       <body className="min-h-screen bg-pak-cream text-pak-black font-body antialiased flex flex-col selection:bg-pak-yellow selection:text-pak-black w-full max-w-full overflow-x-clip relative">
         <a
