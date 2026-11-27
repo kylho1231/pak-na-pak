@@ -37,6 +37,7 @@ import {
   type SamgyupSetCode,
 } from "@pak-na-pak/shared";
 import SamgyupSetSelector from "@/components/reservation/SamgyupSetSelector";
+import { ScrollReveal } from "@/components/ui/ScrollMotion";
 import { BranchInfo, TableReservationRecord } from "@/types";
 
 interface CustomerReview {
@@ -311,18 +312,20 @@ export default function LocationSection() {
     <section id="contact" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200/70 px-3.5 py-1 rounded-full">
-            <MapPin className="w-3.5 h-3.5 text-amber-900" aria-hidden="true" />
-            Official Store Branches & Reviews
-          </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
-            Visit, Follow & Rate Us
-          </h2>
-          <p className="text-zinc-600 text-sm sm:text-base">
-            Proudly serving Antique in two accessible locations: <strong>San Jose de Buenavista</strong> & <strong>Sibalom</strong>.
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200/70 px-3.5 py-1 rounded-full">
+              <MapPin className="w-3.5 h-3.5 text-amber-900" aria-hidden="true" />
+              Official Store Branches & Reviews
+            </span>
+            <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
+              Visit, Follow & Rate Us
+            </h2>
+            <p className="text-zinc-600 text-sm sm:text-base">
+              Proudly serving Antique in two accessible locations: <strong>San Jose de Buenavista</strong> & <strong>Sibalom</strong>.
+            </p>
+          </div>
+        </ScrollReveal>
 
         {/* Branch Selector Tabs */}
         <div className="flex justify-center mb-8 px-2">
@@ -377,7 +380,7 @@ export default function LocationSection() {
         {/* Main Grid: Store Details / Map (Left) + Rate / Reserve Tabs (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Branch Details & Google Map with Pin (6 cols) */}
-          <div className="lg:col-span-6 space-y-6">
+          <ScrollReveal className="lg:col-span-6 space-y-6">
             {/* Branch Details Card */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-zinc-200 shadow-md space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-zinc-100 pb-4">
@@ -515,10 +518,10 @@ export default function LocationSection() {
                 <ExternalLink className="w-3.5 h-3.5 text-zinc-600" />
               </a>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Right Column: Interactive 1-10 Rating & Reservation Tabs (6 cols) */}
-          <div className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-zinc-200 shadow-lg space-y-6">
+          <ScrollReveal delay={0.08} className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-zinc-200 shadow-lg space-y-6">
             {/* Top Mode Switcher: Rate 1-10 vs Reservation */}
             <div role="tablist" aria-label="Branch feedback or reservation mode" className="flex bg-zinc-100 p-1.5 rounded-2xl gap-1 relative">
               <button
@@ -1085,7 +1088,7 @@ export default function LocationSection() {
                 )}
               </div>
             )}
-          </div>
+          </ScrollReveal>
         </div>
       </div>
     </section>

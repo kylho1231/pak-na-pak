@@ -20,6 +20,7 @@ import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 import FeaturedMenuCarousel from "@/components/menu/FeaturedMenuCarousel";
 import ThreeDTiltCard from "@/components/ui/ThreeDTiltCard";
+import { ScrollReveal } from "@/components/ui/ScrollMotion";
 
 const RANK_BADGES = [
   "#1 Most Ordered",
@@ -100,83 +101,85 @@ export default function BestSellersSection() {
     <section id="bestsellers" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-x-clip border-b border-zinc-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 text-center md:text-left">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200/80 px-3.5 py-1.5 rounded-full mb-2 shadow-2xs">
-              <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" aria-hidden="true" />
-              <span>Antique’s Top Picks</span>
-            </span>
-            <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-pak-black tracking-tight">
-              Best Sellers &amp; Crowd Favorites
-            </h2>
-            <p className="text-zinc-600 font-medium text-sm sm:text-base mt-1.5 max-w-xl">
-              From our famous ₱99 crispy fried chicken combos to sizzling hot plates and unli samgyupsal sets.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center gap-3">
-            {/* Animated View Mode Switcher with Framer Motion layoutId */}
-            <div role="tablist" aria-label="Featured display mode" className="inline-flex bg-zinc-200/90 p-1.5 rounded-2xl border border-zinc-300/80 shadow-inner relative">
-              <button
-                type="button"
-                role="tab"
-                onClick={() => setViewMode("carousel")}
-                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5 z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
-                  viewMode === "carousel" ? "text-white" : "text-zinc-700 hover:text-black"
-                }`}
-                aria-selected={viewMode === "carousel"}
-              >
-                {viewMode === "carousel" && (
-                  <motion.div
-                    layoutId="activeViewTab"
-                    className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
-                    transition={shouldReduceMotion ? { duration: 0 } : SPRING_TRANSITION}
-                  />
-                )}
-                <Sparkles
-                  aria-hidden="true"
-                  className={`w-3.5 h-3.5 ${
-                    viewMode === "carousel" ? "text-pak-yellow fill-pak-yellow" : "text-zinc-600"
-                  }`}
-                />
-                <span>3D Carousel</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                onClick={() => setViewMode("grid")}
-                className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5 z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
-                  viewMode === "grid" ? "text-white" : "text-zinc-700 hover:text-black"
-                }`}
-                aria-selected={viewMode === "grid"}
-              >
-                {viewMode === "grid" && (
-                  <motion.div
-                    layoutId="activeViewTab"
-                    className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
-                    transition={shouldReduceMotion ? { duration: 0 } : SPRING_TRANSITION}
-                  />
-                )}
-                <LayoutGrid
-                  aria-hidden="true"
-                  className={`w-3.5 h-3.5 ${
-                    viewMode === "grid" ? "text-pak-yellow" : "text-zinc-600"
-                  }`}
-                />
-                <span>Grid View</span>
-              </button>
+        <ScrollReveal>
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4 text-center md:text-left">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200/80 px-3.5 py-1.5 rounded-full mb-2 shadow-2xs">
+                <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" aria-hidden="true" />
+                <span>Antique’s Top Picks</span>
+              </span>
+              <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-pak-black tracking-tight">
+                Best Sellers &amp; Crowd Favorites
+              </h2>
+              <p className="text-zinc-600 font-medium text-sm sm:text-base mt-1.5 max-w-xl">
+                From our famous ₱99 crispy fried chicken combos to sizzling hot plates and unli samgyupsal sets.
+              </p>
             </div>
 
-            <Link
-              href="#menu"
-              className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-pak-black hover:text-amber-700 transition-colors group cursor-pointer p-2 whitespace-nowrap"
-            >
-              <span>Full Menu (40+)</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform stroke-[2.5]" />
-            </Link>
+            <div className="flex flex-col sm:flex-row items-center gap-3">
+              {/* Animated View Mode Switcher with Framer Motion layoutId */}
+              <div role="tablist" aria-label="Featured display mode" className="inline-flex bg-zinc-200/90 p-1.5 rounded-2xl border border-zinc-300/80 shadow-inner relative">
+                <button
+                  type="button"
+                  role="tab"
+                  onClick={() => setViewMode("carousel")}
+                  className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5 z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
+                    viewMode === "carousel" ? "text-white" : "text-zinc-700 hover:text-black"
+                  }`}
+                  aria-selected={viewMode === "carousel"}
+                >
+                  {viewMode === "carousel" && (
+                    <motion.div
+                      layoutId="activeViewTab"
+                      className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
+                      transition={shouldReduceMotion ? { duration: 0 } : SPRING_TRANSITION}
+                    />
+                  )}
+                  <Sparkles
+                    aria-hidden="true"
+                    className={`w-3.5 h-3.5 ${
+                      viewMode === "carousel" ? "text-pak-yellow fill-pak-yellow" : "text-zinc-600"
+                    }`}
+                  />
+                  <span>3D Carousel</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  onClick={() => setViewMode("grid")}
+                  className={`relative px-4 py-2 rounded-xl text-xs font-black transition-colors cursor-pointer min-h-[44px] flex items-center gap-1.5 z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
+                    viewMode === "grid" ? "text-white" : "text-zinc-700 hover:text-black"
+                  }`}
+                  aria-selected={viewMode === "grid"}
+                >
+                  {viewMode === "grid" && (
+                    <motion.div
+                      layoutId="activeViewTab"
+                      className="absolute inset-0 bg-pak-black rounded-xl shadow-md z-[-1]"
+                      transition={shouldReduceMotion ? { duration: 0 } : SPRING_TRANSITION}
+                    />
+                  )}
+                  <LayoutGrid
+                    aria-hidden="true"
+                    className={`w-3.5 h-3.5 ${
+                      viewMode === "grid" ? "text-pak-yellow" : "text-zinc-600"
+                    }`}
+                  />
+                  <span>Grid View</span>
+                </button>
+              </div>
+
+              <Link
+                href="#menu"
+                className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-pak-black hover:text-amber-700 transition-colors group cursor-pointer p-2 whitespace-nowrap"
+              >
+                <span>Full Menu (40+)</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform stroke-[2.5]" />
+              </Link>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* View Mode 1: 3D Carousel View */}
         <AnimatePresence mode="wait">

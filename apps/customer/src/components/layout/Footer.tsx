@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { STORE_INFO } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
+import { ScrollReveal } from "@/components/ui/ScrollMotion";
 
 export default function Footer() {
   const { openScanModal } = useCart();
@@ -23,38 +24,40 @@ export default function Footer() {
     <footer className="bg-pak-black text-zinc-300 border-t-4 border-pak-yellow pb-28 sm:pb-32 md:pb-16 w-full max-w-full overflow-hidden">
       {/* Pre-Footer Action Banner */}
       <div className="bg-gradient-to-r from-amber-500 via-pak-yellow to-amber-400 text-pak-black py-10 px-4 w-full overflow-hidden">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left w-full">
-          <div>
-            <span className="inline-block bg-pak-black text-pak-yellow text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">
-              Ready to eat?
-            </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-black tracking-tight text-pak-black">
-              Craving na? Message Pak na Pak Now!
-            </h2>
-            <p className="text-zinc-900 font-medium text-sm sm:text-base mt-1 max-w-xl">
-              Order your favorite ₱99 meals, crispy glazed fried chicken, chao fan, or book your unli samgyupsal table in San Jose, Antique.
-            </p>
-          </div>
+        <ScrollReveal>
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left w-full">
+            <div>
+              <span className="inline-block bg-pak-black text-pak-yellow text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">
+                Ready to eat?
+              </span>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-black tracking-tight text-pak-black">
+                Craving na? Message Pak na Pak Now!
+              </h2>
+              <p className="text-zinc-900 font-medium text-sm sm:text-base mt-1 max-w-xl">
+                Order your favorite ₱99 meals, crispy glazed fried chicken, chao fan, or book your unli samgyupsal table in San Jose, Antique.
+              </p>
+            </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <a
-              href={STORE_INFO.messengerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-pak-black hover:bg-zinc-900 text-white font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition-transform duration-150 hover:scale-105 cursor-pointer"
-            >
-              <MessageCircle className="w-5 h-5 text-pak-yellow" />
-              <span>Order on Messenger</span>
-            </a>
-            <a
-              href={`tel:${STORE_INFO.contactNumber}`}
-              className="inline-flex items-center gap-2 bg-white/90 hover:bg-white text-pak-black font-extrabold px-5 py-3.5 rounded-xl transition-transform duration-150 hover:scale-105 cursor-pointer shadow"
-            >
-              <Phone className="w-5 h-5" />
-              <span>Call {STORE_INFO.contactNumber}</span>
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={STORE_INFO.messengerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-pak-black hover:bg-zinc-900 text-white font-extrabold px-6 py-3.5 rounded-xl shadow-lg transition-transform duration-150 hover:scale-105 cursor-pointer"
+              >
+                <MessageCircle className="w-5 h-5 text-pak-yellow" />
+                <span>Order on Messenger</span>
+              </a>
+              <a
+                href={`tel:${STORE_INFO.contactNumber}`}
+                className="inline-flex items-center gap-2 bg-white/90 hover:bg-white text-pak-black font-extrabold px-5 py-3.5 rounded-xl transition-transform duration-150 hover:scale-105 cursor-pointer shadow"
+              >
+                <Phone className="w-5 h-5" />
+                <span>Call {STORE_INFO.contactNumber}</span>
+              </a>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
 
       {/* Main Footer Content */}

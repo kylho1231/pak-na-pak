@@ -8,6 +8,7 @@ import SamgyupShowcase from "@/components/home/SamgyupShowcase";
 import MenuSection from "@/components/menu/MenuSection";
 import PromoSection from "@/components/home/PromoSection";
 import AboutSection from "@/components/home/AboutSection";
+import CulinaryGallerySection from "@/components/home/CulinaryGallerySection";
 import LocationSection from "@/components/home/LocationSection";
 import DeliveryPartnersSection from "@/components/home/DeliveryPartnersSection";
 import ItemCustomizerModal from "@/components/menu/ItemCustomizerModal";
@@ -38,6 +39,9 @@ export default function HomePage() {
 
       {/* 8. About Pak na Pak in San Jose, Antique */}
       <AboutSection />
+
+      {/* 8b. Editorial Culinary Gallery & Barkada Reviews */}
+      <CulinaryGallerySection />
 
       {/* 9. Location, Operating Hours, Google Map & Reservation Inquiry */}
       <LocationSection />

@@ -19,6 +19,7 @@ import { MENU_CATEGORIES, MENU_ITEMS } from "@pak-na-pak/shared";
 import type { MenuCategoryId, MenuItem } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import MenuCard from "./MenuCard";
+import { ScrollReveal } from "@/components/ui/ScrollMotion";
 
 interface QuickFilter {
   id: "all" | "under-100" | "unli" | "bundles";
@@ -102,29 +103,31 @@ export default function MenuSection() {
     <section id="menu" className="py-16 sm:py-20 bg-zinc-50 border-t border-zinc-200 w-full max-w-full overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pak-black bg-pak-yellow px-3.5 py-1.5 rounded-full shadow-xs">
-            <Utensils className="w-3.5 h-3.5 fill-pak-black" aria-hidden="true" />
-            <span>Official Restaurant Menu</span>
-          </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
-            Explore the Pak na Pak Menu
-          </h2>
-          <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
-            Every dish is freshly prepared with our signature seasonings, glazes, and generous portions made for Filipino food lovers.
-          </p>
+        <ScrollReveal>
+          <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pak-black bg-pak-yellow px-3.5 py-1.5 rounded-full shadow-xs">
+              <Utensils className="w-3.5 h-3.5 fill-pak-black" aria-hidden="true" />
+              <span>Official Restaurant Menu</span>
+            </span>
+            <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
+              Explore the Pak na Pak Menu
+            </h2>
+            <p className="text-zinc-600 text-sm sm:text-base leading-relaxed">
+              Every dish is freshly prepared with our signature seasonings, glazes, and generous portions made for Filipino food lovers.
+            </p>
 
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => openScanModal(0)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100/90 hover:bg-amber-200/90 px-4 py-2 rounded-full border border-amber-300 transition-colors cursor-pointer shadow-2xs min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
-            >
-              <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Tap here to view photos of the original printed menu</span>
-            </button>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => openScanModal(0)}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100/90 hover:bg-amber-200/90 px-4 py-2 rounded-full border border-amber-300 transition-colors cursor-pointer shadow-2xs min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
+              >
+                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Tap here to view photos of the original printed menu</span>
+              </button>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Search & Quick Filter Controls */}
         <div className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4">

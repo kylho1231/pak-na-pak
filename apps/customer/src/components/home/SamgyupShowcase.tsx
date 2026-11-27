@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Flame,
   Check,
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { SAMGYUP_SETS, STORE_INFO } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
+import { ScrollReveal } from "@/components/ui/ScrollMotion";
 
 const SAMGYUP_PHOTOS = [
   {
@@ -53,18 +54,20 @@ export default function SamgyupShowcase() {
     <section id="samgyup" className="py-16 sm:py-20 bg-pak-cream relative w-full max-w-full overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200 px-3.5 py-1 rounded-full">
-            <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" aria-hidden="true" />
-            Korean Grill Experience
-          </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
-            Unlimited Samgyupsal Grill
-          </h2>
-          <p className="text-zinc-600 text-sm sm:text-base">
-            Sizzle tender marinated meats right at your table with authentic Korean side dishes, melted cheese dips, and ice-cold drinks in San Jose, Antique.
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-200 px-3.5 py-1 rounded-full">
+              <Flame className="w-3.5 h-3.5 fill-amber-700 text-amber-700" aria-hidden="true" />
+              Korean Grill Experience
+            </span>
+            <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-pak-black tracking-tight">
+              Unlimited Samgyupsal Grill
+            </h2>
+            <p className="text-zinc-600 text-sm sm:text-base">
+              Sizzle tender marinated meats right at your table with authentic Korean side dishes, melted cheese dips, and ice-cold drinks in San Jose, Antique.
+            </p>
+          </div>
+        </ScrollReveal>
 
         {/* Set Selector Tabs */}
         <div className="flex justify-center mb-8 px-2">
@@ -107,7 +110,8 @@ export default function SamgyupShowcase() {
         </div>
 
         {/* Main Set Detail Card */}
-        <div className="bg-white rounded-3xl border border-zinc-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+        <ScrollReveal delay={0.06}>
+          <div className="bg-white rounded-3xl border border-zinc-200 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
           {/* Left Column: Set inclusions (7 cols) */}
           <div className="lg:col-span-7 p-6 sm:p-8 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4">
@@ -214,14 +218,25 @@ export default function SamgyupShowcase() {
             <div>
               {/* Main Photo Display */}
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden mb-3 border border-zinc-700 bg-black">
-                <Image
-                  src={SAMGYUP_PHOTOS[activePhotoIdx].src}
-                  alt={SAMGYUP_PHOTOS[activePhotoIdx].title}
-                  fill
-                  className="object-cover transition-opacity duration-300"
-                  sizes="(max-width: 1024px) 100vw, 450px"
-                  priority
-                />
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={SAMGYUP_PHOTOS[activePhotoIdx].src}
+                    initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0.35, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0.35 }}
+                    transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.35, ease: "easeOut" }}
+                    className="absolute inset-0"
+                  >
+                    <Image
+                      src={SAMGYUP_PHOTOS[activePhotoIdx].src}
+                      alt={SAMGYUP_PHOTOS[activePhotoIdx].title}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 1024px) 100vw, 450px"
+                      priority
+                    />
+                  </motion.div>
+                </AnimatePresence>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent pointer-events-none" />
                 
                 {/* 100% Real Photo Badge */}
@@ -312,6 +327,7 @@ export default function SamgyupShowcase() {
             </div>
           </div>
         </div>
+        </ScrollReveal>
       </div>
     </section>
   );

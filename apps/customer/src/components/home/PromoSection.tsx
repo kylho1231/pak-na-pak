@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Flame, Sparkles, Tag, ArrowRight, ShoppingBag } from "lucide-react";
 import { PROMO_BANNERS } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
+import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from "@/components/ui/ScrollMotion";
 
 export default function PromoSection() {
   const { openScanModal } = useCart();
@@ -15,23 +16,26 @@ export default function PromoSection() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pak-black bg-pak-yellow px-3.5 py-1 rounded-full">
-            <Tag className="w-3.5 h-3.5 fill-pak-black" />
-            Special Deals & Combos
-          </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-white tracking-tight">
-            Maximum Sulit. Maximum Sarap.
-          </h2>
-          <p className="text-zinc-400 text-sm sm:text-base">
-            Whether dining solo for lunch, hanging out with friends, or hosting a family party at home, Pak na Pak has the best value food packages in Antique.
-          </p>
-        </div>
+        <ScrollReveal>
+          <div className="text-center max-w-3xl mx-auto mb-12 space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pak-black bg-pak-yellow px-3.5 py-1 rounded-full">
+              <Tag className="w-3.5 h-3.5 fill-pak-black" />
+              Special Deals & Combos
+            </span>
+            <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-white tracking-tight">
+              Maximum Sulit. Maximum Sarap.
+            </h2>
+            <p className="text-zinc-400 text-sm sm:text-base">
+              Whether dining solo for lunch, hanging out with friends, or hosting a family party at home, Pak na Pak has the best value food packages in Antique.
+            </p>
+          </div>
+        </ScrollReveal>
 
         {/* 3 Promos Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <ScrollStagger staggerDelay={0.08} className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {/* Card 1: ₱99 Sulit Zone */}
-          <div className="bg-gradient-to-br from-amber-500 via-amber-600 to-yellow-500 text-pak-black rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl relative overflow-hidden">
+          <ScrollStaggerItem className="h-full">
+          <div className="bg-gradient-to-br from-amber-500 via-amber-600 to-yellow-500 text-pak-black rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl relative overflow-hidden h-full">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="bg-pak-black text-pak-yellow text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider">
@@ -77,9 +81,11 @@ export default function PromoSection() {
               </Link>
             </div>
           </div>
+          </ScrollStaggerItem>
 
           {/* Card 2: Unlimited All-You-Can-Eat */}
-          <div className="bg-zinc-900 border-2 border-pak-yellow rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden">
+          <ScrollStaggerItem className="h-full">
+          <div className="bg-zinc-900 border-2 border-pak-yellow rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden h-full">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="bg-pak-yellow text-pak-black text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider">
@@ -125,9 +131,11 @@ export default function PromoSection() {
               </Link>
             </div>
           </div>
+          </ScrollStaggerItem>
 
           {/* Card 3: Party Take-Out Bundles */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl relative overflow-hidden">
+          <ScrollStaggerItem className="h-full">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl relative overflow-hidden h-full">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="bg-zinc-800 text-zinc-300 text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider">
@@ -173,7 +181,8 @@ export default function PromoSection() {
               </Link>
             </div>
           </div>
-        </div>
+          </ScrollStaggerItem>
+        </ScrollStagger>
       </div>
     </section>
   );

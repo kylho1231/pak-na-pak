@@ -5,6 +5,7 @@ import { Flame, Sparkles, Star, Utensils, Award, CheckCircle2, ChevronRight } fr
 import { MENU_ITEMS } from "@pak-na-pak/shared";
 import { CHICKEN_FLAVORS_LIST } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
+import { ScrollReveal } from "@/components/ui/ScrollMotion";
 
 // Enrich flavors with heat levels and category profiles for fast-casual UI
 interface FlavorProfile {
@@ -112,43 +113,47 @@ export default function FlavorsShowcase() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pak-yellow bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-full shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 fill-pak-yellow" />
-            <span>Secret House Glazes</span>
-          </span>
-          <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-white tracking-tight">
-            12 Signature Chicken Glazes
-          </h2>
-          <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
-            Every cut of Pak na Pak crispy fried chicken is freshly fried to golden crunch, then tossed and glazed to order in your favorite signature house sauce.
-          </p>
+        <ScrollReveal>
+          <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pak-yellow bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-full shadow-xs">
+              <Sparkles className="w-3.5 h-3.5 fill-pak-yellow" />
+              <span>Secret House Glazes</span>
+            </span>
+            <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-white tracking-tight">
+              12 Signature Chicken Glazes
+            </h2>
+            <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
+              Every cut of Pak na Pak crispy fried chicken is freshly fried to golden crunch, then tossed and glazed to order in your favorite signature house sauce.
+            </p>
 
-          {/* Quick Flavor Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-            {[
-              { id: "all", label: "All 12 Glazes" },
-              { id: "cheesy", label: "Cheesy & Creamy" },
-              { id: "sweet", label: "Sweet & Glazed" },
-              { id: "spicy", label: "Spicy Kicks" },
-              { id: "savory", label: "Smoky & Savory" },
-            ].map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setFilterCategory(cat.id as any)}
-                aria-pressed={filterCategory === cat.id}
-                className={`text-xs font-extrabold px-3.5 py-2 rounded-xl border transition-all duration-150 cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow ${
-                  filterCategory === cat.id
-                    ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-md"
-                    : "bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-700 hover:text-white"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+            {/* Quick Flavor Filter Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+              {(
+                [
+                  { id: "all", label: "All 12 Glazes" },
+                  { id: "cheesy", label: "Cheesy & Creamy" },
+                  { id: "sweet", label: "Sweet & Glazed" },
+                  { id: "spicy", label: "Spicy Kicks" },
+                  { id: "savory", label: "Smoky & Savory" },
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setFilterCategory(cat.id)}
+                  aria-pressed={filterCategory === cat.id}
+                  className={`text-xs font-extrabold px-3.5 py-2 rounded-xl border transition-all duration-150 cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow ${
+                    filterCategory === cat.id
+                      ? "bg-pak-yellow text-pak-black border-pak-yellow shadow-md"
+                      : "bg-zinc-900/90 text-zinc-200 border-zinc-800 hover:border-zinc-700 hover:text-white"
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* 12 Flavor Grid Buttons */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3 mb-8">
@@ -227,67 +232,69 @@ export default function FlavorsShowcase() {
         </div>
 
         {/* Active Flavor Focus Banner */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-950 border border-zinc-800/90 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
-          {/* Subtle color highlight ribbon on the left edge */}
-          <div
-            className="absolute top-0 left-0 bottom-0 w-2.5"
-            style={{ backgroundColor: currentFlavor.colorHex }}
-          />
+        <ScrollReveal delay={0.05}>
+          <div className="bg-gradient-to-r from-zinc-900 via-zinc-900 to-zinc-950 border border-zinc-800/90 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl relative overflow-hidden">
+            {/* Subtle color highlight ribbon on the left edge */}
+            <div
+              className="absolute top-0 left-0 bottom-0 w-2.5"
+              style={{ backgroundColor: currentFlavor.colorHex }}
+            />
 
-          <div className="space-y-2.5 text-center md:text-left pl-2 sm:pl-3">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span className="text-pak-yellow font-display font-black text-2xl sm:text-3xl">
-                {currentFlavor.name}
-              </span>
-
-              {currentProfile.heatLevel > 0 && (
-                <span className="inline-flex items-center gap-1.5 bg-rose-950/80 text-rose-400 border border-rose-800 text-xs font-extrabold px-3 py-1 rounded-full">
-                  <div className="flex items-center gap-0.5">
-                    {[...Array(currentProfile.heatLevel)].map((_, i) => (
-                      <Flame key={i} className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
-                    ))}
-                  </div>
-                  <span>Level {currentProfile.heatLevel} Heat</span>
+            <div className="space-y-2.5 text-center md:text-left pl-2 sm:pl-3">
+              <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                <span className="text-pak-yellow font-display font-black text-2xl sm:text-3xl">
+                  {currentFlavor.name}
                 </span>
-              )}
 
-              {currentFlavor.isNew && (
-                <span className="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">
-                  <Award className="w-3.5 h-3.5" />
-                  <span>New Glaze Recipe</span>
-                </span>
-              )}
+                {currentProfile.heatLevel > 0 && (
+                  <span className="inline-flex items-center gap-1.5 bg-rose-950/80 text-rose-400 border border-rose-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(currentProfile.heatLevel)].map((_, i) => (
+                        <Flame key={i} className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+                      ))}
+                    </div>
+                    <span>Level {currentProfile.heatLevel} Heat</span>
+                  </span>
+                )}
 
-              {currentFlavor.isPopular && !currentFlavor.isNew && (
-                <span className="inline-flex items-center gap-1 bg-amber-950/80 text-amber-300 border border-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">
-                  <Star className="w-3.5 h-3.5 fill-amber-400" />
-                  <span>Antique Customer Favorite</span>
-                </span>
-              )}
+                {currentFlavor.isNew && (
+                  <span className="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-400 border border-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                    <Award className="w-3.5 h-3.5" />
+                    <span>New Glaze Recipe</span>
+                  </span>
+                )}
+
+                {currentFlavor.isPopular && !currentFlavor.isNew && (
+                  <span className="inline-flex items-center gap-1 bg-amber-950/80 text-amber-300 border border-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                    <Star className="w-3.5 h-3.5 fill-amber-400" />
+                    <span>Antique Customer Favorite</span>
+                  </span>
+                )}
+              </div>
+
+              <p className="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                {currentFlavor.description}
+              </p>
+
+              <div className="flex items-center justify-center md:justify-start gap-1.5 text-xs text-amber-300 font-semibold pt-0.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>{currentProfile.pairingTip}</span>
+              </div>
             </div>
 
-            <p className="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-              {currentFlavor.description}
-            </p>
-
-            <div className="flex items-center justify-center md:justify-start gap-1.5 text-xs text-amber-300 font-semibold pt-0.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{currentProfile.pairingTip}</span>
+            <div className="w-full md:w-auto flex flex-col sm:flex-row items-center justify-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={handleOrderWithFlavor}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-black text-sm px-7 py-4 rounded-2xl shadow-xl shadow-pak-yellow/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <Utensils className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Order Pak Meal with {currentFlavor.name} (₱99)</span>
+                <ChevronRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
+              </button>
             </div>
           </div>
-
-          <div className="w-full md:w-auto flex flex-col sm:flex-row items-center justify-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={handleOrderWithFlavor}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-black text-sm px-7 py-4 rounded-2xl shadow-xl shadow-pak-yellow/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer min-h-[48px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <Utensils className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Order Pak Meal with {currentFlavor.name} (₱99)</span>
-              <ChevronRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { STORE_INFO } from "@/data/storeData";
+import { ScrollProgressBar } from "@/components/ui/ScrollMotion";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -283,6 +284,7 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </nav>
+      <ScrollProgressBar />
     </header>
   );
 }
