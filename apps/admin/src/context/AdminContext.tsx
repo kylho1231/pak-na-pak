@@ -36,7 +36,17 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     try {
       const storedMenu = localStorage.getItem(MENU_STORAGE_KEY);
       if (storedMenu) {
-        setMenuItems(JSON.parse(storedMenu));
+        const parsed = JSON.parse(storedMenu) as MenuItem[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const freshById = new Map(INITIAL_MENU_ITEMS.map((item) => [item.id, item]));
+          const merged = parsed.map((item) => {
+            const fresh = freshById.get(item.id);
+            return fresh ? { ...item, image: fresh.image } : item;
+          });
+          const seenIds = new Set(merged.map((item) => item.id));
+          const additions = INITIAL_MENU_ITEMS.filter((item) => !seenIds.has(item.id));
+          setMenuItems([...merged, ...additions]);
+        }
       }
       const storedPromos = localStorage.getItem(PROMOS_STORAGE_KEY);
       if (storedPromos) {
