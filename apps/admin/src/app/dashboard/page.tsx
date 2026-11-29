@@ -119,6 +119,7 @@ export default function DashboardPage() {
             time: String(data.time || ""),
             diningType: String(data.diningType || ""),
             samgyupSet: data.samgyupSet,
+            unliPackage: data.unliPackage,
             notes: data.notes ? String(data.notes) : undefined,
             userId: String(data.userId || ""),
             authProvider: data.authProvider === "google" ? "google" : "password",

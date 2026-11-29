@@ -2,7 +2,13 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { CartItem, MenuItem } from "@/types";
-import { resolveSamgyupSetCode, type SamgyupSetCode } from "@pak-na-pak/shared";
+import {
+  isUnlimitedItem,
+  resolveSamgyupSetCode,
+  resolveUnliPakCode,
+  type SamgyupSetCode,
+  type UnliPakCode,
+} from "@pak-na-pak/shared";
 
 export interface DeliveryLiveLocation {
   lat: number;
@@ -72,11 +78,13 @@ interface CartContextType {
     branch?: "san-jose" | "sibalom";
     diningType?: string;
     samgyupSet?: SamgyupSetCode;
+    unliPackage?: UnliPakCode;
   } | null;
   openReservationModal: (
     branch?: "san-jose" | "sibalom",
     diningType?: string,
-    samgyupSet?: SamgyupSetCode
+    samgyupSet?: SamgyupSetCode,
+    unliPackage?: UnliPakCode
   ) => void;
   closeReservationModal: () => void;
 }
@@ -107,6 +115,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     branch?: "san-jose" | "sibalom";
     diningType?: string;
     samgyupSet?: SamgyupSetCode;
+    unliPackage?: UnliPakCode;
   } | null>(null);
 
   // Load from localStorage on mount
@@ -204,6 +213,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     item: MenuItem,
     initialOptions?: { flavor?: string; pasta?: string; sauce?: string }
   ) => {
+    // Safeguard: all Unlimited & Samgyupsal items are dine-in seat reservations only
+    if (isUnlimitedItem(item)) {
+      if (item.category === "samgyupsal") {
+        openReservationModal(
+          "san-jose",
+          "Unlimited Samgyupsal Grill",
+          resolveSamgyupSetCode(item.id)
+        );
+      } else {
+        openReservationModal(
+          "san-jose",
+          "Unlimited Chicken & Rice",
+          undefined,
+          resolveUnliPakCode(item.id)
+        );
+      }
+      return;
+    }
+
     setCustomizingInitialOptions(initialOptions || null);
     setCustomizingItem(item);
   };
@@ -250,17 +278,33 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const openReservationModal = (
     branch?: "san-jose" | "sibalom",
     diningType?: string,
-    samgyupSet?: SamgyupSetCode
+    samgyupSet?: SamgyupSetCode,
+    unliPackage?: UnliPakCode
   ) => {
-    const isSamgyup = diningType?.toLowerCase().includes("samgyup");
-    const normalizedDiningType = isSamgyup ? "Unlimited Samgyupsal Grill" : diningType;
+    const normalizedInput = (diningType || "").toLowerCase();
+    const isSamgyup = normalizedInput.includes("samgyup") || Boolean(samgyupSet);
+    const isUnliChicken =
+      !isSamgyup &&
+      (normalizedInput.includes("unli") ||
+        normalizedInput.includes("unlimited") ||
+        Boolean(unliPackage));
+
+    const normalizedDiningType = isSamgyup
+      ? "Unlimited Samgyupsal Grill"
+      : isUnliChicken
+      ? "Unlimited Chicken & Rice"
+      : diningType;
+
     const resolvedSet =
       samgyupSet || (isSamgyup ? resolveSamgyupSetCode(diningType) : undefined);
+    const resolvedUnliPkg =
+      unliPackage || (isUnliChicken ? resolveUnliPakCode(diningType) : undefined);
 
     setReservationPrefill({
       branch,
       diningType: normalizedDiningType,
       samgyupSet: resolvedSet,
+      unliPackage: resolvedUnliPkg,
     });
     setIsReservationModalOpen(true);
   };

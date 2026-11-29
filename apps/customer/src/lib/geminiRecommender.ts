@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { isUnlimitedItem } from "@pak-na-pak/shared";
 import { MENU_ITEMS } from "@/data/menuData";
 import { DELIVERY_PARTNERS, STORE_INFO } from "@/data/storeData";
 import { AiRecommendationRequest, AiRecommendationResult } from "@/types";
@@ -58,6 +59,52 @@ function generateAlgorithmicRecommendation(
         tip: "Samgyupsal Set A (₱249), Set B (₱299) & Set C (₱499) are Dine-In Only (2 hours unlimited). Reserve a table and choose your Set!",
       },
       disclaimer: "Samgyupsal is strictly dine-in for 2 hours with no leftovers. Minimum 2 persons.",
+    };
+  }
+
+  // Scenario 1b: Unlimited Chicken & Rice (Unli Pak A / B / C) — Dine-In Seat Reservation Only
+  if (
+    queryLower.includes("unli") ||
+    queryLower.includes("unlimited") ||
+    queryLower.includes("all you can") ||
+    queryLower.includes("eat all")
+  ) {
+    const chosenId =
+      budget >= 299 || queryLower.includes("pak c") || queryLower.includes("tea")
+        ? "unli-pak-c"
+        : budget <= 250 || queryLower.includes("pak a")
+        ? "unli-pak-a"
+        : "unli-pak-b";
+    const chosenPkg = MENU_ITEMS.find((m) => m.id === chosenId) || MENU_ITEMS[0];
+
+    return {
+      headline: `🍗 ${chosenPkg.name} — Eat-All-You-Can Seat Feast`,
+      tagline: "Dine-in unlimited crispy chicken with 12 glazes — reserve seats in advance!",
+      summary: `${chosenPkg.name} (₱${chosenPkg.price}/head) is strictly Dine-In Only (seat reservation required, no leftovers). Enjoy unlimited crispy chicken, hot rice${chosenPkg.id !== "unli-pak-a" ? ", unlimited pasta" : ""}${chosenPkg.id === "unli-pak-c" ? ", and bottomless iced tea" : ""}.`,
+      recommendedMeals: [
+        {
+          id: chosenPkg.id,
+          name: `${chosenPkg.name} (Unlimited Dine-In Seats)`,
+          category: "unlimited",
+          price: chosenPkg.price,
+          quantity: pax,
+          portion: `For ${pax} Persons (Dine-In Seat Reservation)`,
+          image: chosenPkg.image,
+          reason: chosenPkg.description,
+        },
+      ],
+      totalPrice: chosenPkg.price * pax,
+      budget,
+      savingsNote: "All-you-can-eat dine-in pass across all 12 signature chicken glazes!",
+      recommendedCourier: {
+        id: "dine-in-reservation",
+        name: "Reserve Seats via Messenger",
+        url: `${STORE_INFO.messengerUrl}?text=${encodeURIComponent(
+          `Hi Pak na Pak Antique! Gusto po sana namin magpa-reserve ng seats for ${chosenPkg.name} (${pax} pax).`
+        )}`,
+        tip: "All Unlimited meals (Unli Pak A ₱239, Unli Pak B ₱269, Unli Pak C ₱299 & Samgyupsal) are Dine-In Only. Reserve seats before arriving!",
+      },
+      disclaimer: "Unlimited packages are strictly dine-in seat reservations with no leftovers.",
     };
   }
 
@@ -248,7 +295,7 @@ Your mission is to recommend the best and most "sulit" (great value/affordable) 
 You speak warm English with natural Filipino/Ilonggo flair (e.g. "Sulit!", "Busog sarap!", "Kaon ta!").
 Always recommend actual items from the provided menu with their exact prices.
 Always calculate the exact sum total of the items.
-Important rule: Unlimited Samgyupsal items (Set A ₱249, Set B ₱299, Set C ₱499, and Samgyup grill add-ons) are strictly DINE-IN ONLY and NEVER delivered via courier rider. When recommending Samgyupsal, instruct the customer to reserve a dine-in table and choose Set A, Set B, or Set C.
+Important rule: ALL Unlimited meals — including Unli Pak A (₱239), Unli Pak B (₱269), Unli Pak C (₱299), and Unlimited Samgyupsal items (Set A ₱249, Set B ₱299, Set C ₱499, and Samgyup grill add-ons) — are strictly DINE-IN SEAT RESERVATIONS ONLY and NEVER delivered via courier rider. When recommending any Unli item, instruct the customer to reserve dine-in seats in advance.
 Provide the response strictly in JSON matching the specified schema.`;
 
     const prompt = `Customer request: "${req.query}"
@@ -319,9 +366,9 @@ Return a JSON object with:
       };
     });
 
-    const hasSamgyupMeal = hydratedMeals.some(
-      (meal: { category?: string; id?: string }) =>
-        meal.category === "samgyupsal" || (meal.id || "").startsWith("samgyup")
+    const hasUnliMeal = hydratedMeals.some(
+      (meal: { category?: string; id?: string; name?: string }) =>
+        isUnlimitedItem(meal)
     );
 
     const courierMatch =
@@ -336,12 +383,12 @@ Return a JSON object with:
       totalPrice: parsed.totalPrice || hydratedMeals.reduce((acc: number, m: any) => acc + m.price * (m.quantity || 1), 0),
       budget: req.budget,
       savingsNote: parsed.savingsNote,
-      recommendedCourier: hasSamgyupMeal
+      recommendedCourier: hasUnliMeal
         ? {
             id: "dine-in-reservation",
-            name: "Reserve via Messenger",
+            name: "Reserve Seats via Messenger",
             url: STORE_INFO.messengerUrl,
-            tip: "Samgyupsal Set A (₱249), Set B (₱299) & Set C (₱499) are Dine-In Only (2 hours unlimited). Reserve a table and pick your Set!",
+            tip: "All Unlimited meals (Unli Pak A/B/C & Samgyupsal Set A/B/C) are Dine-In Only. Reserve your seats ahead of time!",
           }
         : {
             id: courierMatch.id,

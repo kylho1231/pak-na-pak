@@ -69,6 +69,17 @@ export interface MenuItem {
 
 export type SamgyupSetCode = "Set A" | "Set B" | "Set C";
 
+export type UnliPakCode = "Unli Pak A" | "Unli Pak B" | "Unli Pak C";
+
+export interface UnliPakDetail {
+  id: string;
+  code: UnliPakCode;
+  pricePerHead: number;
+  tagline: string;
+  highlightBadge?: string;
+  inclusions: string[];
+}
+
 export interface SamgyupSetDetail {
   id: string;
   code: SamgyupSetCode;
@@ -188,6 +199,7 @@ export interface TableReservationRecord {
   time: string;
   diningType: string;
   samgyupSet?: SamgyupSetCode;
+  unliPackage?: UnliPakCode;
   notes?: string;
   userId: string;
   authProvider: ReservationAuthProvider;

@@ -17,7 +17,13 @@ import {
   CheckCircle2,
   ExternalLink,
 } from "lucide-react";
-import { MENU_ITEMS, resolveSamgyupSetCode, type MenuItem } from "@pak-na-pak/shared";
+import {
+  MENU_ITEMS,
+  isUnlimitedItem,
+  resolveSamgyupSetCode,
+  resolveUnliPakCode,
+  type MenuItem,
+} from "@pak-na-pak/shared";
 import { STORE_BRANCHES, SUGO_PACKAGING_FEE } from "@/data/storeData";
 import { useCart } from "@/context/CartContext";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
@@ -158,6 +164,16 @@ export default function CulinaryGallerySection() {
       return;
     }
 
+    if (isUnlimitedItem(matchedItem)) {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Chicken & Rice",
+        undefined,
+        resolveUnliPakCode(matchedItem.id)
+      );
+      return;
+    }
+
     const isCustomizable =
       Boolean(matchedItem.hasFlavorSelection) ||
       Boolean(matchedItem.hasPastaSelection) ||
@@ -184,8 +200,13 @@ export default function CulinaryGallerySection() {
 
   const activeMatchedItem = selectedEntry ? resolveMenuItem(selectedEntry.menuItemId) : undefined;
   const isSelectedSamgyup = activeMatchedItem?.category === "samgyupsal";
+  const isSelectedUnliChicken = Boolean(
+    activeMatchedItem && !isSelectedSamgyup && isUnlimitedItem(activeMatchedItem)
+  );
+  const isSelectedSeatReservationOnly = Boolean(isSelectedSamgyup || isSelectedUnliChicken);
   const isSelectedCustomizable = Boolean(
-    activeMatchedItem &&
+    !isSelectedSeatReservationOnly &&
+      activeMatchedItem &&
       (activeMatchedItem.hasFlavorSelection ||
         activeMatchedItem.hasPastaSelection ||
         (activeMatchedItem.sauceOptions && activeMatchedItem.sauceOptions.length > 0))
@@ -432,6 +453,11 @@ export default function CulinaryGallerySection() {
                       <>
                         <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>Reserve Table (Set A/B/C)</span>
+                      </>
+                    ) : isSelectedUnliChicken ? (
+                      <>
+                        <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Reserve Seats ({resolveUnliPakCode(activeMatchedItem?.id)})</span>
                       </>
                     ) : isSelectedCustomizable ? (
                       <>

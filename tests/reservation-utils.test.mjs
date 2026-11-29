@@ -7,6 +7,11 @@ import {
   parseAllowedAdminEmails,
   validateReservationInput,
 } from "../packages/shared/src/reservationUtils.ts";
+import {
+  formatUnliPakDiningLabel,
+  isUnlimitedItem,
+  resolveUnliPakCode,
+} from "../packages/shared/src/storeData.ts";
 
 test("generateReservationRefCode formats PAK-YYYY-XXXX", () => {
   const code = generateReservationRefCode();
@@ -124,4 +129,41 @@ test("parseAllowedAdminEmails normalizes casing and whitespace", () => {
   assert.equal(parsed.has("jhonkylhoestrabo@gmail.com"), true);
   assert.equal(parsed.has("staff@paknapak.ph"), true);
   assert.equal(parsed.size, 2);
+});
+
+test("isUnlimitedItem matches Unli Pak A/B/C and Samgyupsal while excluding regular deliveries", () => {
+  assert.equal(isUnlimitedItem({ id: "unli-pak-a", category: "unlimited", name: "Unli Pak A" }), true);
+  assert.equal(isUnlimitedItem({ id: "unli-pak-b", category: "unlimited", name: "Unli Pak B" }), true);
+  assert.equal(isUnlimitedItem({ id: "unli-pak-c", category: "unlimited", name: "Unli Pak C" }), true);
+  assert.equal(isUnlimitedItem({ id: "samgyup-set-b", category: "samgyupsal", name: "Samgyupsal Set B" }), true);
+  assert.equal(isUnlimitedItem({ id: "pak-meal", category: "ala-carte", name: "Full Pak Meal" }), false);
+});
+
+test("resolveUnliPakCode and formatUnliPakDiningLabel map Unli Pak A, B, and C cleanly", () => {
+  assert.equal(resolveUnliPakCode("unli-pak-a"), "Unli Pak A");
+  assert.equal(resolveUnliPakCode("unli-pak-b"), "Unli Pak B");
+  assert.equal(resolveUnliPakCode("unli-pak-c"), "Unli Pak C");
+  assert.match(formatUnliPakDiningLabel("Unli Pak C"), /Unli Pak C.*₱299\/head/);
+});
+
+test("buildNewReservationPayload preserves unliPackage cleanly", () => {
+  const payload = buildNewReservationPayload({
+    referenceCode: "PAK-2026-3311",
+    branchId: "sibalom",
+    branchName: "Pak na Pak Sibalom Branch",
+    fullName: "Juan Dela Cruz",
+    phone: "0917-123-4567",
+    email: "juan@gmail.com",
+    partySize: "4 Persons",
+    date: "2026-12-28",
+    time: "06:00 PM",
+    diningType: formatUnliPakDiningLabel("Unli Pak B"),
+    unliPackage: "Unli Pak B",
+    userId: "uid-999111",
+    authProvider: "google",
+    emailVerified: true,
+  });
+
+  assert.equal(payload.unliPackage, "Unli Pak B");
+  assert.equal("samgyupSet" in payload, false);
 });

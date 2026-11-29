@@ -16,7 +16,13 @@ import {
   CheckCircle2,
   Calendar,
 } from "lucide-react";
-import { resolveSamgyupSetCode, type MenuItem, type MenuCategoryId } from "@pak-na-pak/shared";
+import {
+  isUnlimitedItem,
+  resolveSamgyupSetCode,
+  resolveUnliPakCode,
+  type MenuItem,
+  type MenuCategoryId,
+} from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 
@@ -282,6 +288,16 @@ export default function FeaturedMenuCarousel() {
       return;
     }
 
+    if (isUnlimitedItem(dish)) {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Chicken & Rice",
+        undefined,
+        resolveUnliPakCode(dish.id)
+      );
+      return;
+    }
+
     const isCustomizable =
       Boolean(dish.hasFlavorSelection) ||
       Boolean(dish.hasPastaSelection) ||
@@ -327,6 +343,16 @@ export default function FeaturedMenuCarousel() {
         "san-jose",
         "Unlimited Samgyupsal Grill",
         resolveSamgyupSetCode(flavor)
+      );
+      return;
+    }
+
+    if (isUnlimitedItem(dish)) {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Chicken & Rice",
+        undefined,
+        resolveUnliPakCode(flavor)
       );
       return;
     }
@@ -632,7 +658,7 @@ export default function FeaturedMenuCarousel() {
                     {/* Animated Shiny Sheen Sweep on Hover */}
                     <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
-                    {currentDish.category === "samgyupsal" ? (
+                    {currentDish.category === "samgyupsal" || isUnlimitedItem(currentDish) ? (
                       <Calendar className="w-4 h-4 text-pak-yellow shrink-0 stroke-[2.4] transition-transform duration-200 group-hover:scale-110" aria-hidden="true" />
                     ) : currentDish.hasFlavorSelection || currentDish.hasPastaSelection ? (
                       <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0 stroke-[2.4] transition-transform duration-200 group-hover:rotate-45" aria-hidden="true" />
@@ -643,7 +669,9 @@ export default function FeaturedMenuCarousel() {
                     <span className="relative z-10">
                       {currentDish.inStock
                         ? currentDish.category === "samgyupsal"
-                          ? `Reserve Table (Pick Set A/B/C) • ₱${currentDish.price}/hd`
+                          ? `Reserve Seats (Pick Set A/B/C) • ₱${currentDish.price}/hd`
+                          : isUnlimitedItem(currentDish)
+                          ? `Reserve Seats (${resolveUnliPakCode(currentDish.id)}) • ₱${currentDish.price}/hd`
                           : currentDish.hasFlavorSelection || currentDish.hasPastaSelection
                           ? `Customize Glaze & Order • ₱${currentDish.price}`
                           : `Order via Delivery Rider • ₱${currentDish.price}`

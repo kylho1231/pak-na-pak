@@ -2,13 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { Flame, Sparkles, Tag, ArrowRight, ShoppingBag } from "lucide-react";
-import { PROMO_BANNERS } from "@/data/storeData";
+import { Calendar, Tag, ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { ScrollReveal, ScrollStagger, ScrollStaggerItem } from "@/components/ui/ScrollMotion";
 
 export default function PromoSection() {
-  const { openScanModal } = useCart();
+  const { openReservationModal } = useCart();
 
   return (
     <section id="promos" className="py-16 sm:py-20 bg-pak-black text-white relative overflow-x-clip w-full max-w-full">
@@ -83,13 +82,16 @@ export default function PromoSection() {
           </div>
           </ScrollStaggerItem>
 
-          {/* Card 2: Unlimited All-You-Can-Eat */}
+          {/* Card 2: Unlimited All-You-Can-Eat (Dine-In Seat Reservation Only) */}
           <ScrollStaggerItem className="h-full">
-          <div className="bg-zinc-900 border-2 border-pak-yellow rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden h-full">
+          <div
+            id="unlimited"
+            className="bg-zinc-900 border-2 border-pak-yellow rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden h-full scroll-mt-28"
+          >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="bg-pak-yellow text-pak-black text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider">
-                  Eat-All-You-Can
+                  Dine-In Seats Only
                 </span>
                 <span className="font-display font-black text-3xl text-pak-yellow">
                   FROM ₱239
@@ -122,13 +124,16 @@ export default function PromoSection() {
             </div>
 
             <div className="pt-6">
-              <Link
-                href="#unlimited"
-                className="w-full inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow cursor-pointer transition-colors"
+              <button
+                type="button"
+                onClick={() =>
+                  openReservationModal("san-jose", "Unlimited Chicken & Rice", undefined, "Unli Pak B")
+                }
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
               >
-                <span>Explore Unlimited Packages</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+                <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Reserve Unli Seats (Pak A/B/C)</span>
+              </button>
             </div>
           </div>
           </ScrollStaggerItem>

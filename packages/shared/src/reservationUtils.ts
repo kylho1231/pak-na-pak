@@ -2,6 +2,7 @@ import type {
   ReservationAuthProvider,
   SamgyupSetCode,
   TableReservationRecord,
+  UnliPakCode,
 } from "./types";
 
 export interface ReservationValidationInput {
@@ -13,6 +14,7 @@ export interface ReservationValidationInput {
   time: string;
   diningType: string;
   samgyupSet?: string;
+  unliPackage?: string;
   notes?: string;
 }
 
@@ -184,6 +186,7 @@ export function buildNewReservationPayload(params: {
   time: string;
   diningType: string;
   samgyupSet?: SamgyupSetCode;
+  unliPackage?: UnliPakCode;
   notes?: string;
   userId: string;
   authProvider: ReservationAuthProvider;
@@ -203,6 +206,7 @@ export function buildNewReservationPayload(params: {
     time: params.time,
     diningType: params.diningType,
     ...(params.samgyupSet ? { samgyupSet: params.samgyupSet } : {}),
+    ...(params.unliPackage ? { unliPackage: params.unliPackage } : {}),
     ...(params.notes ? { notes: params.notes } : {}),
     userId: params.userId,
     authProvider: params.authProvider,

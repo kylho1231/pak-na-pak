@@ -1,7 +1,12 @@
 "use client";
 
 import { addDoc, collection } from "firebase/firestore";
-import type { AuthUserProfile, SamgyupSetCode, TableReservationRecord } from "@pak-na-pak/shared";
+import type {
+  AuthUserProfile,
+  SamgyupSetCode,
+  TableReservationRecord,
+  UnliPakCode,
+} from "@pak-na-pak/shared";
 import {
   buildNewReservationPayload,
   generateReservationRefCode,
@@ -22,6 +27,7 @@ export interface SubmitCustomerReservationParams {
   time: string;
   diningType: string;
   samgyupSet?: SamgyupSetCode;
+  unliPackage?: UnliPakCode;
   notes?: string;
 }
 
@@ -41,6 +47,7 @@ export async function submitCustomerReservation(
     time: params.time,
     diningType: params.diningType,
     samgyupSet: params.samgyupSet,
+    unliPackage: params.unliPackage,
     notes: params.notes,
   });
 
@@ -72,6 +79,7 @@ export async function submitCustomerReservation(
     time: validation.sanitized.time,
     diningType: validation.sanitized.diningType,
     samgyupSet: params.samgyupSet,
+    unliPackage: params.unliPackage,
     notes: validation.sanitized.notes,
     userId: params.user.uid,
     authProvider: params.user.authProvider,

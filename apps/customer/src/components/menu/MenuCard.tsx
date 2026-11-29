@@ -3,7 +3,12 @@
 import React from "react";
 import Image from "next/image";
 import { Bike, Sparkles, Flame, SlidersHorizontal, Utensils, Calendar } from "lucide-react";
-import { resolveSamgyupSetCode, type MenuItem } from "@pak-na-pak/shared";
+import {
+  isUnlimitedItem,
+  resolveSamgyupSetCode,
+  resolveUnliPakCode,
+  type MenuItem,
+} from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 import ThreeDTiltCard from "@/components/ui/ThreeDTiltCard";
@@ -17,12 +22,16 @@ export default function MenuCard({ item }: MenuCardProps) {
 
   const isSamgyupsal = item.category === "samgyupsal";
   const isSamgyupSet = isSamgyupsal && item.id.startsWith("samgyup-set-");
+  const isUnliChicken = !isSamgyupsal && isUnlimitedItem(item);
+  const isSeatReservationOnly = isSamgyupsal || isUnliChicken;
   const samgyupSetCode = resolveSamgyupSetCode(item.id);
+  const unliPakCode = resolveUnliPakCode(item.id);
 
   const isCustomizable =
-    Boolean(item.hasFlavorSelection) ||
-    Boolean(item.hasPastaSelection) ||
-    Boolean(item.sauceOptions && item.sauceOptions.length > 0);
+    !isSeatReservationOnly &&
+    (Boolean(item.hasFlavorSelection) ||
+      Boolean(item.hasPastaSelection) ||
+      Boolean(item.sauceOptions && item.sauceOptions.length > 0));
 
   const handleAction = () => {
     if (isSamgyupsal) {
@@ -30,6 +39,16 @@ export default function MenuCard({ item }: MenuCardProps) {
         "san-jose",
         "Unlimited Samgyupsal Grill",
         samgyupSetCode
+      );
+      return;
+    }
+
+    if (isUnliChicken) {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Chicken & Rice",
+        undefined,
+        unliPakCode
       );
       return;
     }
@@ -125,10 +144,10 @@ export default function MenuCard({ item }: MenuCardProps) {
 
             {/* Customization Options Hints */}
             <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-extrabold">
-              {isSamgyupsal && (
+              {isSeatReservationOnly && (
                 <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md">
                   <Calendar className="w-2.5 h-2.5 text-amber-700" aria-hidden="true" />
-                  <span>Dine-In Only • Table Reservation</span>
+                  <span>Dine-In Only • Seat Reservation</span>
                 </span>
               )}
               {item.hasFlavorSelection && (
@@ -171,7 +190,7 @@ export default function MenuCard({ item }: MenuCardProps) {
                 className="absolute inset-0 -translate-x-full group-hover/btn:translate-x-full duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none transition-transform"
               />
             )}
-            {isSamgyupsal ? (
+            {isSeatReservationOnly ? (
               <Calendar className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:scale-110 transition-transform duration-200" aria-hidden="true" />
             ) : isCustomizable ? (
               <SlidersHorizontal className="w-3.5 h-3.5 text-pak-yellow shrink-0 group-hover/btn:rotate-12 transition-transform duration-200" aria-hidden="true" />
@@ -182,8 +201,10 @@ export default function MenuCard({ item }: MenuCardProps) {
               {item.inStock
                 ? isSamgyupsal
                   ? isSamgyupSet
-                    ? `Reserve Table (${samgyupSetCode}) • ₱${item.price}/hd`
-                    : "Reserve Samgyup Table (Dine-In)"
+                    ? `Reserve Seats (${samgyupSetCode}) • ₱${item.price}/hd`
+                    : "Reserve Samgyup Seats (Dine-In)"
+                  : isUnliChicken
+                  ? `Reserve Seats (${unliPakCode}) • ₱${item.price}/hd`
                   : isCustomizable
                   ? "Select Glaze & Order"
                   : `Order via Rider • ₱${item.price}`

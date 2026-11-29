@@ -35,10 +35,15 @@ import { STORE_BRANCHES, STORE_INFO } from "@/data/storeData";
 import {
   buildReservationMessengerText,
   formatSamgyupDiningLabel,
+  formatUnliPakDiningLabel,
   getSamgyupSetDetail,
+  getUnliPakDetail,
   type SamgyupSetCode,
+  type UnliPakCode,
 } from "@pak-na-pak/shared";
-import SamgyupSetSelector from "@/components/reservation/SamgyupSetSelector";
+import SamgyupSetSelector, {
+  UnliPakSelector,
+} from "@/components/reservation/SamgyupSetSelector";
 import { ScrollReveal } from "@/components/ui/ScrollMotion";
 import { BranchInfo } from "@/types";
 
@@ -124,6 +129,7 @@ export default function LocationSection() {
     time: string;
     diningType: string;
     samgyupSet: SamgyupSetCode;
+    unliPackage: UnliPakCode;
     notes: string;
   }>({
     fullName: "",
@@ -133,6 +139,7 @@ export default function LocationSection() {
     time: "18:00",
     diningType: "samgyupsal",
     samgyupSet: "Set B",
+    unliPackage: "Unli Pak B",
     notes: "",
   });
   const [isReserveSubmitted, setIsReserveSubmitted] = useState(false);
@@ -207,11 +214,13 @@ export default function LocationSection() {
     }
 
     const isSamgyupDining = formData.diningType === "samgyupsal";
+    const isUnliChickenDining = formData.diningType === "unlimited";
     const selectedSetDetail = getSamgyupSetDetail(formData.samgyupSet);
+    const selectedUnliDetail = getUnliPakDetail(formData.unliPackage);
     const diningPreferenceLabel = isSamgyupDining
       ? formatSamgyupDiningLabel(formData.samgyupSet)
-      : formData.diningType === "unlimited"
-      ? "Unlimited Chicken & Rice Feast"
+      : isUnliChickenDining
+      ? formatUnliPakDiningLabel(formData.unliPackage)
       : "Ala Carte / Barkada Salo-Salo";
 
     const chosenDate = formData.date || new Date().toISOString().split("T")[0];
@@ -229,6 +238,7 @@ export default function LocationSection() {
         time: formData.time,
         diningType: diningPreferenceLabel,
         samgyupSet: isSamgyupDining ? selectedSetDetail.code : undefined,
+        unliPackage: isUnliChickenDining ? selectedUnliDetail.code : undefined,
         notes: formData.notes,
       });
 
@@ -817,6 +827,14 @@ export default function LocationSection() {
                           </span>
                         </div>
                       )}
+                      {formData.diningType === "unlimited" && (
+                        <div className="mt-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold bg-pak-yellow text-pak-black px-2.5 py-0.5 rounded-full">
+                            <Sparkles className="w-3 h-3" aria-hidden="true" />
+                            <span>{formData.unliPackage} Selected</span>
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="pt-1">
@@ -971,6 +989,16 @@ export default function LocationSection() {
                           setFormData({ ...formData, samgyupSet: code })
                         }
                         heading="Choose Samgyupsal Set (Dine-In Only)"
+                      />
+                    )}
+
+                    {formData.diningType === "unlimited" && (
+                      <UnliPakSelector
+                        value={formData.unliPackage}
+                        onChange={(code) =>
+                          setFormData({ ...formData, unliPackage: code })
+                        }
+                        heading="Choose Unli Chicken Package (Seat Reservation)"
                       />
                     )}
 

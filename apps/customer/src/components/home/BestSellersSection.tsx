@@ -14,7 +14,11 @@ import {
   LayoutGrid,
   Calendar,
 } from "lucide-react";
-import { resolveSamgyupSetCode } from "@pak-na-pak/shared";
+import {
+  isUnlimitedItem,
+  resolveSamgyupSetCode,
+  resolveUnliPakCode,
+} from "@pak-na-pak/shared";
 import type { MenuItem } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
 import { useLiveMenuItems } from "@/lib/useLiveMenuItems";
@@ -95,6 +99,16 @@ export default function BestSellersSection() {
         "san-jose",
         "Unlimited Samgyupsal Grill",
         resolveSamgyupSetCode(item.id)
+      );
+      return;
+    }
+
+    if (isUnlimitedItem(item)) {
+      openReservationModal(
+        "san-jose",
+        "Unlimited Chicken & Rice",
+        undefined,
+        resolveUnliPakCode(item.id)
       );
       return;
     }
@@ -229,10 +243,13 @@ export default function BestSellersSection() {
             >
               {bestSellers.map((item, index) => {
                 const isSamgyupsal = item.category === "samgyupsal";
+                const isUnliChicken = !isSamgyupsal && isUnlimitedItem(item);
+                const isSeatReservationOnly = isSamgyupsal || isUnliChicken;
                 const isCustomizable =
-                  Boolean(item.hasFlavorSelection) ||
-                  Boolean(item.hasPastaSelection) ||
-                  Boolean(item.sauceOptions && item.sauceOptions.length > 0);
+                  !isSeatReservationOnly &&
+                  (Boolean(item.hasFlavorSelection) ||
+                    Boolean(item.hasPastaSelection) ||
+                    Boolean(item.sauceOptions && item.sauceOptions.length > 0));
 
                 return (
                   <motion.div key={item.id} variants={gridCardVariants} className="h-full">
@@ -296,11 +313,15 @@ export default function BestSellersSection() {
                                 </span>
                               </div>
                             )}
-                            {isSamgyupsal && (
+                            {isSeatReservationOnly && (
                               <div className="pt-1">
                                 <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-200">
                                   <Calendar className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
-                                  <span>Dine-In Only • Table Reservation (Set A / B / C)</span>
+                                  <span>
+                                    {isSamgyupsal
+                                      ? "Dine-In Only • Seat Reservation (Set A / B / C)"
+                                      : "Dine-In Only • Seat Reservation (Unli Pak A / B / C)"}
+                                  </span>
                                 </span>
                               </div>
                             )}
@@ -324,7 +345,7 @@ export default function BestSellersSection() {
                             {/* Animated Sheen Sweep */}
                             <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
-                            {isSamgyupsal ? (
+                            {isSeatReservationOnly ? (
                               <Calendar className="w-4 h-4 text-pak-yellow shrink-0 group-hover:scale-110 transition-transform" aria-hidden="true" />
                             ) : isCustomizable ? (
                               <SlidersHorizontal className="w-4 h-4 text-pak-yellow shrink-0 group-hover:rotate-45 transition-transform" aria-hidden="true" />
@@ -334,7 +355,9 @@ export default function BestSellersSection() {
                             <span className="truncate relative z-10">
                               {item.inStock
                                 ? isSamgyupsal
-                                  ? `Reserve Table (${resolveSamgyupSetCode(item.id)}) • ₱${item.price}/hd`
+                                  ? `Reserve Seats (${resolveSamgyupSetCode(item.id)}) • ₱${item.price}/hd`
+                                  : isUnliChicken
+                                  ? `Reserve Seats (${resolveUnliPakCode(item.id)}) • ₱${item.price}/hd`
                                   : isCustomizable
                                   ? "Select Glaze & Order via Rider"
                                   : `Order via Rider • ₱${item.price}`

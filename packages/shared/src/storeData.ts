@@ -1,4 +1,15 @@
-import type { StoreInfo, CategoryInfo, ChickenFlavorDetail, SamgyupSetDetail, SamgyupSetCode, PromoBanner, DeliveryPartner, BranchInfo } from "./types";
+import type {
+  StoreInfo,
+  CategoryInfo,
+  ChickenFlavorDetail,
+  SamgyupSetDetail,
+  SamgyupSetCode,
+  UnliPakDetail,
+  UnliPakCode,
+  PromoBanner,
+  DeliveryPartner,
+  BranchInfo,
+} from "./types";
 
 export const DELIVERY_PARTNERS: DeliveryPartner[] = [
   {
@@ -402,6 +413,85 @@ export function getSamgyupSetDetail(setCode: SamgyupSetCode): SamgyupSetDetail {
 export function formatSamgyupDiningLabel(setCode: SamgyupSetCode): string {
   const detail = getSamgyupSetDetail(setCode);
   return `Unlimited Samgyupsal Grill — ${detail.code} (₱${detail.pricePerHead}/head)`;
+}
+
+export const UNLI_PAK_PACKAGES: UnliPakDetail[] = [
+  {
+    id: "unli-pak-a",
+    code: "Unli Pak A",
+    pricePerHead: 239,
+    tagline: "Unlimited Crispy Chicken (12 Glazes) + Unlimited White Rice",
+    highlightBadge: "Starter",
+    inclusions: ["Unlimited Fried Chicken", "Unlimited White Rice", "12 Signature Glazes"],
+  },
+  {
+    id: "unli-pak-b",
+    code: "Unli Pak B",
+    pricePerHead: 269,
+    tagline: "Unlimited Chicken & Rice + Unlimited Spaghetti or Carbonara",
+    highlightBadge: "Best Value",
+    inclusions: ["Unlimited Fried Chicken", "Unlimited White Rice", "Unlimited Pasta"],
+  },
+  {
+    id: "unli-pak-c",
+    code: "Unli Pak C",
+    pricePerHead: 299,
+    tagline: "Ultimate Pass: Unli Chicken + Rice + Pasta + Bottomless Iced Tea",
+    highlightBadge: "Supreme",
+    inclusions: ["Unlimited Fried Chicken", "Unlimited White Rice", "Unlimited Pasta", "Bottomless Iced Tea"],
+  },
+];
+
+/**
+ * Returns true if a menu item or category is an Unlimited dine-in seat-reservation offering
+ * (Unli Pak A/B/C chicken feasts or Unli Samgyupsal sets).
+ */
+export function isUnlimitedItem(item: {
+  category?: string;
+  id?: string;
+  name?: string;
+}): boolean {
+  const cat = (item.category || "").toLowerCase();
+  const id = (item.id || "").toLowerCase();
+  const name = (item.name || "").toLowerCase();
+  return (
+    cat === "unlimited" ||
+    cat === "samgyupsal" ||
+    id.startsWith("unli-") ||
+    id.startsWith("samgyup") ||
+    /\bunli\b/i.test(name) ||
+    name.includes("unlimited") ||
+    name.includes("samgyup")
+  );
+}
+
+/**
+ * Resolves an Unli Chicken item ID, name, or dining text into its canonical code.
+ */
+export function resolveUnliPakCode(input?: string): UnliPakCode {
+  const normalized = (input || "").toLowerCase();
+  if (normalized.includes("pak c") || normalized.includes("pak-c") || normalized.includes("supreme")) {
+    return "Unli Pak C";
+  }
+  if (normalized.includes("pak a") || normalized.includes("pak-a") || normalized.includes("starter")) {
+    return "Unli Pak A";
+  }
+  return "Unli Pak B";
+}
+
+/**
+ * Looks up full details for an Unli Pak package ("Unli Pak A" | "Unli Pak B" | "Unli Pak C").
+ */
+export function getUnliPakDetail(code: UnliPakCode): UnliPakDetail {
+  return UNLI_PAK_PACKAGES.find((p) => p.code === code) ?? UNLI_PAK_PACKAGES[1];
+}
+
+/**
+ * Formats the stored dining preference label for Unli Chicken seat reservations.
+ */
+export function formatUnliPakDiningLabel(code: UnliPakCode): string {
+  const detail = getUnliPakDetail(code);
+  return `Unlimited Chicken & Rice — ${detail.code} (₱${detail.pricePerHead}/head)`;
 }
 
 export const PROMO_BANNERS: PromoBanner[] = [

@@ -20,7 +20,11 @@ import {
   Utensils,
   Calendar,
 } from "lucide-react";
-import { resolveSamgyupSetCode } from "@pak-na-pak/shared";
+import {
+  isUnlimitedItem,
+  resolveSamgyupSetCode,
+  resolveUnliPakCode,
+} from "@pak-na-pak/shared";
 import { AiRecommendationResult } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
@@ -94,6 +98,18 @@ export default function PakAiAssistant() {
         "san-jose",
         "Unlimited Samgyupsal Grill",
         resolveSamgyupSetCode(samgyupMeal.id || samgyupMeal.name)
+      );
+      return;
+    }
+
+    const unliChickenMeal = res.recommendedMeals.find((m) => isUnlimitedItem(m));
+    if (unliChickenMeal) {
+      setIsOpen(false);
+      openReservationModal(
+        "san-jose",
+        "Unlimited Chicken & Rice",
+        undefined,
+        resolveUnliPakCode(unliChickenMeal.id || unliChickenMeal.name)
       );
       return;
     }
@@ -330,6 +346,9 @@ export default function PakAiAssistant() {
                     const hasSamgyupMeal = result.recommendedMeals.some(
                       (m) => m.category === "samgyupsal" || m.id.startsWith("samgyup")
                     );
+                    const hasUnliMeal = result.recommendedMeals.some((m) =>
+                      isUnlimitedItem(m)
+                    );
                     return (
                       <>
                         <div className="bg-amber-50/80 rounded-2xl p-4 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
@@ -357,7 +376,12 @@ export default function PakAiAssistant() {
                               {hasSamgyupMeal ? (
                                 <>
                                   <Calendar className="w-4 h-4 text-pak-yellow" aria-hidden="true" />
-                                  <span>Reserve Table (Set A/B/C)</span>
+                                  <span>Reserve Seats (Set A/B/C)</span>
+                                </>
+                              ) : hasUnliMeal ? (
+                                <>
+                                  <Calendar className="w-4 h-4 text-pak-yellow" aria-hidden="true" />
+                                  <span>Reserve Unli Seats (Pak A/B/C)</span>
                                 </>
                               ) : (
                                 <>
@@ -384,7 +408,7 @@ export default function PakAiAssistant() {
                         {/* Courier / Dine-In Reservation Advice */}
                         {result.recommendedCourier?.tip && (
                           <div className="flex items-start gap-2 text-[11px] text-zinc-500 bg-zinc-100 p-2.5 rounded-xl">
-                            {hasSamgyupMeal ? (
+                            {hasUnliMeal ? (
                               <Calendar className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" aria-hidden="true" />
                             ) : (
                               <Bike className="w-4 h-4 text-zinc-700 shrink-0 mt-0.5" aria-hidden="true" />

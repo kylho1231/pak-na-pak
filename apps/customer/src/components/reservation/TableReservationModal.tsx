@@ -29,9 +29,13 @@ import { STORE_BRANCHES } from "@/data/storeData";
 import {
   buildReservationMessengerText,
   formatSamgyupDiningLabel,
+  formatUnliPakDiningLabel,
   type SamgyupSetCode,
+  type UnliPakCode,
 } from "@pak-na-pak/shared";
-import SamgyupSetSelector from "@/components/reservation/SamgyupSetSelector";
+import SamgyupSetSelector, {
+  UnliPakSelector,
+} from "@/components/reservation/SamgyupSetSelector";
 import { BranchInfo, TableReservationRecord } from "@/types";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
@@ -69,6 +73,7 @@ export default function TableReservationModal() {
   const [partySize, setPartySize] = useState("4 Persons");
   const [diningType, setDiningType] = useState("Unlimited Samgyupsal Grill");
   const [samgyupSet, setSamgyupSet] = useState<SamgyupSetCode>("Set B");
+  const [unliPackage, setUnliPackage] = useState<UnliPakCode>("Unli Pak B");
   const [notes, setNotes] = useState("");
 
   // Submission state
@@ -97,6 +102,9 @@ export default function TableReservationModal() {
     }
     if (reservationPrefill?.samgyupSet) {
       setSamgyupSet(reservationPrefill.samgyupSet);
+    }
+    if (reservationPrefill?.unliPackage) {
+      setUnliPackage(reservationPrefill.unliPackage);
     }
     // Set default date to today
     const today = new Date().toISOString().split("T")[0];
@@ -128,8 +136,11 @@ export default function TableReservationModal() {
     }
 
     const isSamgyupDining = diningType === "Unlimited Samgyupsal Grill";
+    const isUnliChickenDining = diningType === "Unlimited Chicken & Rice";
     const resolvedDiningLabel = isSamgyupDining
       ? formatSamgyupDiningLabel(samgyupSet)
+      : isUnliChickenDining
+      ? formatUnliPakDiningLabel(unliPackage)
       : diningType;
 
     setIsSubmitting(true);
@@ -146,6 +157,7 @@ export default function TableReservationModal() {
         time,
         diningType: resolvedDiningLabel,
         samgyupSet: isSamgyupDining ? samgyupSet : undefined,
+        unliPackage: isUnliChickenDining ? unliPackage : undefined,
         notes,
       });
 
@@ -316,6 +328,12 @@ export default function TableReservationModal() {
                       <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-extrabold bg-pak-yellow text-pak-black px-2 py-0.5 rounded-full">
                         <Flame className="w-3 h-3" aria-hidden="true" />
                         <span>{submittedRecord.samgyupSet} Selected</span>
+                      </span>
+                    )}
+                    {submittedRecord.unliPackage && (
+                      <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-extrabold bg-pak-yellow text-pak-black px-2 py-0.5 rounded-full">
+                        <Sparkles className="w-3 h-3" aria-hidden="true" />
+                        <span>{submittedRecord.unliPackage} Selected</span>
                       </span>
                     )}
                   </div>
@@ -588,6 +606,10 @@ export default function TableReservationModal() {
 
                 {diningType === "Unlimited Samgyupsal Grill" && (
                   <SamgyupSetSelector value={samgyupSet} onChange={setSamgyupSet} />
+                )}
+
+                {diningType === "Unlimited Chicken & Rice" && (
+                  <UnliPakSelector value={unliPackage} onChange={setUnliPackage} />
                 )}
 
                 <div className="space-y-1">

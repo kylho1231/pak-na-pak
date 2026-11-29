@@ -33,6 +33,7 @@ rules_version = '2';
 //   - time: string (required, immutable, 2..40 chars)
 //   - diningType: string (required, immutable, 2..120 chars)
 //   - samgyupSet: string (optional, immutable, 2..20 chars)
+//   - unliPackage: string (optional, immutable, 2..30 chars)
 //   - notes: string (optional, immutable, 0..500 chars)
 //   - userId: string (required, immutable, matches request.auth.uid)
 //   - authProvider: string (required, immutable, 'google' | 'password')
@@ -181,7 +182,7 @@ service cloud.firestore {
         hasOnlyAllowedFields([
           'referenceCode', 'branchId', 'branchName', 'fullName', 'phone',
           'email', 'partySize', 'date', 'time', 'diningType', 'samgyupSet',
-          'notes', 'userId', 'authProvider', 'emailVerified', 'photoURL',
+          'unliPackage', 'notes', 'userId', 'authProvider', 'emailVerified', 'photoURL',
           'status', 'createdAt', 'updatedAt', 'reviewedBy'
         ]) &&
         validStringLength('referenceCode', 4, 40) &&
@@ -196,6 +197,7 @@ service cloud.firestore {
         validStringLength('time', 2, 40) &&
         validStringLength('diningType', 2, 120) &&
         isValidOptionalString('samgyupSet', 2, 20) &&
+        isValidOptionalString('unliPackage', 2, 30) &&
         isValidOptionalString('notes', 0, 500) &&
         data.userId is string &&
         data.userId.size() >= 6 &&
@@ -264,7 +266,7 @@ service cloud.firestore {
         areImmutableFieldsUnchanged([
           'userId', 'referenceCode', 'branchId', 'branchName', 'fullName',
           'phone', 'email', 'partySize', 'date', 'time', 'diningType',
-          'samgyupSet', 'notes', 'authProvider', 'emailVerified', 'photoURL', 'createdAt'
+          'samgyupSet', 'unliPackage', 'notes', 'authProvider', 'emailVerified', 'photoURL', 'createdAt'
         ]) && (
           (
             isAdmin() &&
