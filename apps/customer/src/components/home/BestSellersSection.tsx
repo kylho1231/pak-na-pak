@@ -14,9 +14,10 @@ import {
   LayoutGrid,
   Calendar,
 } from "lucide-react";
-import { MENU_ITEMS, resolveSamgyupSetCode } from "@pak-na-pak/shared";
+import { resolveSamgyupSetCode } from "@pak-na-pak/shared";
 import type { MenuItem } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
+import { useLiveMenuItems } from "@/lib/useLiveMenuItems";
 import { SUGO_PACKAGING_FEE } from "@/data/storeData";
 import FeaturedMenuCarousel from "@/components/menu/FeaturedMenuCarousel";
 import ThreeDTiltCard from "@/components/ui/ThreeDTiltCard";
@@ -68,19 +69,20 @@ const FEATURED_BEST_SELLER_IDS = [
 
 export default function BestSellersSection() {
   const { openCustomizer, openDeliveryModal, openReservationModal } = useCart();
+  const liveMenuItems = useLiveMenuItems();
   const [viewMode, setViewMode] = useState<"carousel" | "grid">("carousel");
   const shouldReduceMotion = useReducedMotion();
 
   // Preserve curated rank order matching RANK_BADGES (#1-#6), falling back cleanly if an item ID is absent.
   const curatedBestSellers = FEATURED_BEST_SELLER_IDS.map((id) =>
-    MENU_ITEMS.find((item) => item.id === id)
+    liveMenuItems.find((item) => item.id === id)
   ).filter((item): item is MenuItem => Boolean(item));
   const bestSellers =
     curatedBestSellers.length >= 6
       ? curatedBestSellers
       : [
           ...curatedBestSellers,
-          ...MENU_ITEMS.filter(
+          ...liveMenuItems.filter(
             (item) =>
               item.isBestSeller &&
               !curatedBestSellers.some((selected) => selected.id === item.id)

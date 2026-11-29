@@ -14,13 +14,14 @@ import {
   Star,
 } from "lucide-react";
 import { useAdmin } from "@/context/AdminContext";
+import AdminSignInPanel from "@/components/auth/AdminSignInPanel";
 
 export default function AdminModal() {
   const {
     isAdminOpen,
     setIsAdminOpen,
     isAdminLoggedIn,
-    loginAdmin,
+    adminUser,
     logoutAdmin,
     menuItems,
     updateMenuItem,
@@ -29,8 +30,6 @@ export default function AdminModal() {
     resetAllDefaults,
   } = useAdmin();
 
-  const [pinInput, setPinInput] = useState("");
-  const [pinError, setPinError] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [successToast, setSuccessToast] = useState("");
 
@@ -46,17 +45,6 @@ export default function AdminModal() {
   }, [isAdminOpen, setIsAdminOpen]);
 
   if (!isAdminOpen) return null;
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    const success = loginAdmin(pinInput);
-    if (success) {
-      setPinError(false);
-      setPinInput("");
-    } else {
-      setPinError(true);
-    }
-  };
 
   const showToast = (msg: string) => {
     setSuccessToast(msg);
@@ -112,45 +100,19 @@ export default function AdminModal() {
         )}
 
         {!isAdminLoggedIn ? (
-          /* Login Form */
-          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-sm mx-auto">
-            <div className="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-700 mb-4">
-              <Lock className="w-8 h-8" />
-            </div>
-            <h4 className="font-display font-black text-xl text-pak-black">
-              Manager Passcode Required
-            </h4>
-            <p className="text-xs text-zinc-600 mt-1 mb-5">
-              Enter manager passcode to access menu editing. (Demo PIN: <strong className="text-pak-black">pak</strong> or <strong className="text-pak-black">1234</strong>)
-            </p>
-
-            <form onSubmit={handleLogin} className="w-full space-y-3">
-              <input
-                type="password"
-                placeholder="Enter PIN (e.g. pak or 1234)"
-                value={pinInput}
-                onChange={(e) => {
-                  setPinInput(e.target.value);
-                  setPinError(false);
-                }}
-                className={`w-full text-center text-sm py-2.5 px-4 rounded-xl border ${
-                  pinError ? "border-rose-500 bg-rose-50" : "border-zinc-300 bg-white"
-                } focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-bold`}
-                autoFocus
-              />
-              {pinError && (
-                <p className="text-xs text-rose-600 font-semibold">
-                  Invalid passcode. Hint: Use &apos;pak&apos; or &apos;1234&apos;
+          /* Owner Authentication Screen */
+          <div className="flex-1 flex flex-col items-center justify-center p-6 bg-zinc-950 text-white">
+            <div className="w-full max-w-sm space-y-4">
+              <div className="text-center space-y-1">
+                <h4 className="font-display font-black text-xl text-white">
+                  Authorized Staff Sign-In
+                </h4>
+                <p className="text-xs text-zinc-400">
+                  Sign in with your verified Pak na Pak owner or staff account.
                 </p>
-              )}
-
-              <button
-                type="submit"
-                className="w-full bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-2.5 rounded-xl shadow cursor-pointer transition-colors"
-              >
-                Unlock Menu Editor
-              </button>
-            </form>
+              </div>
+              <AdminSignInPanel compact />
+            </div>
           </div>
         ) : (
           /* Logged In Editor */
@@ -183,10 +145,11 @@ export default function AdminModal() {
 
                 <button
                   type="button"
-                  onClick={logoutAdmin}
+                  onClick={() => logoutAdmin()}
                   className="text-xs font-bold text-rose-600 hover:underline px-2 py-1 cursor-pointer"
+                  title={adminUser?.email || "Sign out"}
                 >
-                  Lock
+                  Sign Out
                 </button>
               </div>
             </div>

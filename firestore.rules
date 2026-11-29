@@ -1,0 +1,302 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: admins
+// Document ID: <lowercase-email>
+// Fields:
+//   - email: string (required, valid email <= 160 chars, matches lowercase doc ID)
+//   - role: string (required, 'owner' | 'staff')
+//   - createdAt: string (required, ISO-8601 <= 40 chars)
+//
+// Collection: menuOverrides
+// Document ID: <menu-item-id> (1..80 chars)
+// Fields (publicly readable non-PII catalog availability state):
+//   - inStock: bool (required)
+//   - updatedAt: string (required, ISO-8601 <= 40 chars)
+//
+// Collection: reservations
+// Document ID: <auto-id>
+// Fields (PII-protected; no Government ID files stored):
+//   - referenceCode: string (required, immutable, 4..40 chars)
+//   - branchId: string (required, immutable, 'san-jose' | 'sibalom')
+//   - branchName: string (required, immutable, 3..120 chars)
+//   - fullName: string (required, immutable, 2..120 chars)
+//   - phone: string (required, immutable, 7..30 chars)
+//   - email: string (required, immutable, valid email <= 160 chars matching token email)
+//   - partySize: string (required, immutable, 1..60 chars)
+//   - date: string (required, immutable, YYYY-MM-DD)
+//   - time: string (required, immutable, 2..40 chars)
+//   - diningType: string (required, immutable, 2..120 chars)
+//   - samgyupSet: string (optional, immutable, 2..20 chars)
+//   - notes: string (optional, immutable, 0..500 chars)
+//   - userId: string (required, immutable, matches request.auth.uid)
+//   - authProvider: string (required, immutable, 'google' | 'password')
+//   - emailVerified: bool (required, immutable, matches request.auth.token.email_verified)
+//   - photoURL: string (optional, immutable, http/https URL <= 500 chars)
+//   - status: string (required, 'pending' | 'confirmed' | 'seated' | 'cancelled')
+//   - createdAt: string (required, immutable, ISO-8601 <= 40 chars)
+//   - updatedAt: string (optional, ISO-8601 <= 40 chars)
+//   - reviewedBy: string (optional, valid email <= 160 chars, admin-only)
+//
+// Collection: users
+// Document ID: <firebase-auth-uid>
+// Fields (strictly owner-only PII):
+//   - displayName: string (required, 1..120 chars)
+//   - email: string (required, valid email <= 160 chars)
+//   - phone: string (optional, 5..30 chars)
+//   - preferredBranch: string (optional, 'san-jose' | 'sibalom')
+//   - authProvider: string (required, 'google' | 'password')
+//   - createdAt: string (required, immutable, ISO-8601 <= 40 chars)
+//   - updatedAt: string (required, ISO-8601 <= 40 chars)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasAuthEmail() {
+      return isAuthenticated() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() > 0;
+    }
+
+    function isVerifiedEmail() {
+      return hasAuthEmail() && request.auth.token.email_verified == true;
+    }
+
+    function isSuperOwner() {
+      return isVerifiedEmail() &&
+        request.auth.token.email.lower() == 'jhonkylhoestrabo@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSuperOwner() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()))
+      );
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('userId' in request.resource.data) ||
+        request.resource.data.userId == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('userId' in request.resource.data) ||
+        request.resource.data.userId == resource.data.userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) || (
+        request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen
+      );
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 160 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidIsoTimestamp(dateStr) {
+      return dateStr is string &&
+        dateStr.size() >= 10 &&
+        dateStr.size() <= 40 &&
+        dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidAdminRecord(data, adminEmail) {
+      return hasRequiredFields(['email', 'role', 'createdAt']) &&
+        hasOnlyAllowedFields(['email', 'role', 'createdAt']) &&
+        isValidEmail(data.email) &&
+        data.email.lower() == adminEmail &&
+        data.role in ['owner', 'staff'] &&
+        isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidMenuOverride(data, itemId) {
+      return itemId is string &&
+        itemId.size() >= 1 &&
+        itemId.size() <= 80 &&
+        hasRequiredFields(['inStock', 'updatedAt']) &&
+        hasOnlyAllowedFields(['inStock', 'updatedAt']) &&
+        data.inStock is bool &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidReservation(data) {
+      return hasRequiredFields([
+          'referenceCode', 'branchId', 'branchName', 'fullName', 'phone',
+          'email', 'partySize', 'date', 'time', 'diningType', 'status',
+          'userId', 'authProvider', 'emailVerified', 'createdAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'referenceCode', 'branchId', 'branchName', 'fullName', 'phone',
+          'email', 'partySize', 'date', 'time', 'diningType', 'samgyupSet',
+          'notes', 'userId', 'authProvider', 'emailVerified', 'photoURL',
+          'status', 'createdAt', 'updatedAt', 'reviewedBy'
+        ]) &&
+        validStringLength('referenceCode', 4, 40) &&
+        data.branchId in ['san-jose', 'sibalom'] &&
+        validStringLength('branchName', 3, 120) &&
+        validStringLength('fullName', 2, 120) &&
+        validStringLength('phone', 7, 30) &&
+        isValidEmail(data.email) &&
+        validStringLength('partySize', 1, 60) &&
+        data.date is string &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        validStringLength('time', 2, 40) &&
+        validStringLength('diningType', 2, 120) &&
+        isValidOptionalString('samgyupSet', 2, 20) &&
+        isValidOptionalString('notes', 0, 500) &&
+        data.userId is string &&
+        data.userId.size() >= 6 &&
+        data.userId.size() <= 128 &&
+        data.authProvider in ['google', 'password'] &&
+        data.emailVerified is bool &&
+        (!('photoURL' in data) || isValidUrl(data.photoURL)) &&
+        data.status in ['pending', 'confirmed', 'seated', 'cancelled'] &&
+        isValidIsoTimestamp(data.createdAt) &&
+        (!('updatedAt' in data) || isValidIsoTimestamp(data.updatedAt)) &&
+        (!('reviewedBy' in data) || isValidEmail(data.reviewedBy));
+    }
+
+    function isValidUserProfile(data) {
+      return hasRequiredFields(['displayName', 'email', 'authProvider', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields([
+          'displayName', 'email', 'phone', 'preferredBranch',
+          'authProvider', 'createdAt', 'updatedAt'
+        ]) &&
+        validStringLength('displayName', 1, 120) &&
+        isValidEmail(data.email) &&
+        isValidOptionalString('phone', 5, 30) &&
+        (!('preferredBranch' in data) || data.preferredBranch in ['san-jose', 'sibalom']) &&
+        data.authProvider in ['google', 'password'] &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /admins/{adminEmail} {
+      allow get: if isSuperOwner() || (
+        isVerifiedEmail() &&
+        request.auth.token.email.lower() == adminEmail
+      );
+      allow list: if isSuperOwner();
+      allow create: if isSuperOwner() && isValidAdminRecord(request.resource.data, adminEmail);
+      allow update: if isSuperOwner() &&
+        isValidAdminRecord(request.resource.data, adminEmail) &&
+        areImmutableFieldsUnchanged(['email', 'createdAt']);
+      allow delete: if isSuperOwner();
+    }
+
+    match /menuOverrides/{itemId} {
+      // Non-PII public catalog availability state for live admin-to-customer sync
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidMenuOverride(request.resource.data, itemId);
+      allow delete: if isAdmin();
+    }
+
+    match /reservations/{reservationId} {
+      allow read: if (isAuthenticated() && resource.data.userId == request.auth.uid) || isAdmin();
+
+      allow create: if hasAuthEmail() &&
+        uidUnchanged() &&
+        isValidReservation(request.resource.data) &&
+        request.resource.data.email.lower() == request.auth.token.email.lower() &&
+        request.resource.data.emailVerified == (request.auth.token.email_verified == true) &&
+        request.resource.data.status == 'pending' &&
+        !('reviewedBy' in request.resource.data);
+
+      allow update: if isValidReservation(request.resource.data) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged([
+          'userId', 'referenceCode', 'branchId', 'branchName', 'fullName',
+          'phone', 'email', 'partySize', 'date', 'time', 'diningType',
+          'samgyupSet', 'notes', 'authProvider', 'emailVerified', 'photoURL', 'createdAt'
+        ]) && (
+          (
+            isAdmin() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'updatedAt', 'reviewedBy'
+            ])
+          ) || (
+            isAuthenticated() &&
+            resource.data.userId == request.auth.uid &&
+            resource.data.status in ['pending', 'confirmed'] &&
+            request.resource.data.status == 'cancelled' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) &&
+        isValidUserProfile(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if false;
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

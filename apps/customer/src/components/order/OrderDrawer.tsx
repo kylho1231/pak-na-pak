@@ -574,15 +574,15 @@ export default function OrderDrawer() {
                   <div className="p-3 bg-amber-50/90 border border-amber-200 rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase tracking-wide text-zinc-800 flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-amber-700" />
+                        <Calendar className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
                         Table Reservation
                       </span>
                       <span className="text-[10px] text-amber-900 font-bold bg-amber-200/80 px-2 py-0.5 rounded-full">
-                        Govt ID Required
+                        Account Verified
                       </span>
                     </div>
                     <p className="text-[11px] text-zinc-600">
-                      Planning to dine in? Secure your table in advance at San Jose or Sibalom with our quick reservation &amp; ID verification!
+                      Planning to dine in? Secure your table in advance at San Jose or Sibalom with quick Google or Email sign-in!
                     </p>
                     <button
                       type="button"
@@ -592,8 +592,8 @@ export default function OrderDrawer() {
                       }}
                       className="w-full flex items-center justify-center gap-1.5 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black text-xs font-black py-2.5 px-3 rounded-lg shadow-xs cursor-pointer transition-colors"
                     >
-                      <Calendar className="w-3.5 h-3.5" />
-                      <span>Reserve Table &amp; Upload Government ID</span>
+                      <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Reserve a Table</span>
                     </button>
                   </div>
                 )}

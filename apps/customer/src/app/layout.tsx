@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
+import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
+import AuthModal from "@/components/auth/AuthModal";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StickyMobileBar from "@/components/layout/StickyMobileBar";
@@ -84,23 +86,26 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <CartProvider>
-          <Navbar />
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="flex-1 w-full max-w-full overflow-x-clip pb-24 sm:pb-28 focus:outline-hidden"
-          >
-            {children}
-          </main>
-          <Footer />
-          <StickyMobileBar />
-          <OrderDrawer />
-          <DeliveryRidersModal />
-          <TableReservationModal />
-          <MenuScanModal />
-          <PakAiAssistant />
-        </CartProvider>
+        <CustomerAuthProvider>
+          <CartProvider>
+            <Navbar />
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="flex-1 w-full max-w-full overflow-x-clip pb-24 sm:pb-28 focus:outline-hidden"
+            >
+              {children}
+            </main>
+            <Footer />
+            <StickyMobileBar />
+            <OrderDrawer />
+            <DeliveryRidersModal />
+            <TableReservationModal />
+            <MenuScanModal />
+            <AuthModal />
+            <PakAiAssistant />
+          </CartProvider>
+        </CustomerAuthProvider>
       </body>
     </html>
   );

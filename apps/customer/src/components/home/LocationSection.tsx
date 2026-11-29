@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -19,26 +19,28 @@ import {
   Navigation,
   MessageSquare,
   Share2,
-  IdCard,
-  Upload,
-  CheckCircle2,
   AlertCircle,
-  Trash2,
+  CheckCircle2,
   ShieldCheck,
   Flame,
   Utensils,
+  Mail,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useCart } from "@/context/CartContext";
+import { useCustomerAuth } from "@/context/CustomerAuthContext";
+import CustomerReservationAuthGate from "@/components/auth/CustomerReservationAuthGate";
+import { submitCustomerReservation } from "@/lib/reservationsService";
 import { STORE_BRANCHES, STORE_INFO } from "@/data/storeData";
 import {
+  buildReservationMessengerText,
   formatSamgyupDiningLabel,
   getSamgyupSetDetail,
   type SamgyupSetCode,
 } from "@pak-na-pak/shared";
 import SamgyupSetSelector from "@/components/reservation/SamgyupSetSelector";
 import { ScrollReveal } from "@/components/ui/ScrollMotion";
-import { BranchInfo, TableReservationRecord } from "@/types";
+import { BranchInfo } from "@/types";
 
 interface CustomerReview {
   id: string;
@@ -111,6 +113,7 @@ export default function LocationSection() {
   const [isRatingSubmitted, setIsRatingSubmitted] = useState(false);
 
   const { openReservationModal } = useCart();
+  const { user, updateSavedContact } = useCustomerAuth();
 
   // Table Reservation Form State
   const [formData, setFormData] = useState<{
@@ -134,48 +137,18 @@ export default function LocationSection() {
   });
   const [isReserveSubmitted, setIsReserveSubmitted] = useState(false);
   const [reservationRefCode, setReservationRefCode] = useState("");
+  const [reserveError, setReserveError] = useState<string | null>(null);
+  const [isReserving, setIsReserving] = useState(false);
 
-  // Government ID upload state for inline form
-  const [idFile, setIdFile] = useState<File | null>(null);
-  const [idPreviewUrl, setIdPreviewUrl] = useState<string | null>(null);
-  const [idFileName, setIdFileName] = useState("");
-  const [idFileSize, setIdFileSize] = useState("");
-  const [idType, setIdType] = useState("Philippine National ID (PhilSys)");
-  const [idError, setIdError] = useState<string | null>(null);
-  const inlineFileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleInlineFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIdError(null);
-    if (file.size > 8 * 1024 * 1024) {
-      setIdError("File size is too large (max 8MB). Please choose a smaller photo.");
-      return;
-    }
-
-    setIdFile(file);
-    setIdFileName(file.name);
-    const sizeKb = Math.round(file.size / 1024);
-    setIdFileSize(sizeKb > 1000 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`);
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setIdPreviewUrl(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleRemoveInlineId = () => {
-    setIdFile(null);
-    setIdPreviewUrl(null);
-    setIdFileName("");
-    setIdFileSize("");
-    setIdError(null);
-    if (inlineFileInputRef.current) {
-      inlineFileInputRef.current.value = "";
-    }
-  };
+  useEffect(() => {
+    if (!user) return;
+    setFormData((prev) => ({
+      ...prev,
+      fullName: prev.fullName || user.displayName || "",
+      phone: prev.phone || user.phone || "",
+    }));
+    setReserveError(null);
+  }, [user]);
 
   const toggleTag = (tag: string) => {
     setSelectedTags((prev) =>
@@ -222,31 +195,16 @@ export default function LocationSection() {
     setIsRatingSubmitted(true);
   };
 
-  const handleReserveSubmit = (e: React.FormEvent) => {
+  const handleReserveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.fullName || !formData.phone) return;
+    setReserveError(null);
 
-    // MANDATORY ID CHECK
-    if (!idPreviewUrl) {
-      setIdError("Government ID is strictly required to secure your table reservation. Please upload your ID below.");
+    if (!user) {
+      setReserveError(
+        "Please sign in with Google or your email account above to complete your reservation."
+      );
       return;
     }
-
-    try {
-      confetti({
-        particleCount: 60,
-        spread: 60,
-        origin: { y: 0.6 },
-        colors: ["#FFC700", "#111111", "#10B981"],
-      });
-    } catch {
-      // Ignore
-    }
-
-    const ref = `PAK-RES-${selectedBranchId === "san-jose" ? "SJ" : "SIB"}-${Math.floor(
-      1000 + Math.random() * 9000
-    )}`;
-    setReservationRefCode(ref);
 
     const isSamgyupDining = formData.diningType === "samgyupsal";
     const selectedSetDetail = getSamgyupSetDetail(formData.samgyupSet);
@@ -256,56 +214,70 @@ export default function LocationSection() {
       ? "Unlimited Chicken & Rice Feast"
       : "Ala Carte / Barkada Salo-Salo";
 
-    const newRecord: TableReservationRecord = {
-      id: `res-${Date.now()}`,
-      referenceCode: ref,
-      branchId: selectedBranchId,
-      branchName: currentBranch.name,
-      fullName: formData.fullName.trim(),
-      phone: formData.phone.trim(),
-      partySize: `${formData.partySize} Persons`,
-      date: formData.date || new Date().toISOString().split("T")[0],
-      time: formData.time,
-      diningType: diningPreferenceLabel,
-      samgyupSet: isSamgyupDining ? selectedSetDetail.code : undefined,
-      notes: formData.notes.trim() || undefined,
-      idFileName: idFileName || "Government_ID.jpg",
-      idFileSize,
-      idFileDataUrl: idPreviewUrl,
-      idType,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
+    const chosenDate = formData.date || new Date().toISOString().split("T")[0];
 
+    setIsReserving(true);
     try {
-      const existing = localStorage.getItem("pak_reservations_v1");
-      const list: TableReservationRecord[] = existing ? JSON.parse(existing) : [];
-      list.unshift(newRecord);
-      localStorage.setItem("pak_reservations_v1", JSON.stringify(list));
+      const result = await submitCustomerReservation({
+        user,
+        branchId: selectedBranchId,
+        branchName: currentBranch.name,
+        fullName: formData.fullName,
+        phone: formData.phone,
+        partySize: `${formData.partySize} Persons`,
+        date: chosenDate,
+        time: formData.time,
+        diningType: diningPreferenceLabel,
+        samgyupSet: isSamgyupDining ? selectedSetDetail.code : undefined,
+        notes: formData.notes,
+      });
+
+      if (!result.ok || !result.record) {
+        setReserveError(result.error || "Unable to complete reservation.");
+        setIsReserving(false);
+        return;
+      }
+
+      updateSavedContact(formData.phone, selectedBranchId).catch(() => {});
+
+      try {
+        confetti({
+          particleCount: 60,
+          spread: 60,
+          origin: { y: 0.6 },
+          colors: ["#FFC700", "#111111", "#10B981"],
+        });
+      } catch {
+        // Ignore confetti failures
+      }
+
+      setReservationRefCode(result.record.referenceCode);
+      setIsReserveSubmitted(true);
+
+      const msg = buildReservationMessengerText({
+        referenceCode: result.record.referenceCode,
+        branchName: result.record.branchName,
+        fullName: result.record.fullName,
+        phone: result.record.phone,
+        email: result.record.email,
+        authProvider: result.record.authProvider,
+        partySize: result.record.partySize,
+        date: result.record.date,
+        time: result.record.time,
+        diningLabel: result.record.diningType,
+        notes: result.record.notes,
+      });
+
+      setTimeout(() => {
+        window.open(`${currentBranch.messengerUrl}?text=${encodeURIComponent(msg)}`, "_blank");
+      }, 1000);
     } catch {
-      // Ignore
+      setReserveError(
+        "Could not save your reservation right now. Please check your connection and try again."
+      );
+    } finally {
+      setIsReserving(false);
     }
-
-    setIsReserveSubmitted(true);
-
-    const msg = `👋 Hello Pak na Pak ${currentBranch.name}! Mag-iinquire po sana ako for table reservation:
-📍 Branch: ${currentBranch.name}
-🔖 Ref Code: ${ref}
-👤 Name: ${formData.fullName}
-📱 Contact: ${formData.phone}
-👥 Party Size: ${formData.partySize} pax
-📅 Date & Time: ${formData.date} at ${formData.time}
-🍽️ Dining Preference: ${diningPreferenceLabel}${
-      isSamgyupDining
-        ? `\n🔥 Samgyup Set: ${selectedSetDetail.code} — ${selectedSetDetail.tagline} (₱${selectedSetDetail.pricePerHead}/head)`
-        : ""
-    }
-📝 Notes: ${formData.notes || "None"}
-🆔 Government ID: Uploaded & Verified (${idType} - ${idFileName})`;
-
-    setTimeout(() => {
-      window.open(`${currentBranch.messengerUrl}?text=${encodeURIComponent(msg)}`, "_blank");
-    }, 1000);
   };
 
   return (
@@ -819,14 +791,18 @@ export default function LocationSection() {
                     </div>
                     <div>
                       <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-200/60 px-2.5 py-0.5 rounded-full mb-1">
-                        <ShieldCheck className="w-3 h-3 text-emerald-700" />
-                        Government ID Verified
+                        <ShieldCheck className="w-3 h-3 text-emerald-700" aria-hidden="true" />
+                        <span>
+                          {user?.authProvider === "google"
+                            ? "Google Account Verified"
+                            : "Email Account Verified"}
+                        </span>
                       </span>
                       <h4 className="font-display font-black text-xl text-emerald-950">
-                        Reservation Inquiry Sent!
+                        Reservation Saved!
                       </h4>
                       <p className="text-xs text-emerald-800 max-w-sm mx-auto mt-0.5">
-                        Opening Messenger to confirm with {currentBranch.name}. Thank you, {formData.fullName}!
+                        Your booking for {currentBranch.name} is saved. Thank you, {formData.fullName}!
                       </p>
                       {reservationRefCode && (
                         <div className="inline-block bg-zinc-900 text-pak-yellow font-mono font-black text-xs px-3 py-1 rounded-lg mt-2">
@@ -843,23 +819,12 @@ export default function LocationSection() {
                       )}
                     </div>
 
-                    {idPreviewUrl && (
-                      <div className="bg-white p-2.5 rounded-xl border border-emerald-200 flex items-center justify-between text-xs max-w-xs mx-auto">
-                        <span className="text-[11px] font-bold text-zinc-600 truncate">
-                          {idFileName}
-                        </span>
-                        <div className="relative w-8 h-8 rounded-lg overflow-hidden border border-zinc-200 shrink-0">
-                          <Image src={idPreviewUrl} alt="ID" fill className="object-cover" />
-                        </div>
-                      </div>
-                    )}
-
                     <div className="pt-1">
                       <button
                         type="button"
                         onClick={() => {
                           setIsReserveSubmitted(false);
-                          handleRemoveInlineId();
+                          setReserveError(null);
                         }}
                         className="text-xs font-bold text-emerald-800 underline cursor-pointer"
                       >
@@ -868,36 +833,58 @@ export default function LocationSection() {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleReserveSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div className="space-y-1">
-                        <label className="text-xs font-bold text-zinc-700 block">
-                          Full Name (Matching Government ID) *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Maria Santos dela Cruz"
-                          value={formData.fullName}
-                          onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                          className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
-                        />
+                  <div className="space-y-4">
+                    <CustomerReservationAuthGate branchLabel={currentBranch.town} />
+
+                    <form onSubmit={handleReserveSubmit} className="space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div className="space-y-1">
+                          <label
+                            htmlFor="inline-res-fullname"
+                            className="text-xs font-bold text-zinc-700 block"
+                          >
+                            Full Name *
+                          </label>
+                          <input
+                            id="inline-res-fullname"
+                            type="text"
+                            autoComplete="name"
+                            required
+                            placeholder="e.g. Maria Santos dela Cruz"
+                            value={formData.fullName}
+                            onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                            className="w-full min-h-[44px] text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <label
+                            htmlFor="inline-res-phone"
+                            className="text-xs font-bold text-zinc-700 block"
+                          >
+                            Mobile Number *
+                          </label>
+                          <input
+                            id="inline-res-phone"
+                            type="tel"
+                            autoComplete="tel"
+                            required
+                            placeholder="0917-xxx-xxxx"
+                            value={formData.phone}
+                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                            className="w-full min-h-[44px] text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
+                          />
+                        </div>
                       </div>
 
-                      <div className="space-y-1">
-                        <label className="text-xs font-bold text-zinc-700 block">
-                          Mobile Number *
-                        </label>
-                        <input
-                          type="tel"
-                          required
-                          placeholder="0917-xxx-xxxx"
-                          value={formData.phone}
-                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
-                        />
-                      </div>
-                    </div>
+                      {user && (
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-700">
+                          <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" aria-hidden="true" />
+                          <span className="truncate">
+                            Linked email: <strong className="text-pak-black">{user.email}</strong>
+                          </span>
+                        </div>
+                      )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="space-y-1">
@@ -1000,91 +987,33 @@ export default function LocationSection() {
                       />
                     </div>
 
-                    {/* Government ID Upload Section */}
-                    <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-2xl space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <IdCard className="w-4 h-4 text-amber-600" />
-                          <span className="text-xs font-black uppercase tracking-wider text-zinc-900">
-                            Upload Government ID (Required)
-                          </span>
-                        </div>
-                        {idPreviewUrl && (
-                          <span className="text-[10px] font-black uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            Attached
-                          </span>
-                        )}
+                    {reserveError && (
+                      <div
+                        role="alert"
+                        aria-live="polite"
+                        className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800 flex items-start gap-2"
+                      >
+                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{reserveError}</span>
                       </div>
-
-                      <p className="text-[11px] text-zinc-500">
-                        PhilSys ID, Driver&apos;s License, Passport, UMID, Postal ID, or Voter&apos;s ID. Required to prevent bogus reservations.
-                      </p>
-
-                      {!idPreviewUrl ? (
-                        <div>
-                          <input
-                            ref={inlineFileInputRef}
-                            type="file"
-                            id="inline-id-upload"
-                            accept="image/jpeg,image/png,image/webp,application/pdf"
-                            onChange={handleInlineFileChange}
-                            className="hidden"
-                          />
-                          <label
-                            htmlFor="inline-id-upload"
-                            className="border-2 border-dashed border-zinc-300 hover:border-pak-yellow bg-white rounded-xl p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group"
-                          >
-                            <Upload className="w-5 h-5 text-amber-600 mb-1 group-hover:scale-110 transition-transform" />
-                            <span className="text-xs font-bold text-zinc-800">
-                              Upload Government ID Photo
-                            </span>
-                            <span className="text-[10px] text-zinc-500">
-                              Click or tap to attach photo (Max 8MB)
-                            </span>
-                          </label>
-                        </div>
-                      ) : (
-                        <div className="bg-white p-2.5 rounded-xl border border-emerald-300 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <div className="relative w-10 h-8 rounded-lg overflow-hidden border border-zinc-200 shrink-0">
-                              <Image src={idPreviewUrl} alt="ID preview" fill className="object-cover" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-zinc-900 truncate">
-                                {idFileName}
-                              </p>
-                              <span className="text-[10px] text-zinc-500">
-                                {idFileSize} • Verified
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleRemoveInlineId}
-                            className="p-1.5 rounded-lg hover:bg-rose-100 text-zinc-500 hover:text-rose-600 cursor-pointer"
-                            title="Remove ID"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
-
-                      {idError && (
-                        <p className="text-[11px] text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200 font-semibold">
-                          {idError}
-                        </p>
-                      )}
-                    </div>
+                    )}
 
                     <button
                       type="submit"
-                      className="w-full flex items-center justify-center gap-2 bg-pak-black hover:bg-zinc-800 text-pak-yellow font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-md transition-all cursor-pointer min-h-[44px]"
+                      disabled={isReserving || !user}
+                      className="w-full flex items-center justify-center gap-2 bg-pak-black hover:bg-zinc-800 disabled:bg-zinc-200 disabled:text-zinc-500 text-pak-yellow font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-md transition-all cursor-pointer disabled:cursor-not-allowed min-h-[44px]"
                     >
-                      <Send className="w-4 h-4 text-pak-yellow" />
-                      <span>Submit Table Reservation & Verify ID</span>
+                      <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {isReserving
+                          ? "Saving Table Reservation..."
+                          : user
+                          ? `Confirm Table Reservation (${currentBranch.town})`
+                          : "Sign in above to Confirm Reservation"}
+                      </span>
                     </button>
                   </form>
+                  </div>
                 )}
               </div>
             )}

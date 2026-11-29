@@ -1,0 +1,23 @@
+{
+  "auth": {
+    "providers": {
+      "anonymous": false,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Pak na Pak Antique",
+        "supportEmail": "jhonkylhoestrabo@gmail.com",
+        "authorizedRedirectUris": [
+          "https://pak-na-pak-antique.firebaseapp.com/__/auth/handler",
+          "https://pak-na-pak.vercel.app/__/auth/handler",
+          "https://pak-na-pak-admin.vercel.app/__/auth/handler"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "location": "asia-southeast1",
+    "edition": "standard"
+  }
+}

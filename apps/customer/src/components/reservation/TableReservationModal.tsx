@@ -1,18 +1,13 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import Image from "next/image";
 import {
   X,
   Calendar,
   Clock,
   Users,
-  IdCard,
-  Upload,
   CheckCircle2,
   AlertCircle,
-  FileText,
-  Trash2,
   MessageCircle,
   Sparkles,
   ShieldCheck,
@@ -23,29 +18,22 @@ import {
   Flame,
   Utensils,
   PartyPopper,
+  Mail,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useCart } from "@/context/CartContext";
+import { useCustomerAuth } from "@/context/CustomerAuthContext";
+import CustomerReservationAuthGate from "@/components/auth/CustomerReservationAuthGate";
+import { submitCustomerReservation } from "@/lib/reservationsService";
 import { STORE_BRANCHES } from "@/data/storeData";
 import {
+  buildReservationMessengerText,
   formatSamgyupDiningLabel,
-  getSamgyupSetDetail,
   type SamgyupSetCode,
 } from "@pak-na-pak/shared";
 import SamgyupSetSelector from "@/components/reservation/SamgyupSetSelector";
 import { BranchInfo, TableReservationRecord } from "@/types";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
-
-const ACCEPTED_GOVT_IDS = [
-  "Philippine National ID (PhilSys)",
-  "Driver's License",
-  "Philippine Passport",
-  "UMID / SSS / GSIS Card",
-  "Postal ID / Voter's ID",
-  "PRC Professional ID",
-  "Senior Citizen / PWD ID",
-  "Valid Student / Company ID",
-];
 
 const TIME_SLOTS = [
   "10:00 AM",
@@ -71,11 +59,11 @@ const TIME_SLOTS = [
 
 export default function TableReservationModal() {
   const { isReservationModalOpen, closeReservationModal, reservationPrefill } = useCart();
+  const { user, updateSavedContact } = useCustomerAuth();
 
   const [selectedBranchId, setSelectedBranchId] = useState<"san-jose" | "sibalom">("san-jose");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("06:00 PM (Dinner Rush)");
   const [partySize, setPartySize] = useState("4 Persons");
@@ -83,20 +71,12 @@ export default function TableReservationModal() {
   const [samgyupSet, setSamgyupSet] = useState<SamgyupSetCode>("Set B");
   const [notes, setNotes] = useState("");
 
-  // Government ID upload state
-  const [idFile, setIdFile] = useState<File | null>(null);
-  const [idPreviewUrl, setIdPreviewUrl] = useState<string | null>(null);
-  const [idFileName, setIdFileName] = useState<string>("");
-  const [idFileSize, setIdFileSize] = useState<string>("");
-  const [idType, setIdType] = useState<string>("Philippine National ID (PhilSys)");
-  const [idError, setIdError] = useState<string | null>(null);
-
   // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedRecord, setSubmittedRecord] = useState<TableReservationRecord | null>(null);
   const [isCopied, setIsCopied] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -123,147 +103,102 @@ export default function TableReservationModal() {
     setDate((prev) => prev || today);
   }, [reservationPrefill, isReservationModalOpen]);
 
+  // Auto-fill verified diner details from signed-in Google / Email account
+  useEffect(() => {
+    if (!user) return;
+    setFullName((prev) => prev || user.displayName || "");
+    setPhone((prev) => prev || user.phone || "");
+    setSubmitError(null);
+  }, [user]);
+
   if (!isReservationModalOpen) return null;
 
   const currentBranch: BranchInfo =
     STORE_BRANCHES.find((b) => b.id === selectedBranchId) || STORE_BRANCHES[0];
 
-  // Handle government ID file upload
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIdError(null);
-
-    // Validate size (max 8MB)
-    if (file.size > 8 * 1024 * 1024) {
-      setIdError("File size is too large (max 8MB). Please choose a smaller photo.");
-      return;
-    }
-
-    setIdFile(file);
-    setIdFileName(file.name);
-    const sizeKb = Math.round(file.size / 1024);
-    setIdFileSize(sizeKb > 1000 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`);
-
-    // Create DataURL preview for image
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setIdPreviewUrl(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleRemoveId = () => {
-    setIdFile(null);
-    setIdPreviewUrl(null);
-    setIdFileName("");
-    setIdFileSize("");
-    setIdError(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handleSubmitReservation = (e: React.FormEvent) => {
+  const handleSubmitReservation = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
 
-    // STRICT VALIDATION: Government ID is required!
-    if (!idPreviewUrl || !idFileName) {
-      setIdError("Government ID is required to reserve a table. Please upload your valid ID below.");
+    if (!user) {
+      setSubmitError(
+        "Please sign in with Google or your email account first so we can verify your table reservation."
+      );
       return;
     }
 
-    if (!fullName.trim() || !phone.trim() || !date || !time) {
-      return;
-    }
+    const isSamgyupDining = diningType === "Unlimited Samgyupsal Grill";
+    const resolvedDiningLabel = isSamgyupDining
+      ? formatSamgyupDiningLabel(samgyupSet)
+      : diningType;
 
     setIsSubmitting(true);
 
-    const refCode = `PAK-RES-${selectedBranchId === "san-jose" ? "SJ" : "SIB"}-${Math.floor(
-      1000 + Math.random() * 9000
-    )}`;
-
-    const isSamgyupDining = diningType === "Unlimited Samgyupsal Grill";
-
-    const newRecord: TableReservationRecord = {
-      id: `res-${Date.now()}`,
-      referenceCode: refCode,
-      branchId: selectedBranchId,
-      branchName: currentBranch.name,
-      fullName: fullName.trim(),
-      phone: phone.trim(),
-      email: email.trim() || undefined,
-      partySize,
-      date,
-      time,
-      diningType: isSamgyupDining
-        ? formatSamgyupDiningLabel(samgyupSet)
-        : diningType,
-      samgyupSet: isSamgyupDining ? samgyupSet : undefined,
-      notes: notes.trim() || undefined,
-      idFileName,
-      idFileSize,
-      idFileDataUrl: idPreviewUrl,
-      idType,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
-
-    // Save to localStorage for owner dashboard access
     try {
-      const existing = localStorage.getItem("pak_reservations_v1");
-      const list: TableReservationRecord[] = existing ? JSON.parse(existing) : [];
-      list.unshift(newRecord);
-      localStorage.setItem("pak_reservations_v1", JSON.stringify(list));
-    } catch {
-      // Ignore storage errors
-    }
-
-    try {
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#FFC700", "#10B981", "#111111"],
+      const result = await submitCustomerReservation({
+        user,
+        branchId: selectedBranchId,
+        branchName: currentBranch.name,
+        fullName,
+        phone,
+        partySize,
+        date,
+        time,
+        diningType: resolvedDiningLabel,
+        samgyupSet: isSamgyupDining ? samgyupSet : undefined,
+        notes,
       });
+
+      if (!result.ok || !result.record) {
+        setSubmitError(result.error || "Unable to complete reservation. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      updateSavedContact(phone, selectedBranchId).catch(() => {});
+
+      try {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#FFC700", "#10B981", "#111111"],
+        });
+      } catch {
+        // Ignore confetti failures
+      }
+
+      setSubmittedRecord(result.record);
+      const messengerText = buildMessengerText(result.record);
+      navigator.clipboard?.writeText(messengerText).catch(() => {});
     } catch {
-      // Ignore
+      setSubmitError(
+        "Could not save your reservation right now. Please check your internet connection and try again."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setSubmittedRecord(newRecord);
-    setIsSubmitting(false);
-
-    // Auto-copy message & prepare Messenger dispatch
-    const messengerText = buildMessengerText(newRecord);
-    navigator.clipboard.writeText(messengerText);
   };
 
-  const buildMessengerText = (rec: TableReservationRecord) => {
-    let msg = `📋 TABLE RESERVATION INQUIRY\n`;
-    msg += `📍 STORE BRANCH: ${rec.branchName}\n`;
-    msg += `🔖 RESERVATION REF: ${rec.referenceCode}\n\n`;
-    msg += `👤 RESERVED BY: ${rec.fullName}\n`;
-    msg += `📱 CONTACT NUMBER: ${rec.phone}\n`;
-    if (rec.email) msg += `✉️ EMAIL: ${rec.email}\n`;
-    msg += `📅 RESERVATION DATE: ${rec.date}\n`;
-    msg += `⏰ TIME: ${rec.time}\n`;
-    msg += `👥 NUMBER OF GUESTS: ${rec.partySize}\n`;
-    msg += `🍽️ DINING PREFERENCE: ${rec.diningType}\n`;
-    if (rec.samgyupSet) {
-      const chosenSet = getSamgyupSetDetail(rec.samgyupSet);
-      msg += `🔥 SAMGYUP SET: ${chosenSet.code} — ${chosenSet.tagline} (₱${chosenSet.pricePerHead}/head)\n`;
-    }
-    if (rec.notes) msg += `📝 SPECIAL REQUESTS / OCCASION: ${rec.notes}\n`;
-    msg += `🆔 GOVERNMENT ID: Uploaded & Verified (${rec.idType} - ${rec.idFileName})\n\n`;
-    msg += `👋 Hello Pak na Pak ${rec.branchName}! Magpapa-confirm po sana ako ng aming table reservation. Naka-ready na po ang aking Government ID details for verification. Paki-check po availability. Maraming salamat!`;
-    return msg;
-  };
+  const buildMessengerText = (rec: TableReservationRecord) =>
+    buildReservationMessengerText({
+      referenceCode: rec.referenceCode,
+      branchName: rec.branchName,
+      fullName: rec.fullName,
+      phone: rec.phone,
+      email: rec.email,
+      authProvider: rec.authProvider,
+      partySize: rec.partySize,
+      date: rec.date,
+      time: rec.time,
+      diningLabel: rec.diningType,
+      notes: rec.notes,
+    });
 
   const handleOpenMessenger = () => {
     if (!submittedRecord) return;
     const msg = buildMessengerText(submittedRecord);
-    navigator.clipboard.writeText(msg);
+    navigator.clipboard?.writeText(msg).catch(() => {});
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 3000);
     const encoded = encodeURIComponent(msg);
@@ -273,7 +208,7 @@ export default function TableReservationModal() {
   const handleCopyTextOnly = () => {
     if (!submittedRecord) return;
     const msg = buildMessengerText(submittedRecord);
-    navigator.clipboard.writeText(msg);
+    navigator.clipboard?.writeText(msg).catch(() => {});
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2500);
   };
@@ -304,10 +239,10 @@ export default function TableReservationModal() {
                 id="reservation-modal-title"
                 className="font-display font-black text-lg sm:text-xl text-white tracking-tight"
               >
-                Table Reservation & ID Verification
+                Table Reservation
               </h2>
               <p className="text-xs text-pak-yellow font-semibold">
-                Guaranteed advance seating at Pak na Pak Restaurant Antique
+                Instant account verification • No Government ID upload needed
               </p>
             </div>
           </div>
@@ -336,11 +271,15 @@ export default function TableReservationModal() {
 
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full mb-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                  Government ID Verified
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                  <span>
+                    {submittedRecord.authProvider === "google"
+                      ? "Google Account Verified"
+                      : "Email Account Verified"}
+                  </span>
                 </span>
                 <h3 className="font-display font-black text-2xl text-pak-black">
-                  Reservation Details Ready!
+                  Table Reservation Submitted!
                 </h3>
                 <p className="text-xs sm:text-sm text-zinc-600 mt-1 max-w-md mx-auto">
                   Thank you, <strong>{submittedRecord.fullName}</strong>. Your reservation reference code is:
@@ -383,23 +322,19 @@ export default function TableReservationModal() {
                 </div>
 
                 <div className="flex items-center justify-between pt-1">
-                  <div>
-                    <span className="text-zinc-500 block">Government ID Attached:</span>
-                    <span className="text-emerald-700 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      {submittedRecord.idFileName} ({submittedRecord.idFileSize})
+                  <div className="min-w-0">
+                    <span className="text-zinc-500 block">Verified Diner Account:</span>
+                    <span className="text-emerald-700 font-bold flex items-center gap-1.5 truncate">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                      <span className="truncate">
+                        {submittedRecord.email} (
+                        {submittedRecord.authProvider === "google"
+                          ? "Google Sign-In"
+                          : "Email Account"}
+                        )
+                      </span>
                     </span>
                   </div>
-                  {submittedRecord.idFileDataUrl && (
-                    <div className="relative w-12 h-10 rounded-lg overflow-hidden border border-zinc-300">
-                      <Image
-                        src={submittedRecord.idFileDataUrl}
-                        alt="Government ID"
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  )}
                 </div>
               </div>
 
@@ -451,11 +386,20 @@ export default function TableReservationModal() {
             /* ========================================================= */
             /* RESERVATION FORM                                          */
             /* ========================================================= */
-            <form onSubmit={handleSubmitReservation} className="space-y-5">
+            <div className="space-y-5">
+              {/* Diner Account Sign-In / Verification Gate */}
+              <div className="space-y-1.5">
+                <span className="text-xs font-black uppercase tracking-wider text-zinc-900 block">
+                  1. Verified Diner Account:
+                </span>
+                <CustomerReservationAuthGate branchLabel={currentBranch.town} />
+              </div>
+
+              <form onSubmit={handleSubmitReservation} className="space-y-5">
               {/* Branch Selection Pills */}
               <div className="space-y-1.5">
                 <label className="text-xs font-black uppercase tracking-wider text-zinc-900 block">
-                  1. Select Branch:
+                  2. Select Branch:
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {STORE_BRANCHES.map((branch) => {
@@ -496,59 +440,65 @@ export default function TableReservationModal() {
 
               {/* Customer Personal Details */}
               <div className="bg-white rounded-2xl p-4 border border-zinc-200 shadow-xs space-y-3">
-                <label className="text-xs font-black uppercase tracking-wider text-zinc-900 block">
-                  2. Person Reserving the Table:
-                </label>
+                <span className="text-xs font-black uppercase tracking-wider text-zinc-900 block">
+                  3. Person Reserving the Table:
+                </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-zinc-700 block">
-                      Full Name (Matching Government ID) *
+                    <label
+                      htmlFor="modal-res-fullname"
+                      className="text-[11px] font-bold text-zinc-700 block"
+                    >
+                      Full Name *
                     </label>
                     <input
+                      id="modal-res-fullname"
                       type="text"
+                      autoComplete="name"
                       required
                       placeholder="e.g. Maria Santos dela Cruz"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
+                      className="w-full min-h-[44px] text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-zinc-700 block">
+                    <label
+                      htmlFor="modal-res-phone"
+                      className="text-[11px] font-bold text-zinc-700 block"
+                    >
                       Mobile Contact Number *
                     </label>
                     <input
+                      id="modal-res-phone"
                       type="tel"
+                      autoComplete="tel"
                       required
                       placeholder="0917-xxx-xxxx"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
+                      className="w-full min-h-[44px] text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-zinc-700 block">
-                    Email Address (Optional)
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="name@gmail.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900"
-                  />
-                </div>
+                {user && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-700">
+                    <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      Booking receipt linked to <strong className="text-pak-black">{user.email}</strong>
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Date, Time & Seating Details */}
               <div className="bg-white rounded-2xl p-4 border border-zinc-200 shadow-xs space-y-3">
-                <label className="text-xs font-black uppercase tracking-wider text-zinc-900 block">
-                  3. Reservation Date & Time:
-                </label>
+                <span className="text-xs font-black uppercase tracking-wider text-zinc-900 block">
+                  4. Reservation Date &amp; Time:
+                </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
@@ -654,155 +604,39 @@ export default function TableReservationModal() {
                 </div>
               </div>
 
-              {/* ========================================================= */}
-              {/* MANDATORY GOVERNMENT ID UPLOAD SECTION                     */}
-              {/* ========================================================= */}
-              <div
-                className={`bg-white rounded-2xl p-4 sm:p-5 border-2 shadow-sm space-y-3.5 transition-colors ${
-                  idError
-                    ? "border-rose-400 bg-rose-50/20"
-                    : idPreviewUrl
-                    ? "border-emerald-400 bg-emerald-50/20"
-                    : "border-amber-300 bg-amber-50/30"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                      <IdCard className="w-4 h-4 text-amber-600" />
-                      <span className="text-xs font-black uppercase tracking-wider text-zinc-900">
-                        4. Upload Government ID (Required)
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500">
-                      Required for identity verification and anti-bogus reservation protection.
-                    </p>
-                  </div>
-
-                  {idPreviewUrl && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full shrink-0">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                      ID Attached
-                    </span>
-                  )}
+              {submitError && (
+                <div
+                  role="alert"
+                  aria-live="polite"
+                  className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800 flex items-start gap-2"
+                >
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{submitError}</span>
                 </div>
-
-                {/* ID Type Selector */}
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-zinc-700 block">
-                    Select Type of ID:
-                  </label>
-                  <select
-                    value={idType}
-                    onChange={(e) => setIdType(e.target.value)}
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-zinc-300 bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
-                  >
-                    {ACCEPTED_GOVT_IDS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* File Upload Box or Preview Card */}
-                {!idPreviewUrl ? (
-                  <div>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      id="govt-id-upload"
-                      accept="image/jpeg,image/png,image/webp,application/pdf"
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
-
-                    <label
-                      htmlFor="govt-id-upload"
-                      className="border-2 border-dashed border-zinc-300 hover:border-pak-yellow bg-zinc-50 hover:bg-white rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all group"
-                    >
-                      <div className="w-12 h-12 rounded-2xl bg-amber-100 group-hover:bg-pak-yellow text-amber-800 group-hover:text-black flex items-center justify-center transition-colors mb-2">
-                        <Upload className="w-6 h-6 stroke-[2.2]" />
-                      </div>
-                      <span className="text-xs sm:text-sm font-extrabold text-zinc-800 group-hover:text-black">
-                        Click or Tap to Upload Government ID Photo
-                      </span>
-                      <span className="text-[11px] text-zinc-500 mt-0.5">
-                        Supports JPG, PNG, WebP, or camera photo (Max 8MB)
-                      </span>
-                    </label>
-                  </div>
-                ) : (
-                  /* ID Preview Card */
-                  <div className="bg-white rounded-xl p-3.5 border border-emerald-300 flex items-center justify-between gap-3 animate-fadeIn">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative w-14 h-12 rounded-lg overflow-hidden border border-zinc-200 bg-zinc-100 shrink-0">
-                        <Image
-                          src={idPreviewUrl}
-                          alt="Government ID Preview"
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-black uppercase text-emerald-800 flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                          {idType}
-                        </span>
-                        <p className="text-xs font-extrabold text-zinc-900 truncate">
-                          {idFileName}
-                        </p>
-                        <span className="text-[10px] text-zinc-500 font-mono">
-                          {idFileSize} • Ready for verification
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleRemoveId}
-                      className="p-2 rounded-xl bg-zinc-100 hover:bg-rose-100 text-zinc-600 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
-                      title="Remove and upload different ID"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-
-                {/* Error Banner */}
-                {idError && (
-                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                    <span>{idError}</span>
-                  </div>
-                )}
-
-                {/* Privacy & Anti-Bogus Notice */}
-                <div className="flex items-center gap-1.5 text-[10px] text-zinc-500">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>
-                    Your ID is protected and solely used by Pak na Pak staff to verify table bookings.
-                  </span>
-                </div>
-              </div>
+              )}
 
               {/* Submit CTA */}
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
+                  disabled={isSubmitting || !user}
+                  className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover disabled:bg-zinc-200 disabled:text-zinc-500 text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                 >
-                  <Calendar className="w-5 h-5 stroke-[2.3]" />
+                  <Calendar className="w-5 h-5 stroke-[2.3]" aria-hidden="true" />
                   <span>
-                    Submit Table Reservation & Verify ID ({currentBranch.town})
+                    {isSubmitting
+                      ? "Saving Reservation..."
+                      : user
+                      ? `Confirm Table Reservation (${currentBranch.town})`
+                      : "Sign in above to Confirm Reservation"}
                   </span>
                 </button>
                 <p className="text-[11px] text-zinc-500 text-center mt-1.5">
-                  Submitting generates your reservation reference code and sends your booking details to {currentBranch.name}.
+                  Submitting saves your reservation directly to {currentBranch.name} and generates your reference code.
                 </p>
               </div>
-            </form>
+              </form>
+            </div>
           )}
         </div>
       </div>

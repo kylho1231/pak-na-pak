@@ -165,14 +165,15 @@ export interface DeliveryPartner {
 export interface ReservationFormData {
   fullName: string;
   contactNumber: string;
-  email?: string;
+  email: string;
   partySize: number;
   date: string;
   time: string;
   occasion: string;
   specialRequests?: string;
-  governmentIdFile?: string;
 }
+
+export type ReservationAuthProvider = "google" | "password";
 
 export interface TableReservationRecord {
   id: string;
@@ -181,19 +182,40 @@ export interface TableReservationRecord {
   branchName: string;
   fullName: string;
   phone: string;
-  email?: string;
+  email: string;
   partySize: string;
   date: string;
   time: string;
   diningType: string;
   samgyupSet?: SamgyupSetCode;
   notes?: string;
-  idFileName: string;
-  idFileSize?: string;
-  idFileDataUrl?: string; // base64 preview of uploaded Government ID
-  idType?: string;
+  userId: string;
+  authProvider: ReservationAuthProvider;
+  emailVerified: boolean;
+  photoURL?: string;
   status: "pending" | "confirmed" | "seated" | "cancelled";
   createdAt: string;
+  updatedAt?: string;
+  reviewedBy?: string;
+}
+
+export interface AuthUserProfile {
+  uid: string;
+  displayName: string;
+  email: string;
+  phone?: string;
+  preferredBranch?: "san-jose" | "sibalom";
+  authProvider: ReservationAuthProvider;
+  emailVerified: boolean;
+  photoURL?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MenuAvailabilityOverride {
+  itemId: string;
+  inStock: boolean;
+  updatedAt: string;
 }
 
 // -------------------------------------------------------------

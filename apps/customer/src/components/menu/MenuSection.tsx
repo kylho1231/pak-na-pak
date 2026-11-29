@@ -15,9 +15,10 @@ import {
   Infinity as InfinityIcon,
   RotateCcw,
 } from "lucide-react";
-import { MENU_CATEGORIES, MENU_ITEMS } from "@pak-na-pak/shared";
+import { MENU_CATEGORIES } from "@pak-na-pak/shared";
 import type { MenuCategoryId, MenuItem } from "@pak-na-pak/shared";
 import { useCart } from "@/context/CartContext";
+import { useLiveMenuItems } from "@/lib/useLiveMenuItems";
 import MenuCard from "./MenuCard";
 import { ScrollReveal } from "@/components/ui/ScrollMotion";
 
@@ -36,7 +37,7 @@ const QUICK_FILTERS: QuickFilter[] = [
 
 export default function MenuSection() {
   const { openScanModal } = useCart();
-  const menuItems = MENU_ITEMS;
+  const menuItems = useLiveMenuItems();
 
   const [activeCategory, setActiveCategory] = useState<MenuCategoryId>("all");
   const [searchQuery, setSearchQuery] = useState("");

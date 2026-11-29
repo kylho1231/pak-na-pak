@@ -313,7 +313,7 @@ export default function SamgyupShowcase() {
                   className="flex-1 flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl shadow cursor-pointer transition-transform active:scale-[0.98] min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <Calendar className="w-4 h-4 stroke-[2.3]" aria-hidden="true" />
-                  <span>Reserve Table &amp; Verify ID</span>
+                  <span>Reserve Samgyup Table</span>
                 </button>
 
                 <button

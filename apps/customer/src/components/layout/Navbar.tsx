@@ -16,8 +16,11 @@ import {
   Flame,
   Bike,
   Calendar,
+  User as UserIcon,
+  LogOut,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import { STORE_INFO } from "@/data/storeData";
 import { ScrollProgressBar } from "@/components/ui/ScrollMotion";
 
@@ -27,6 +30,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { cartCount, cartTotal, setIsCartOpen, openScanModal, openDeliveryModal, openReservationModal } = useCart();
+  const { user, openAuthModal, signOutUser } = useCustomerAuth();
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -149,15 +153,40 @@ export default function Navbar() {
 
           {/* Right Action Buttons */}
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* Customer Account Sign-In / Signed-In Pill */}
+            {user ? (
+              <button
+                type="button"
+                onClick={() => signOutUser()}
+                className="hidden lg:inline-flex items-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-extrabold px-2.5 py-2 rounded-xl transition-colors cursor-pointer border border-emerald-500/35 whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow min-h-[44px]"
+                aria-label={`Signed in as ${user.displayName}. Click to sign out`}
+                title={`${user.email} — Click to sign out`}
+              >
+                <UserIcon className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                <span className="max-w-[96px] truncate">{user.displayName.split(" ")[0]}</span>
+                <LogOut className="w-3 h-3 opacity-75" aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal("signin")}
+                className="hidden lg:inline-flex items-center gap-1.5 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-100 text-xs font-extrabold px-2.5 py-2 rounded-xl transition-colors cursor-pointer border border-white/15 hover:border-pak-yellow whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow min-h-[44px]"
+                aria-label="Sign in or create account"
+              >
+                <UserIcon className="w-3.5 h-3.5 text-pak-yellow" aria-hidden="true" />
+                <span>Sign In</span>
+              </button>
+            )}
+
             {/* Table Reservation Button */}
             <motion.button
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => openReservationModal()}
-              className="hidden lg:inline-flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-pak-yellow text-xs font-extrabold px-2.5 py-2 rounded-xl transition-colors cursor-pointer border border-amber-500/40 hover:border-pak-yellow whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow"
-              aria-label="Reserve a Table (Government ID Required)"
+              className="hidden lg:inline-flex items-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-pak-yellow text-xs font-extrabold px-2.5 py-2 rounded-xl transition-colors cursor-pointer border border-amber-500/40 hover:border-pak-yellow whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow min-h-[44px]"
+              aria-label="Reserve a Table"
             >
-              <Calendar className="w-3.5 h-3.5 stroke-[2.4]" />
+              <Calendar className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
               <span>Reserve Table</span>
             </motion.button>
 
@@ -250,15 +279,44 @@ export default function Navbar() {
                 ))}
 
                 <div className="pt-4 border-t border-zinc-800 flex flex-col gap-2">
+                  {user ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        signOutUser();
+                      }}
+                      className="w-full min-h-[44px] flex items-center justify-between gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-bold text-sm py-2.5 px-4 rounded-xl border border-emerald-500/35 cursor-pointer"
+                    >
+                      <span className="truncate">Signed in: {user.displayName}</span>
+                      <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300 shrink-0">
+                        <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Sign Out</span>
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        openAuthModal("signin");
+                      }}
+                      className="w-full min-h-[44px] flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-pak-yellow font-extrabold py-2.5 px-4 rounded-xl border border-white/15 cursor-pointer"
+                    >
+                      <UserIcon className="w-4 h-4" aria-hidden="true" />
+                      <span>Sign In / Create Account</span>
+                    </button>
+                  )}
+
                   <button
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       openReservationModal();
                     }}
-                    className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 text-pak-yellow font-extrabold py-2.5 px-4 rounded-xl border border-amber-500/40 cursor-pointer"
+                    className="w-full min-h-[44px] flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 text-pak-yellow font-extrabold py-2.5 px-4 rounded-xl border border-amber-500/40 cursor-pointer"
                   >
-                    <Calendar className="w-4 h-4" />
-                    <span>Reserve a Table (ID Required)</span>
+                    <Calendar className="w-4 h-4" aria-hidden="true" />
+                    <span>Reserve a Table</span>
                   </button>
 
                   <button
