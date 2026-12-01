@@ -69,10 +69,7 @@ export default function AuthModal() {
           <CustomerAuthForm
             key={authModalMode}
             initialMode={authModalMode}
-            reason={
-              authModalReason ||
-              "No Government ID photo upload needed — signing in verifies your reservation automatically."
-            }
+            reason={authModalReason}
             onSuccess={closeAuthModal}
           />
         </div>

@@ -34,7 +34,7 @@ export default function CustomerReservationAuthGate({
               Sign In to Reserve {branchLabel ? `at ${branchLabel}` : "Your Table"}
             </h4>
             <p className="text-xs text-zinc-700 leading-relaxed mt-0.5">
-              We replaced Government ID photo uploads with instant account verification. Continue with Google or sign up with email in seconds.
+              Continue with Google or sign up with email in seconds to submit and track your reservation requests.
             </p>
           </div>
         </div>

@@ -252,7 +252,7 @@ export default function TableReservationModal() {
                 Table Reservation
               </h2>
               <p className="text-xs text-pak-yellow font-semibold">
-                Instant account verification • No Government ID upload needed
+                San Jose &amp; Sibalom, Antique • Sign in with Google or Email to request seats
               </p>
             </div>
           </div>
