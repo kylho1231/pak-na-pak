@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { MapPin, Armchair } from "lucide-react";
 import LocationSection from "@/components/home/LocationSection";
 import TableMapSection from "@/components/home/TableMapSection";
@@ -66,29 +66,37 @@ export default function LocationPage() {
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        {locationTab === "branches" ? (
-          <motion.div
-            key="location-branches-view"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.22 }}
-          >
-            <LocationSection />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="location-floormap-view"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.22 }}
-          >
-            <TableMapSection />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div>
+        <motion.div
+          role="tabpanel"
+          aria-label="Branches, Map & Book"
+          hidden={locationTab !== "branches"}
+          initial={false}
+          animate={
+            locationTab === "branches"
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: shouldReduceMotion ? 0 : 8 }
+          }
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.2 }}
+        >
+          <LocationSection />
+        </motion.div>
+
+        <motion.div
+          role="tabpanel"
+          aria-label="San Jose 18-Table Map"
+          hidden={locationTab !== "floor-map"}
+          initial={false}
+          animate={
+            locationTab === "floor-map"
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: shouldReduceMotion ? 0 : 8 }
+          }
+          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.2 }}
+        >
+          <TableMapSection />
+        </motion.div>
+      </div>
     </div>
   );
 }
