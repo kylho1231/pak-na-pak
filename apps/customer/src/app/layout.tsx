@@ -5,9 +5,11 @@ import { CartProvider } from "@/context/CartContext";
 import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
 import AuthModal from "@/components/auth/AuthModal";
 import Navbar from "@/components/layout/Navbar";
+import PageTransitionShell from "@/components/layout/PageTransitionShell";
 import Footer from "@/components/layout/Footer";
 import StickyMobileBar from "@/components/layout/StickyMobileBar";
 import OrderDrawer from "@/components/order/OrderDrawer";
+import ItemCustomizerModal from "@/components/menu/ItemCustomizerModal";
 import MenuScanModal from "@/components/menu/MenuScanModal";
 import DeliveryRidersModal from "@/components/delivery/DeliveryRidersModal";
 import TableReservationModal from "@/components/reservation/TableReservationModal";
@@ -34,6 +36,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://pak-na-pak.vercel.app"
+  ),
   title: "Pak na Pak | Sulit sa Sarap, Busog Ka! - San Jose, Antique",
   description:
     "Official website of Pak na Pak in San Jose, Antique. Famous for ₱99 crispy fried chicken meals, 12 signature flavors, sizzling plates, chao fan, samgyupsal, and unlimited barkada feasts.",
@@ -53,10 +58,18 @@ export const metadata: Metadata = {
     title: "Pak na Pak | Sulit sa Sarap, Busog Ka! - San Jose, Antique",
     description:
       "Crispy fried chicken, 12 glazes, sizzling sisig, chao fan, and unlimited feasts. Dine-in, take-out & delivery in San Jose, Antique.",
-    url: "https://paknapak.vercel.app",
+    url: "https://pak-na-pak.vercel.app",
     siteName: "Pak na Pak",
     locale: "en_PH",
     type: "website",
+    images: [
+      {
+        url: "/logo.png",
+        width: 512,
+        height: 512,
+        alt: "Pak na Pak Official Logo",
+      },
+    ],
   },
   icons: {
     icon: [
@@ -89,15 +102,10 @@ export default function RootLayout({
         <CustomerAuthProvider>
           <CartProvider>
             <Navbar />
-            <main
-              id="main-content"
-              tabIndex={-1}
-              className="flex-1 w-full max-w-full overflow-x-clip pb-24 sm:pb-28 focus:outline-hidden"
-            >
-              {children}
-            </main>
+            <PageTransitionShell>{children}</PageTransitionShell>
             <Footer />
             <StickyMobileBar />
+            <ItemCustomizerModal />
             <OrderDrawer />
             <DeliveryRidersModal />
             <TableReservationModal />

@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { ShieldCheck, X } from "lucide-react";
+import Image from "next/image";
+import { X } from "lucide-react";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import CustomerAuthForm from "./CustomerAuthForm";
 
@@ -39,8 +40,14 @@ export default function AuthModal() {
       >
         <div className="bg-pak-black text-white px-5 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-pak-yellow text-pak-black flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 stroke-[2.3]" aria-hidden="true" />
+            <div className="w-10 h-10 rounded-xl bg-pak-yellow overflow-hidden flex items-center justify-center shrink-0 ring-1 ring-white/15">
+              <Image
+                src="/logo.png"
+                alt="Pak na Pak logo"
+                width={40}
+                height={40}
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="min-w-0">
               <h2

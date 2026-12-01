@@ -209,7 +209,7 @@ export default function BestSellersSection() {
               </div>
 
               <Link
-                href="#menu"
+                href="/menu"
                 className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-extrabold text-pak-black hover:text-amber-700 transition-colors group cursor-pointer p-2 whitespace-nowrap"
               >
                 <span>Full Menu (40+)</span>

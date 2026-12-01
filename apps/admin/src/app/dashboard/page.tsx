@@ -14,13 +14,11 @@ import {
   Layers,
   Search,
   Filter,
-  Flame,
   AlertCircle,
   ToggleLeft,
   ToggleRight,
   BarChart3,
   RefreshCw,
-  Lock,
   ShieldAlert,
   LogOut,
   ExternalLink,
@@ -402,8 +400,15 @@ export default function DashboardPage() {
         <div className="max-w-md w-full mx-auto my-auto space-y-6">
           {/* Brand Logo & Lock Badge */}
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 rounded-3xl bg-pak-yellow text-pak-black mx-auto flex items-center justify-center shadow-2xl shadow-pak-yellow/20">
-              <Lock className="w-8 h-8 stroke-[2.4]" aria-hidden="true" />
+            <div className="w-16 h-16 rounded-2xl bg-pak-yellow overflow-hidden mx-auto flex items-center justify-center shadow-2xl shadow-pak-yellow/25 border-2 border-pak-yellow">
+              <Image
+                src="/logo.png"
+                alt="Pak na Pak logo"
+                width={64}
+                height={64}
+                className="w-full h-full object-cover"
+                priority
+              />
             </div>
             <div>
               <div className="inline-flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-pak-yellow mb-2">
@@ -473,8 +478,14 @@ export default function DashboardPage() {
       <header className="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-pak-yellow flex items-center justify-center font-display font-black text-pak-black text-lg shadow shrink-0">
-              <Flame className="w-5 h-5 fill-pak-black text-pak-black" />
+            <div className="w-9 h-9 rounded-xl bg-pak-yellow overflow-hidden flex items-center justify-center shadow shrink-0 ring-1 ring-white/15">
+              <Image
+                src="/logo.png"
+                alt="Pak na Pak logo"
+                width={36}
+                height={36}
+                className="w-full h-full object-cover"
+              />
             </div>
 
             <div className="min-w-0">

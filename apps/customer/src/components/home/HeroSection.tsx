@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, Calendar, Volume2, VolumeX, ArrowDown, RotateCcw } from "lucide-react";
+import { ArrowRight, Calendar, Volume2, VolumeX, RotateCcw } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 
 const HERO_VIDEO_SRC = "/videos/pak-na-pak-hero.mp4";
@@ -10,21 +12,16 @@ const HERO_POSTER_SRC = "/videos/pak-na-pak-hero-poster.jpg";
 
 export default function HeroSection() {
   const { openReservationModal } = useCart();
+  const router = useRouter();
   const [isMuted, setIsMuted] = useState(true);
   const [hasEnded, setHasEnded] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  const scrollToMenu = useCallback(() => {
-    const menuEl = document.getElementById("menu");
-    if (menuEl) {
-      menuEl.scrollIntoView({
-        behavior: shouldReduceMotion ? "auto" : "smooth",
-        block: "start",
-      });
-    }
-  }, [shouldReduceMotion]);
+  const navigateToMenu = useCallback(() => {
+    router.push("/menu");
+  }, [router]);
 
   // Keep muted property synchronized and pause offscreen / backgrounded playback before video ends.
   useEffect(() => {
@@ -96,20 +93,13 @@ export default function HeroSection() {
     video.play().catch(() => {});
   };
 
-  // Smoothly advance visitors down to the menu once the video finishes, unless they already scrolled away or opened a dialog.
+  // Navigate smoothly to the dedicated Menu page once the hero video finishes, unless a dialog is open.
   const handleVideoEnded = () => {
     setHasEnded(true);
     if (document.querySelector('[role="dialog"]')) {
       return;
     }
-    const heroEl = heroRef.current;
-    if (heroEl) {
-      const rect = heroEl.getBoundingClientRect();
-      if (rect.bottom < window.innerHeight * 0.45 || window.scrollY > heroEl.offsetHeight * 0.55) {
-        return;
-      }
-    }
-    scrollToMenu();
+    navigateToMenu();
   };
 
   return (
@@ -196,17 +186,13 @@ export default function HeroSection() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href="#menu"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToMenu();
-              }}
+            <Link
+              href="/menu"
               className="inline-flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm sm:text-base px-6 py-3 sm:py-3.5 rounded-xl shadow-xl shadow-black/40 hover:scale-[1.01] active:scale-[0.98] transition-all duration-200 cursor-pointer min-h-[44px] sm:min-h-[48px] whitespace-nowrap focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
               <span>View Full Menu</span>
               <ArrowRight className="w-5 h-5 stroke-[2.5]" aria-hidden="true" />
-            </a>
+            </Link>
 
             <button
               type="button"
@@ -220,16 +206,16 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Bottom-Center Scroll Indicator */}
+      {/* Bottom-Center Quick Menu Jump */}
       <div className="absolute bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-20">
         <button
           type="button"
-          onClick={scrollToMenu}
+          onClick={navigateToMenu}
           className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-zinc-100 hover:text-pak-yellow bg-black/65 hover:bg-black/80 backdrop-blur-md border border-white/20 hover:border-pak-yellow/60 px-4 py-2 rounded-full shadow-lg cursor-pointer transition-colors whitespace-nowrap min-h-[40px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
         >
-          <span>Scroll or wait to explore menu</span>
-          <ArrowDown
-            className={`w-4 h-4 text-pak-yellow shrink-0 ${shouldReduceMotion ? "" : "animate-bounce"}`}
+          <span>Wait for video or explore menu</span>
+          <ArrowRight
+            className={`w-4 h-4 text-pak-yellow shrink-0 ${shouldReduceMotion ? "" : "translate-x-0.5 transition-transform"}`}
             aria-hidden="true"
           />
         </button>

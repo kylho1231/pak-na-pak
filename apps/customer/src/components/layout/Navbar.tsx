@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -13,7 +14,6 @@ import {
   FileText,
   Clock,
   MapPin,
-  Flame,
   Bike,
   Calendar,
   User as UserIcon,
@@ -42,22 +42,20 @@ export default function Navbar() {
   }, []);
 
   const navLinks = [
-    { label: "Menu", href: "/#menu" },
-    { label: "Best Sellers", href: "/#bestsellers" },
-    { label: "Unlimited", href: "/#unlimited" },
-    { label: "Samgyupsal", href: "/#samgyup" },
-    { label: "Location", href: "/#contact" },
+    { label: "Menu", href: "/menu" },
+    { label: "Best Sellers", href: "/best-sellers" },
+    { label: "Unlimited", href: "/unlimited" },
+    { label: "Samgyupsal", href: "/samgyupsal" },
+    { label: "Location", href: "/location" },
   ];
 
   const mobileNavLinks = [
     { label: "Home", href: "/" },
-    { label: "Full Menu", href: "/#menu" },
-    { label: "Best Sellers", href: "/#bestsellers" },
-    { label: "Unlimited Meals", href: "/#unlimited" },
-    { label: "Samgyupsal Grill", href: "/#samgyup" },
-    { label: "₱99 Promos", href: "/#promos" },
-    { label: "About Pak na Pak", href: "/#about" },
-    { label: "Store Location & Hours", href: "/#contact" },
+    { label: "Menu", href: "/menu" },
+    { label: "Best Sellers", href: "/best-sellers" },
+    { label: "Unlimited Meals", href: "/unlimited" },
+    { label: "Samgyupsal Grill", href: "/samgyupsal" },
+    { label: "Location & Table Map", href: "/location" },
   ];
 
   return (
@@ -114,14 +112,21 @@ export default function Navbar() {
             : "border-b border-white/10 py-3"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2">
           {/* Brand Logo */}
           <Link
             href="/"
             className="flex items-center gap-2 group cursor-pointer focus:outline-none focus:ring-2 focus:ring-pak-yellow rounded-lg p-1 shrink-0"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-pak-yellow flex items-center justify-center font-display font-black text-pak-black text-xl shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0">
-              <Flame className="w-5 h-5 sm:w-6 sm:h-6 fill-pak-black text-pak-black" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-pak-yellow overflow-hidden flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0 ring-1 ring-white/15">
+              <Image
+                src="/logo.png"
+                alt="Pak na Pak logo"
+                width={40}
+                height={40}
+                className="w-full h-full object-cover"
+                priority
+              />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
@@ -138,17 +143,42 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center gap-0.5 text-[13px] xl:text-sm font-bold text-zinc-100">
-            {navLinks.map((link) => (
-              <Link
-                key={link.label}
-                href={link.href}
-                className="px-2 xl:px-2.5 py-1.5 rounded-lg hover:text-pak-yellow hover:bg-white/10 transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow"
-              >
-                {link.label}
-              </Link>
-            ))}
+          {/* Desktop Navigation Links with spring pill & tap animation */}
+          <div className="hidden lg:flex items-center gap-1 text-[13px] xl:text-sm font-bold text-zinc-100 bg-white/5 border border-white/10 p-1 rounded-2xl">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <motion.div
+                  key={link.href}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+                  whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                  className="relative"
+                >
+                  <Link
+                    href={link.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`relative z-10 inline-flex items-center px-2.5 xl:px-3 py-1.5 rounded-xl transition-colors duration-150 cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow ${
+                      isActive
+                        ? "text-pak-black font-black"
+                        : "text-zinc-100 hover:text-pak-yellow"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-pill"
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 420, damping: 30 }
+                        }
+                        className="absolute inset-0 bg-pak-yellow rounded-xl -z-10 shadow-md"
+                      />
+                    )}
+                    <span>{link.label}</span>
+                  </Link>
+                </motion.div>
+              );
+            })}
           </div>
 
           {/* Right Action Buttons */}
@@ -187,7 +217,8 @@ export default function Navbar() {
               aria-label="Reserve a Table"
             >
               <Calendar className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
-              <span>Reserve Table</span>
+              <span>Reserve</span>
+              <span className="hidden 2xl:inline">Table</span>
             </motion.button>
 
             {/* Direct Delivery Riders Contact */}
@@ -195,11 +226,13 @@ export default function Navbar() {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => openDeliveryModal()}
-              className="hidden sm:inline-flex items-center gap-1.5 bg-zinc-800/80 hover:bg-zinc-700 text-white text-xs font-extrabold px-2.5 sm:px-3 py-2 rounded-xl transition-colors cursor-pointer border border-white/15 hover:border-pak-yellow whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow"
+              className="hidden sm:inline-flex items-center gap-1.5 bg-zinc-800/80 hover:bg-zinc-700 text-white text-xs font-extrabold px-2.5 sm:px-3 py-2 rounded-xl transition-colors cursor-pointer border border-white/15 hover:border-pak-yellow whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow min-h-[44px]"
               aria-label="Contact Antique Delivery Riders"
+              title="Delivery Riders (Mr. Cartman, SUGO, ErrandPro)"
             >
               <Bike className="w-4 h-4 text-pak-yellow stroke-[2.2]" />
-              <span>Delivery Riders</span>
+              <span className="hidden 2xl:inline">Delivery</span>
+              <span>Riders</span>
             </motion.button>
 
             {/* Quick Messenger Link */}
@@ -207,12 +240,12 @@ export default function Navbar() {
               href={STORE_INFO.messengerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex items-center gap-1.5 bg-zinc-800/80 hover:bg-zinc-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition-colors cursor-pointer border border-white/15 hover:border-pak-yellow whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow"
+              className="hidden md:inline-flex items-center justify-center gap-1.5 bg-zinc-800/80 hover:bg-zinc-700 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition-colors cursor-pointer border border-white/15 hover:border-pak-yellow whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-pak-yellow min-w-[44px] min-h-[44px]"
               aria-label="Chat on Facebook Messenger"
               title="Chat on Facebook Messenger"
             >
               <MessageCircle className="w-4 h-4 text-pak-yellow" />
-              <span className="hidden xl:inline">Messenger</span>
+              <span className="hidden 2xl:inline">Messenger</span>
             </a>
 
             {/* Cart / Order Bag Button */}
@@ -267,16 +300,24 @@ export default function Navbar() {
               className="lg:hidden bg-pak-black border-t border-zinc-800 px-4 pt-3 pb-6 overflow-hidden"
             >
               <div className="flex flex-col space-y-1">
-                {mobileNavLinks.map((link) => (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="px-3 py-2.5 rounded-lg text-base font-bold text-zinc-200 hover:text-pak-black hover:bg-pak-yellow transition-colors cursor-pointer"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
+                {mobileNavLinks.map((link) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={`px-3 py-2.5 rounded-lg text-base font-bold transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-pak-yellow text-pak-black font-black"
+                          : "text-zinc-200 hover:text-pak-black hover:bg-pak-yellow"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
 
                 <div className="pt-4 border-t border-zinc-800 flex flex-col gap-2">
                   {user ? (

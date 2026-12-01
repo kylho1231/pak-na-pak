@@ -23,6 +23,10 @@ test("customer production output contains no admin routes", async () => {
 
   assert.ok(routes.includes("/page"));
   assert.ok(routes.includes("/menu/page"));
+  assert.ok(routes.includes("/best-sellers/page"));
+  assert.ok(routes.includes("/unlimited/page"));
+  assert.ok(routes.includes("/samgyupsal/page"));
+  assert.ok(routes.includes("/location/page"));
   assert.ok(routes.includes("/api/v1/menu/route"));
   assert.ok(
     routes.every((route) => !/(?:^|\/)(?:dashboard|admin)(?:\/|$)/i.test(route)),

@@ -2,8 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
-  Flame,
   Phone,
   MapPin,
   Clock,
@@ -65,9 +65,15 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand Column */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-pak-yellow flex items-center justify-center font-display font-black text-pak-black text-xl">
-                <Flame className="w-6 h-6 fill-pak-black text-pak-black" />
+            <div className="flex items-center gap-2.5">
+              <div className="w-11 h-11 rounded-xl bg-pak-yellow overflow-hidden flex items-center justify-center shrink-0 shadow-md ring-1 ring-white/15">
+                <Image
+                  src="/logo.png"
+                  alt="Pak na Pak logo"
+                  width={44}
+                  height={44}
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div>
                 <span className="font-display font-black text-2xl text-white tracking-tight">
@@ -99,38 +105,43 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-zinc-400">
               <li>
-                <Link href="/#bestsellers" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                <Link href="/best-sellers" className="hover:text-pak-yellow transition-colors cursor-pointer">
                   Best Selling Meals (₱99 Pak Meal)
                 </Link>
               </li>
               <li>
-                <Link href="/#unlimited" className="hover:text-pak-yellow transition-colors cursor-pointer">
-                  Unlimited Chicken & Rice (₱239)
+                <Link href="/unlimited" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                  Unlimited Chicken &amp; Rice (₱239)
                 </Link>
               </li>
               <li>
-                <Link href="/#samgyup" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                <Link href="/samgyupsal" className="hover:text-pak-yellow transition-colors cursor-pointer">
                   Unlimited Samgyupsal (From ₱249)
                 </Link>
               </li>
               <li>
-                <Link href="/#menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                <Link href="/menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
                   12 Signature Chicken Flavors
                 </Link>
               </li>
               <li>
-                <Link href="/#menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
-                  Chao Fan Special (Siomai & Shanghai)
+                <Link href="/menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                  Chao Fan Special (Siomai &amp; Shanghai)
                 </Link>
               </li>
               <li>
-                <Link href="/#menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
-                  Sizzling Hot Plates (₱99 Sisig & Steak)
+                <Link href="/menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                  Sizzling Hot Plates (₱99 Sisig &amp; Steak)
                 </Link>
               </li>
               <li>
-                <Link href="/#menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
-                  Take-out Party Bundles (10 & 20 pcs)
+                <Link href="/menu" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                  Take-out Party Bundles (10 &amp; 20 pcs)
+                </Link>
+              </li>
+              <li>
+                <Link href="/location" className="hover:text-pak-yellow transition-colors cursor-pointer">
+                  Branches &amp; 18-Table Floor Map
                 </Link>
               </li>
             </ul>

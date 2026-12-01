@@ -17,7 +17,7 @@ export default function StickyMobileBar() {
         {/* Menu shortcut */}
         <motion.div whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }} className="flex-1">
           <Link
-            href="/#menu"
+            href="/menu"
             className="w-full flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-zinc-200 hover:text-pak-yellow hover:bg-zinc-800 transition-colors min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-yellow"
           >
             <Utensils className="w-5 h-5 text-pak-yellow" aria-hidden="true" />
