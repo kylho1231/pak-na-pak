@@ -233,7 +233,6 @@ export default function SamgyupShowcase() {
                       fill
                       className="object-cover"
                       sizes="(max-width: 1024px) 100vw, 450px"
-                      priority
                     />
                   </motion.div>
                 </AnimatePresence>

@@ -173,6 +173,24 @@ service cloud.firestore {
         isValidIsoTimestamp(data.updatedAt);
     }
 
+    function isValidPartySize(value) {
+      return value is string &&
+        value.size() >= 1 &&
+        value.size() <= 60 &&
+        (
+          value.matches('^[1-9][0-9]* Persons?$') ||
+          value in [
+            '1-2 Persons',
+            '3-4 Persons',
+            '5-6 Persons',
+            '7-8 Persons',
+            '9-10 Persons',
+            '12-15 Persons',
+            '16-20+ Persons'
+          ]
+        );
+    }
+
     function isValidReservation(data) {
       return hasRequiredFields([
           'referenceCode', 'branchId', 'branchName', 'fullName', 'phone',
@@ -191,7 +209,7 @@ service cloud.firestore {
         validStringLength('fullName', 2, 120) &&
         validStringLength('phone', 7, 30) &&
         isValidEmail(data.email) &&
-        validStringLength('partySize', 1, 60) &&
+        isValidPartySize(data.partySize) &&
         data.date is string &&
         data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
         validStringLength('time', 2, 40) &&

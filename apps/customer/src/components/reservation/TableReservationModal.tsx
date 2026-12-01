@@ -5,12 +5,10 @@ import {
   X,
   Calendar,
   Clock,
-  Users,
   CheckCircle2,
   AlertCircle,
   MessageCircle,
   Sparkles,
-  ShieldCheck,
   MapPin,
   ExternalLink,
   Copy,
@@ -70,7 +68,7 @@ export default function TableReservationModal() {
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("06:00 PM (Dinner Rush)");
-  const [partySize, setPartySize] = useState("4 Persons");
+  const [partySize, setPartySize] = useState("4");
   const [diningType, setDiningType] = useState("Unlimited Samgyupsal Grill");
   const [samgyupSet, setSamgyupSet] = useState<SamgyupSetCode>("Set B");
   const [unliPackage, setUnliPackage] = useState<UnliPakCode>("Unli Pak B");
@@ -274,7 +272,7 @@ export default function TableReservationModal() {
         <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
           {submittedRecord ? (
             /* ========================================================= */
-            /* RESERVATION CONFIRMED VIEW                                */
+            /* RESERVATION REQUEST SUBMITTED VIEW                       */
             /* ========================================================= */
             <div className="bg-white rounded-3xl p-6 border-2 border-emerald-400 shadow-md space-y-4 animate-fadeIn text-center">
               <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
@@ -282,19 +280,17 @@ export default function TableReservationModal() {
               </div>
 
               <div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full mb-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
-                  <span>
-                    {submittedRecord.authProvider === "google"
-                      ? "Google Account Verified"
-                      : "Email Account Verified"}
-                  </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-900 bg-amber-100 px-3 py-1 rounded-full mb-1">
+                  <Clock className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                  <span>Pending Restaurant Confirmation</span>
                 </span>
                 <h3 className="font-display font-black text-2xl text-pak-black">
-                  Table Reservation Submitted!
+                  Reservation Request Submitted
                 </h3>
                 <p className="text-xs sm:text-sm text-zinc-600 mt-1 max-w-md mx-auto">
-                  Thank you, <strong>{submittedRecord.fullName}</strong>. Your reservation reference code is:
+                  Thank you, <strong>{submittedRecord.fullName}</strong>. Your request is saved,
+                  but the table is not confirmed until restaurant staff confirms availability.
+                  Your reference code is:
                 </p>
                 <div className="inline-block bg-zinc-900 text-pak-yellow font-mono font-black text-lg px-4 py-1.5 rounded-xl mt-2 tracking-wider">
                   {submittedRecord.referenceCode}
@@ -341,7 +337,7 @@ export default function TableReservationModal() {
 
                 <div className="flex items-center justify-between pt-1">
                   <div className="min-w-0">
-                    <span className="text-zinc-500 block">Verified Diner Account:</span>
+                    <span className="text-zinc-500 block">Signed-in Account:</span>
                     <span className="text-emerald-700 font-bold flex items-center gap-1.5 truncate">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
                       <span className="truncate">
@@ -364,7 +360,7 @@ export default function TableReservationModal() {
                   className="w-full flex items-center justify-center gap-2 bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-lg transition-transform active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
                 >
                   <MessageCircle className="w-5 h-5 fill-pak-black" />
-                  <span>Send Confirmation to {submittedRecord.branchName} on Messenger</span>
+                  <span>Send Reservation Request to {submittedRecord.branchName} on Messenger</span>
                   <ExternalLink className="w-4 h-4 ml-1" />
                 </button>
 
@@ -506,7 +502,7 @@ export default function TableReservationModal() {
                   <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-700">
                     <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" aria-hidden="true" />
                     <span className="truncate">
-                      Booking receipt linked to <strong className="text-pak-black">{user.email}</strong>
+                      Reservation linked to <strong className="text-pak-black">{user.email}</strong>
                     </span>
                   </div>
                 )}
@@ -553,22 +549,27 @@ export default function TableReservationModal() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-zinc-700 block">
-                      Party Size *
+                    <label
+                      htmlFor="modal-res-party-size"
+                      className="text-[11px] font-bold text-zinc-700 block"
+                    >
+                      Number of Guests *
                     </label>
-                    <select
+                    <input
+                      id="modal-res-party-size"
+                      type="number"
+                      min="1"
+                      step="1"
+                      inputMode="numeric"
+                      required
                       value={partySize}
                       onChange={(e) => setPartySize(e.target.value)}
                       className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
-                    >
-                      <option value="1-2 Persons">1-2 Persons (Solo / Couple)</option>
-                      <option value="3-4 Persons">3-4 Persons (Small Group)</option>
-                      <option value="5-6 Persons">5-6 Persons (Barkada / Family)</option>
-                      <option value="7-8 Persons">7-8 Persons</option>
-                      <option value="9-10 Persons">9-10 Persons</option>
-                      <option value="12-15 Persons">12-15 Persons (Big Group)</option>
-                      <option value="16-20+ Persons">16-20+ Persons (Celebration / Feast)</option>
-                    </select>
+                      aria-describedby="modal-res-party-size-help"
+                    />
+                    <p id="modal-res-party-size-help" className="text-[10px] text-zinc-500">
+                      Enter the exact number of people. The restaurant will assign the table(s).
+                    </p>
                   </div>
                 </div>
 
@@ -649,12 +650,13 @@ export default function TableReservationModal() {
                     {isSubmitting
                       ? "Saving Reservation..."
                       : user
-                      ? `Confirm Table Reservation (${currentBranch.town})`
-                      : "Sign in above to Confirm Reservation"}
+                      ? `Request Table Reservation (${currentBranch.town})`
+                      : "Sign in above to Request Reservation"}
                   </span>
                 </button>
                 <p className="text-[11px] text-zinc-500 text-center mt-1.5">
-                  Submitting saves your reservation directly to {currentBranch.name} and generates your reference code.
+                  This sends a reservation request to {currentBranch.name}. Your table is
+                  confirmed only after staff approves it.
                 </p>
               </div>
               </form>

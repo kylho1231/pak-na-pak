@@ -21,7 +21,6 @@ import {
   Share2,
   AlertCircle,
   CheckCircle2,
-  ShieldCheck,
   Flame,
   Utensils,
   Mail,
@@ -233,7 +232,7 @@ export default function LocationSection() {
         branchName: currentBranch.name,
         fullName: formData.fullName,
         phone: formData.phone,
-        partySize: `${formData.partySize} Persons`,
+        partySize: formData.partySize,
         date: chosenDate,
         time: formData.time,
         diningType: diningPreferenceLabel,
@@ -800,19 +799,15 @@ export default function LocationSection() {
                       <Check className="w-7 h-7 stroke-[3]" />
                     </div>
                     <div>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-200/60 px-2.5 py-0.5 rounded-full mb-1">
-                        <ShieldCheck className="w-3 h-3 text-emerald-700" aria-hidden="true" />
-                        <span>
-                          {user?.authProvider === "google"
-                            ? "Google Account Verified"
-                            : "Email Account Verified"}
-                        </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full mb-1">
+                        <Clock className="w-3 h-3 text-amber-700" aria-hidden="true" />
+                        <span>Pending Restaurant Confirmation</span>
                       </span>
                       <h4 className="font-display font-black text-xl text-emerald-950">
-                        Reservation Saved!
+                        Reservation Request Submitted
                       </h4>
                       <p className="text-xs text-emerald-800 max-w-sm mx-auto mt-0.5">
-                        Your booking for {currentBranch.name} is saved. Thank you, {formData.fullName}!
+                        Your request for {currentBranch.name} is saved, and staff will confirm your table once availability is checked. Thank you, {formData.fullName}!
                       </p>
                       {reservationRefCode && (
                         <div className="inline-block bg-zinc-900 text-pak-yellow font-mono font-black text-xs px-3 py-1 rounded-lg mt-2">
@@ -906,20 +901,27 @@ export default function LocationSection() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="space-y-1">
-                        <label className="text-xs font-bold text-zinc-700 block">
-                          Party Size
+                        <label
+                          htmlFor="inline-res-party-size"
+                          className="text-xs font-bold text-zinc-700 block"
+                        >
+                          Number of Guests *
                         </label>
-                        <select
+                        <input
+                          id="inline-res-party-size"
+                          type="number"
+                          min="1"
+                          step="1"
+                          inputMode="numeric"
+                          required
                           value={formData.partySize}
                           onChange={(e) => setFormData({ ...formData, partySize: e.target.value })}
-                          className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
-                        >
-                          <option value="2">2 Persons</option>
-                          <option value="4">4 Persons</option>
-                          <option value="6">6 Persons</option>
-                          <option value="8">8 Persons</option>
-                          <option value="10">10+ Persons (Barkada)</option>
-                        </select>
+                          className="w-full min-h-[44px] text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
+                          aria-describedby="inline-res-party-size-help"
+                        />
+                        <p id="inline-res-party-size-help" className="text-[10px] text-zinc-500">
+                          Exact guest count; staff assigns table(s).
+                        </p>
                       </div>
 
                       <div className="space-y-1">
@@ -1036,10 +1038,13 @@ export default function LocationSection() {
                         {isReserving
                           ? "Saving Table Reservation..."
                           : user
-                          ? `Confirm Table Reservation (${currentBranch.town})`
-                          : "Sign in above to Confirm Reservation"}
+                          ? `Request Table Reservation (${currentBranch.town})`
+                          : "Sign in above to Request Reservation"}
                       </span>
                     </button>
+                    <p className="text-[11px] text-zinc-500 text-center">
+                      Sends a reservation request to {currentBranch.name}; confirmed once staff approves it.
+                    </p>
                   </form>
                   </div>
                 )}

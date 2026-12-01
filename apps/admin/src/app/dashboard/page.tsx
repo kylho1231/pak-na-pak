@@ -703,13 +703,13 @@ export default function DashboardPage() {
                         {res.status === "pending" && (
                           <span className="inline-flex items-center gap-1 text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-xl">
                             <AlertCircle className="w-3.5 h-3.5" />
-                            <span>Pending Verification</span>
+                            <span>Awaiting Confirmation</span>
                           </span>
                         )}
                         {res.status === "confirmed" && (
                           <span className="inline-flex items-center gap-1 text-xs font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-2.5 py-1 rounded-xl">
                             <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>Confirmed &amp; Verified</span>
+                            <span>Confirmed</span>
                           </span>
                         )}
                         {res.status === "seated" && (

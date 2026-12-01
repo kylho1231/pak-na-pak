@@ -95,13 +95,15 @@ export function validateReservationInput(
     };
   }
 
-  const partySize = input.partySize.trim();
-  if (!partySize || partySize.length > 60) {
+  const guestCountInput = input.partySize.trim();
+  const guestCount = Number(guestCountInput);
+  if (!/^[1-9]\d*$/.test(guestCountInput) || !Number.isSafeInteger(guestCount)) {
     return {
       ok: false,
-      error: "Please select your party size.",
+      error: "Please enter the exact number of guests as a whole number greater than zero.",
     };
   }
+  const partySize = `${guestCount} ${guestCount === 1 ? "Person" : "Persons"}`;
 
   const diningType = input.diningType.trim();
   if (diningType.length < 2 || diningType.length > 120) {

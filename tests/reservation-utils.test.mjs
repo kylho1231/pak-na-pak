@@ -23,7 +23,7 @@ test("validateReservationInput accepts valid booking and trims whitespace", () =
     fullName: "  Maria Clara Santos  ",
     phone: " 0917  555  4321 ",
     email: "Maria.Santos@Gmail.com",
-    partySize: "4 Persons",
+    partySize: "4",
     date: "2026-12-20",
     time: "06:00 PM",
     diningType: "Unlimited Samgyupsal (Set B)",
@@ -34,7 +34,37 @@ test("validateReservationInput accepts valid booking and trims whitespace", () =
   assert.equal(result.sanitized?.fullName, "Maria Clara Santos");
   assert.equal(result.sanitized?.phone, "0917 555 4321");
   assert.equal(result.sanitized?.email, "maria.santos@gmail.com");
+  assert.equal(result.sanitized?.partySize, "4 Persons");
   assert.equal(result.sanitized?.notes, "Window table please");
+});
+
+test("validateReservationInput requires an exact positive whole-number guest count", () => {
+  for (const partySize of ["0", "-2", "2.5", "4 Persons"]) {
+    assert.equal(
+      validateReservationInput({
+        fullName: "Juan Dela Cruz",
+        phone: "09175554321",
+        email: "juan@example.com",
+        partySize,
+        date: "2026-12-20",
+        time: "18:00",
+        diningType: "Samgyupsal",
+      }).ok,
+      false,
+      `expected ${partySize} to be rejected`
+    );
+  }
+
+  const soloReservation = validateReservationInput({
+    fullName: "Juan Dela Cruz",
+    phone: "09175554321",
+    email: "juan@example.com",
+    partySize: "1",
+    date: "2026-12-20",
+    time: "18:00",
+    diningType: "Samgyupsal",
+  });
+  assert.equal(soloReservation.sanitized?.partySize, "1 Person");
 });
 
 test("validateReservationInput rejects invalid name, phone, email, or date", () => {
