@@ -200,7 +200,8 @@ service cloud.firestore {
         hasOnlyAllowedFields([
           'referenceCode', 'branchId', 'branchName', 'fullName', 'phone',
           'email', 'partySize', 'date', 'time', 'diningType', 'samgyupSet',
-          'unliPackage', 'notes', 'userId', 'authProvider', 'emailVerified', 'photoURL',
+          'unliPackage', 'tableId', 'tableLabel', 'menuSelection', 'notes',
+          'userId', 'authProvider', 'emailVerified', 'photoURL',
           'status', 'createdAt', 'updatedAt', 'reviewedBy'
         ]) &&
         validStringLength('referenceCode', 4, 40) &&
@@ -216,6 +217,9 @@ service cloud.firestore {
         validStringLength('diningType', 2, 120) &&
         isValidOptionalString('samgyupSet', 2, 20) &&
         isValidOptionalString('unliPackage', 2, 30) &&
+        isValidOptionalString('tableId', 2, 30) &&
+        isValidOptionalString('tableLabel', 2, 40) &&
+        isValidOptionalString('menuSelection', 1, 400) &&
         isValidOptionalString('notes', 0, 500) &&
         data.userId is string &&
         data.userId.size() >= 6 &&
@@ -227,6 +231,46 @@ service cloud.firestore {
         isValidIsoTimestamp(data.createdAt) &&
         (!('updatedAt' in data) || isValidIsoTimestamp(data.updatedAt)) &&
         (!('reviewedBy' in data) || isValidEmail(data.reviewedBy));
+    }
+
+    function isValidBranchTableConfig(data, tableKey) {
+      return tableKey is string &&
+        tableKey.matches('^(san-jose|sibalom)__table-[0-9]{1,2}$') &&
+        hasRequiredFields(['branchId', 'tableId', 'walkInStatus', 'maxSeats', 'updatedAt']) &&
+        hasOnlyAllowedFields([
+          'branchId', 'tableId', 'walkInStatus', 'maxSeats', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.branchId in ['san-jose', 'sibalom'] &&
+        data.tableId is string &&
+        data.tableId.matches('^table-[0-9]{1,2}$') &&
+        data.walkInStatus in ['available', 'occupied'] &&
+        data.maxSeats is int &&
+        data.maxSeats >= 1 &&
+        data.maxSeats <= 24 &&
+        isValidIsoTimestamp(data.updatedAt) &&
+        (!('updatedBy' in data) || isValidEmail(data.updatedBy));
+    }
+
+    function isValidTableSlotLock(data) {
+      return hasRequiredFields([
+          'branchId', 'date', 'timeKey', 'tableId', 'tableLabel',
+          'reservationId', 'status', 'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'branchId', 'date', 'timeKey', 'tableId', 'tableLabel',
+          'reservationId', 'status', 'updatedAt'
+        ]) &&
+        data.branchId in ['san-jose', 'sibalom'] &&
+        data.date is string &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.timeKey is string &&
+        data.timeKey.matches('^\\d{2}:\\d{2}$') &&
+        data.tableId is string &&
+        data.tableId.matches('^table-[0-9]{1,2}$') &&
+        validStringLength('tableLabel', 2, 40) &&
+        validStringLength('reservationId', 4, 128) &&
+        data.status in ['confirmed', 'seated'] &&
+        isValidIsoTimestamp(data.updatedAt);
     }
 
     function isValidUserProfile(data) {
@@ -268,6 +312,20 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /branchTables/{tableKey} {
+      // Non-PII public live floor-map table capacity & walk-in occupied status
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidBranchTableConfig(request.resource.data, tableKey);
+      allow delete: if isAdmin();
+    }
+
+    match /tableSlotLocks/{lockId} {
+      // Non-PII public date/time slot holds for confirmed & seated table reservations
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidTableSlotLock(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     match /reservations/{reservationId} {
       allow read: if (isAuthenticated() && resource.data.userId == request.auth.uid) || isAdmin();
 
@@ -284,18 +342,20 @@ service cloud.firestore {
         areImmutableFieldsUnchanged([
           'userId', 'referenceCode', 'branchId', 'branchName', 'fullName',
           'phone', 'email', 'partySize', 'date', 'time', 'diningType',
-          'samgyupSet', 'unliPackage', 'notes', 'authProvider', 'emailVerified', 'photoURL', 'createdAt'
+          'samgyupSet', 'unliPackage', 'menuSelection', 'notes',
+          'authProvider', 'emailVerified', 'photoURL', 'createdAt'
         ]) && (
           (
             isAdmin() &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'status', 'updatedAt', 'reviewedBy'
+              'status', 'updatedAt', 'reviewedBy', 'tableId', 'tableLabel'
             ])
           ) || (
             isAuthenticated() &&
             resource.data.userId == request.auth.uid &&
             resource.data.status in ['pending', 'confirmed'] &&
             request.resource.data.status == 'cancelled' &&
+            areImmutableFieldsUnchanged(['tableId', 'tableLabel']) &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'status', 'updatedAt'
             ])

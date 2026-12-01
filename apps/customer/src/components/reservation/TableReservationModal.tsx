@@ -14,8 +14,6 @@ import {
   Copy,
   Check,
   Flame,
-  Utensils,
-  PartyPopper,
   Mail,
 } from "lucide-react";
 import confetti from "canvas-confetti";
@@ -28,36 +26,35 @@ import {
   buildReservationMessengerText,
   formatSamgyupDiningLabel,
   formatUnliPakDiningLabel,
+  getLocalIsoDate,
+  RESERVATION_TIME_SLOTS,
   type SamgyupSetCode,
   type UnliPakCode,
 } from "@pak-na-pak/shared";
-import SamgyupSetSelector, {
-  UnliPakSelector,
-} from "@/components/reservation/SamgyupSetSelector";
+import SanJoseFloorMap from "@/components/reservation/SanJoseFloorMap";
+import TableDiningActionPanel, {
+  type TableDiningMode,
+} from "@/components/reservation/TableDiningActionPanel";
+import MyReservationsCard from "@/components/reservation/MyReservationsCard";
+import {
+  useSanJoseFloorMapState,
+  useUserLiveReservations,
+} from "@/lib/floorMapService";
 import { BranchInfo, TableReservationRecord } from "@/types";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
 
-const TIME_SLOTS = [
-  "10:00 AM",
-  "10:30 AM",
-  "11:00 AM",
-  "11:30 AM",
-  "12:00 PM (Lunch Rush)",
-  "12:30 PM",
-  "01:00 PM",
-  "01:30 PM",
-  "02:00 PM",
-  "03:00 PM",
-  "04:00 PM",
-  "05:00 PM (Early Dinner)",
-  "05:30 PM",
-  "06:00 PM (Dinner Rush)",
-  "06:30 PM",
-  "07:00 PM",
-  "07:30 PM",
-  "08:00 PM",
-  "08:30 PM (Last Seating)",
-];
+function diningTypeToMode(rawDiningType: string): TableDiningMode {
+  const lower = rawDiningType.toLowerCase();
+  if (lower.includes("samgyup")) return "samgyupsal";
+  if (lower.includes("unli") || lower.includes("unlimited")) return "unlimited";
+  return "alacarte";
+}
+
+function modeToDiningType(mode: TableDiningMode): string {
+  if (mode === "samgyupsal") return "Unlimited Samgyupsal Grill";
+  if (mode === "unlimited") return "Unlimited Chicken & Rice";
+  return "Ala Carte / Others in the Menu";
+}
 
 export default function TableReservationModal() {
   const { isReservationModalOpen, closeReservationModal, reservationPrefill } = useCart();
@@ -67,11 +64,14 @@ export default function TableReservationModal() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [date, setDate] = useState("");
+  const [todayDate, setTodayDate] = useState("");
   const [time, setTime] = useState("06:00 PM (Dinner Rush)");
   const [partySize, setPartySize] = useState("4");
   const [diningType, setDiningType] = useState("Unlimited Samgyupsal Grill");
   const [samgyupSet, setSamgyupSet] = useState<SamgyupSetCode>("Set B");
   const [unliPackage, setUnliPackage] = useState<UnliPakCode>("Unli Pak B");
+  const [selectedTableId, setSelectedTableId] = useState<string | undefined>(undefined);
+  const [selectedDishNames, setSelectedDishNames] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
 
   // Submission state
@@ -83,6 +83,25 @@ export default function TableReservationModal() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
+  const numericGuests = /^[1-9]\d*$/.test(partySize.trim()) ? Number(partySize) : 1;
+  const effectiveDate = date || todayDate;
+
+  useEffect(() => {
+    const today = getLocalIsoDate();
+    setTodayDate(today);
+    setDate((prev) => prev || today);
+  }, []);
+
+  const floorState = useSanJoseFloorMapState({
+    branchId: selectedBranchId,
+    date: effectiveDate,
+    time,
+    guestCount: numericGuests,
+  });
+  const liveUserReservations = useUserLiveReservations(user?.uid);
+  const selectedTable = floorState.tables.find((t) => t.id === selectedTableId);
+  const diningMode = diningTypeToMode(diningType);
+
   useModalAccessibility({
     isOpen: isReservationModalOpen,
     onClose: closeReservationModal,
@@ -90,7 +109,7 @@ export default function TableReservationModal() {
     initialFocusRef: closeBtnRef,
   });
 
-  // Sync prefilled values from callers (e.g. Samgyup showcase or menu cards)
+  // Sync prefilled values from callers (e.g. Floor Map, Samgyup showcase, or Menu cards)
   useEffect(() => {
     if (reservationPrefill?.branch) {
       setSelectedBranchId(reservationPrefill.branch);
@@ -104,10 +123,43 @@ export default function TableReservationModal() {
     if (reservationPrefill?.unliPackage) {
       setUnliPackage(reservationPrefill.unliPackage);
     }
-    // Set default date to today
-    const today = new Date().toISOString().split("T")[0];
-    setDate((prev) => prev || today);
+    if (reservationPrefill?.tableId !== undefined) {
+      setSelectedTableId(reservationPrefill.tableId);
+    }
+    if (reservationPrefill?.date) {
+      setDate(reservationPrefill.date);
+    } else {
+      const today = getLocalIsoDate();
+      setDate((prev) => prev || today);
+    }
+    if (reservationPrefill?.time) {
+      setTime(reservationPrefill.time);
+    }
+    if (reservationPrefill?.partySize) {
+      setPartySize(reservationPrefill.partySize);
+    }
+    if (reservationPrefill?.menuSelection) {
+      setSelectedDishNames(
+        reservationPrefill.menuSelection
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean)
+      );
+    }
   }, [reservationPrefill, isReservationModalOpen]);
+
+  // Clear selected table cleanly if branch changes away from San Jose or table becomes unavailable
+  useEffect(() => {
+    if (selectedBranchId !== "san-jose") {
+      if (selectedTableId) setSelectedTableId(undefined);
+      return;
+    }
+    if (!selectedTableId) return;
+    const match = floorState.tables.find((t) => t.id === selectedTableId);
+    if (match && !match.isAvailable) {
+      setSelectedTableId(undefined);
+    }
+  }, [selectedBranchId, selectedTableId, floorState.tables]);
 
   // Auto-fill verified diner details from signed-in Google / Email account
   useEffect(() => {
@@ -133,13 +185,26 @@ export default function TableReservationModal() {
       return;
     }
 
-    const isSamgyupDining = diningType === "Unlimited Samgyupsal Grill";
-    const isUnliChickenDining = diningType === "Unlimited Chicken & Rice";
+    if (selectedBranchId === "san-jose" && !selectedTable) {
+      setSubmitError(
+        floorState.availableCount === 0
+          ? "No open tables match this date, time, and guest count at San Jose Main. Try another time slot or adjust guest count."
+          : "Please click an available table on the San Jose Main floor plan before requesting a reservation."
+      );
+      return;
+    }
+
+    const isSamgyupDining = diningMode === "samgyupsal";
+    const isUnliChickenDining = diningMode === "unlimited";
     const resolvedDiningLabel = isSamgyupDining
       ? formatSamgyupDiningLabel(samgyupSet)
       : isUnliChickenDining
       ? formatUnliPakDiningLabel(unliPackage)
       : diningType;
+    const menuSelection =
+      diningMode === "alacarte" && selectedDishNames.length > 0
+        ? selectedDishNames.join(", ")
+        : undefined;
 
     setIsSubmitting(true);
 
@@ -151,11 +216,14 @@ export default function TableReservationModal() {
         fullName,
         phone,
         partySize,
-        date,
+        date: effectiveDate || getLocalIsoDate(),
         time,
         diningType: resolvedDiningLabel,
         samgyupSet: isSamgyupDining ? samgyupSet : undefined,
         unliPackage: isUnliChickenDining ? unliPackage : undefined,
+        tableId: selectedTable?.id,
+        tableLabel: selectedTable?.label,
+        menuSelection,
         notes,
       });
 
@@ -202,6 +270,8 @@ export default function TableReservationModal() {
       date: rec.date,
       time: rec.time,
       diningLabel: rec.diningType,
+      tableLabel: rec.tableLabel,
+      menuSelection: rec.menuSelection,
       notes: rec.notes,
     });
 
@@ -303,6 +373,11 @@ export default function TableReservationModal() {
                   <div>
                     <span className="text-zinc-500 block">Branch:</span>
                     <strong className="text-pak-black">{submittedRecord.branchName}</strong>
+                    {submittedRecord.tableLabel && (
+                      <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-extrabold bg-pak-black text-pak-yellow px-2 py-0.5 rounded-full">
+                        {submittedRecord.tableLabel}
+                      </span>
+                    )}
                   </div>
                   <div>
                     <span className="text-zinc-500 block">Party Size:</span>
@@ -331,6 +406,11 @@ export default function TableReservationModal() {
                         <Sparkles className="w-3 h-3" aria-hidden="true" />
                         <span>{submittedRecord.unliPackage} Selected</span>
                       </span>
+                    )}
+                    {submittedRecord.menuSelection && (
+                      <p className="text-[11px] text-zinc-700 font-semibold mt-1">
+                        Menu: {submittedRecord.menuSelection}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -408,6 +488,13 @@ export default function TableReservationModal() {
                 </span>
                 <CustomerReservationAuthGate branchLabel={currentBranch.town} />
               </div>
+
+              {user && (
+                <MyReservationsCard
+                  reservations={liveUserReservations.reservations}
+                  loading={liveUserReservations.loading}
+                />
+              )}
 
               <form onSubmit={handleSubmitReservation} className="space-y-5">
               {/* Branch Selection Pills */}
@@ -509,38 +596,46 @@ export default function TableReservationModal() {
               </div>
 
               {/* Date, Time & Seating Details */}
-              <div className="bg-white rounded-2xl p-4 border border-zinc-200 shadow-xs space-y-3">
+              <div className="bg-white rounded-2xl p-4 border border-zinc-200 shadow-xs space-y-4">
                 <span className="text-xs font-black uppercase tracking-wider text-zinc-900 block">
-                  4. Reservation Date &amp; Time:
+                  4. Schedule, Table Map &amp; Dining Preference:
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-zinc-700 block">
+                    <label
+                      htmlFor="modal-res-date"
+                      className="text-[11px] font-bold text-zinc-700 block"
+                    >
                       Preferred Date *
                     </label>
                     <div className="relative">
                       <input
+                        id="modal-res-date"
                         type="date"
                         required
-                        min={new Date().toISOString().split("T")[0]}
+                        min={todayDate || undefined}
                         value={date}
                         onChange={(e) => setDate(e.target.value)}
-                        className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
+                        className="w-full min-h-[44px] text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-zinc-700 block">
+                    <label
+                      htmlFor="modal-res-time"
+                      className="text-[11px] font-bold text-zinc-700 block"
+                    >
                       Preferred Time *
                     </label>
                     <select
+                      id="modal-res-time"
                       value={time}
                       onChange={(e) => setTime(e.target.value)}
-                      className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
+                      className="w-full min-h-[44px] text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
                     >
-                      {TIME_SLOTS.map((t) => (
+                      {RESERVATION_TIME_SLOTS.map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
@@ -564,54 +659,53 @@ export default function TableReservationModal() {
                       required
                       value={partySize}
                       onChange={(e) => setPartySize(e.target.value)}
-                      className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
+                      className="w-full min-h-[44px] text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pak-yellow text-zinc-900 font-medium"
                       aria-describedby="modal-res-party-size-help"
                     />
                     <p id="modal-res-party-size-help" className="text-[10px] text-zinc-500">
-                      Enter the exact number of people. The restaurant will assign the table(s).
+                      Exact guest count filters open San Jose tables automatically.
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-zinc-700 block">
-                    Dining Preference:
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    {[
-                      { id: "Unlimited Samgyupsal Grill", label: "Samgyupsal", icon: Flame },
-                      { id: "Unlimited Chicken & Rice", label: "Unli Chicken", icon: Sparkles },
-                      { id: "₱99 Meals & Chao Fan", label: "Sulit Meals", icon: Utensils },
-                      { id: "Birthday / Barkada Feast", label: "Celebration", icon: PartyPopper },
-                    ].map((opt) => {
-                      const Icon = opt.icon;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setDiningType(opt.id)}
-                          aria-pressed={diningType === opt.id}
-                          className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors flex items-center justify-center gap-1.5 min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
-                            diningType === opt.id
-                              ? "bg-pak-yellow text-pak-black border-pak-yellow font-extrabold shadow-2xs"
-                              : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100"
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>{opt.label}</span>
-                        </button>
-                      );
-                    })}
+                {selectedBranchId === "san-jose" ? (
+                  <SanJoseFloorMap
+                    tables={floorState.tables}
+                    selectedTableId={selectedTableId}
+                    onSelectTable={(tbl) => {
+                      setSelectedTableId(tbl.id);
+                      setSubmitError(null);
+                    }}
+                    loading={floorState.loading}
+                    guestCount={numericGuests}
+                    isLargeParty={floorState.isLargeParty}
+                    selectedDate={effectiveDate}
+                    selectedTimeLabel={time}
+                  />
+                ) : (
+                  <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
+                    <strong className="text-pak-black">Sibalom Branch:</strong> Interactive table map is currently active for San Jose Main. Choose your dining preference below and Sibalom staff will assign your table upon confirmation.
                   </div>
-                </div>
-
-                {diningType === "Unlimited Samgyupsal Grill" && (
-                  <SamgyupSetSelector value={samgyupSet} onChange={setSamgyupSet} />
                 )}
 
-                {diningType === "Unlimited Chicken & Rice" && (
-                  <UnliPakSelector value={unliPackage} onChange={setUnliPackage} />
-                )}
+                <TableDiningActionPanel
+                  selectedTable={selectedBranchId === "san-jose" ? selectedTable : undefined}
+                  diningMode={diningMode}
+                  onChangeDiningMode={(mode) => setDiningType(modeToDiningType(mode))}
+                  samgyupSet={samgyupSet}
+                  onChangeSamgyupSet={setSamgyupSet}
+                  unliPackage={unliPackage}
+                  onChangeUnliPackage={setUnliPackage}
+                  selectedDishNames={selectedDishNames}
+                  onToggleDishName={(dishName) =>
+                    setSelectedDishNames((prev) =>
+                      prev.includes(dishName)
+                        ? prev.filter((item) => item !== dishName)
+                        : [...prev, dishName]
+                    )
+                  }
+                  alwaysShowDiningOptions
+                />
 
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-zinc-700 block">

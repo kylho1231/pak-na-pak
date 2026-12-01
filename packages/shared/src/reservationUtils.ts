@@ -15,6 +15,9 @@ export interface ReservationValidationInput {
   diningType: string;
   samgyupSet?: string;
   unliPackage?: string;
+  tableId?: string;
+  tableLabel?: string;
+  menuSelection?: string;
   notes?: string;
 }
 
@@ -29,6 +32,9 @@ export interface ReservationValidationResult {
     date: string;
     time: string;
     diningType: string;
+    tableId?: string;
+    tableLabel?: string;
+    menuSelection?: string;
     notes?: string;
   };
 }
@@ -113,6 +119,30 @@ export function validateReservationInput(
     };
   }
 
+  const tableId = input.tableId?.trim() || undefined;
+  if (tableId && (tableId.length < 2 || tableId.length > 30)) {
+    return {
+      ok: false,
+      error: "Invalid table identifier.",
+    };
+  }
+
+  const tableLabel = input.tableLabel?.trim() || undefined;
+  if (tableLabel && (tableLabel.length < 2 || tableLabel.length > 40)) {
+    return {
+      ok: false,
+      error: "Invalid table label.",
+    };
+  }
+
+  const menuSelection = input.menuSelection?.trim() || undefined;
+  if (menuSelection && menuSelection.length > 400) {
+    return {
+      ok: false,
+      error: "Menu pre-selection must be 400 characters or fewer.",
+    };
+  }
+
   const notes = input.notes?.trim();
   if (notes && notes.length > 500) {
     return {
@@ -131,6 +161,9 @@ export function validateReservationInput(
       date: input.date,
       time,
       diningType,
+      ...(tableId ? { tableId } : {}),
+      ...(tableLabel ? { tableLabel } : {}),
+      ...(menuSelection ? { menuSelection } : {}),
       ...(notes ? { notes } : {}),
     },
   };
@@ -150,6 +183,8 @@ export function buildReservationMessengerText(params: {
   date: string;
   time: string;
   diningLabel: string;
+  tableLabel?: string;
+  menuSelection?: string;
   notes?: string;
 }): string {
   const providerLabel =
@@ -159,12 +194,14 @@ export function buildReservationMessengerText(params: {
     `🍽️ *TABLE RESERVATION REQUEST (${params.referenceCode})*`,
     `--------------------------------`,
     `📍 *Branch:* ${params.branchName}`,
+    params.tableLabel ? `🪑 *Preferred Table:* ${params.tableLabel}` : "",
     `👤 *Name:* ${params.fullName}`,
     `📞 *Contact:* ${params.phone}`,
     `📧 *Verified Account:* ${params.email} (${providerLabel})`,
     `👥 *Party Size:* ${params.partySize}`,
     `📅 *Date & Time:* ${params.date} at ${params.time}`,
     `🥘 *Dining Type:* ${params.diningLabel}`,
+    params.menuSelection ? `🍗 *Menu Selection:* ${params.menuSelection}` : "",
     params.notes ? `📝 *Notes:* ${params.notes}` : "",
     `--------------------------------`,
     `Booked via signed-in customer account on Pak na Pak Website.`,
@@ -189,6 +226,9 @@ export function buildNewReservationPayload(params: {
   diningType: string;
   samgyupSet?: SamgyupSetCode;
   unliPackage?: UnliPakCode;
+  tableId?: string;
+  tableLabel?: string;
+  menuSelection?: string;
   notes?: string;
   userId: string;
   authProvider: ReservationAuthProvider;
@@ -209,6 +249,9 @@ export function buildNewReservationPayload(params: {
     diningType: params.diningType,
     ...(params.samgyupSet ? { samgyupSet: params.samgyupSet } : {}),
     ...(params.unliPackage ? { unliPackage: params.unliPackage } : {}),
+    ...(params.tableId ? { tableId: params.tableId } : {}),
+    ...(params.tableLabel ? { tableLabel: params.tableLabel } : {}),
+    ...(params.menuSelection ? { menuSelection: params.menuSelection } : {}),
     ...(params.notes ? { notes: params.notes } : {}),
     userId: params.userId,
     authProvider: params.authProvider,

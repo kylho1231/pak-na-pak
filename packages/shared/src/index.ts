@@ -2,4 +2,5 @@ export * from "./menuData";
 export * from "./storeData";
 export * from "./types";
 export * from "./reservationUtils";
+export * from "./floorMapData";
 

@@ -45,13 +45,28 @@ import {
   onSnapshot,
   orderBy,
   query,
+  setDoc,
   updateDoc,
 } from "firebase/firestore";
 import { useAdmin } from "@/context/AdminContext";
 import { getFirebaseAdminClient } from "@/lib/firebase";
 import AdminSignInPanel from "@/components/auth/AdminSignInPanel";
-import { DELIVERY_PARTNERS, MENU_CATEGORIES, STORE_INFO } from "@pak-na-pak/shared";
-import type { MenuItem, TableReservationRecord } from "@pak-na-pak/shared";
+import AdminFloorMapPanel from "@/components/floor/AdminFloorMapPanel";
+import {
+  buildTableSlotLockId,
+  DELIVERY_PARTNERS,
+  getSanJoseTableDefinition,
+  MENU_CATEGORIES,
+  normalizeTimeSlotKey,
+  SAN_JOSE_TABLES,
+  STORE_INFO,
+} from "@pak-na-pak/shared";
+import type {
+  BranchTableConfigRecord,
+  MenuItem,
+  TableReservationRecord,
+  TableSlotLockRecord,
+} from "@pak-na-pak/shared";
 
 const CUSTOMER_SITE_URL =
   process.env.NEXT_PUBLIC_CUSTOMER_URL || "https://pak-na-pak.vercel.app";
@@ -70,8 +85,10 @@ export default function DashboardPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [timeRange, setTimeRange] = useState<"today" | "7d" | "30d">("today");
 
-  // Live Firestore Table Reservations State
+  // Live Firestore Table Reservations & Floor Map State
   const [reservations, setReservations] = useState<TableReservationRecord[]>([]);
+  const [tableConfigs, setTableConfigs] = useState<BranchTableConfigRecord[]>([]);
+  const [slotLocks, setSlotLocks] = useState<TableSlotLockRecord[]>([]);
   const [reservationsLoading, setReservationsLoading] = useState<boolean>(true);
   const [resActionError, setResActionError] = useState<string | null>(null);
   const [selectedReservation, setSelectedReservation] =
@@ -120,6 +137,9 @@ export default function DashboardPage() {
             diningType: String(data.diningType || ""),
             samgyupSet: data.samgyupSet,
             unliPackage: data.unliPackage,
+            tableId: typeof data.tableId === "string" ? data.tableId : undefined,
+            tableLabel: typeof data.tableLabel === "string" ? data.tableLabel : undefined,
+            menuSelection: typeof data.menuSelection === "string" ? data.menuSelection : undefined,
             notes: data.notes ? String(data.notes) : undefined,
             userId: String(data.userId || ""),
             authProvider: data.authProvider === "google" ? "google" : "password",
@@ -151,6 +171,79 @@ export default function DashboardPage() {
     return () => unsubscribe();
   }, [isAdminLoggedIn]);
 
+  // Subscribe to real-time San Jose floor table configs and slot locks
+  useEffect(() => {
+    if (!isAdminLoggedIn) {
+      setTableConfigs([]);
+      setSlotLocks([]);
+      return;
+    }
+
+    const services = getFirebaseAdminClient();
+    if (!services) return;
+
+    const unsubTables = onSnapshot(
+      collection(services.db, "branchTables"),
+      (snapshot) => {
+        const items: BranchTableConfigRecord[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (typeof data.tableId === "string") {
+            items.push({
+              key: docSnap.id,
+              branchId: data.branchId === "sibalom" ? "sibalom" : "san-jose",
+              tableId: data.tableId,
+              walkInStatus: data.walkInStatus === "occupied" ? "occupied" : "available",
+              maxSeats:
+                typeof data.maxSeats === "number" && Number.isInteger(data.maxSeats)
+                  ? data.maxSeats
+                  : 4,
+              updatedAt: String(data.updatedAt || ""),
+              updatedBy: typeof data.updatedBy === "string" ? data.updatedBy : undefined,
+            });
+          }
+        });
+        setTableConfigs(items);
+      },
+      () => {}
+    );
+
+    const unsubLocks = onSnapshot(
+      collection(services.db, "tableSlotLocks"),
+      (snapshot) => {
+        const items: TableSlotLockRecord[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (
+            typeof data.tableId === "string" &&
+            typeof data.date === "string" &&
+            typeof data.timeKey === "string" &&
+            (data.status === "confirmed" || data.status === "seated")
+          ) {
+            items.push({
+              id: docSnap.id,
+              branchId: data.branchId === "sibalom" ? "sibalom" : "san-jose",
+              date: data.date,
+              timeKey: data.timeKey,
+              tableId: data.tableId,
+              tableLabel: String(data.tableLabel || data.tableId),
+              reservationId: String(data.reservationId || ""),
+              status: data.status,
+              updatedAt: String(data.updatedAt || ""),
+            });
+          }
+        });
+        setSlotLocks(items);
+      },
+      () => {}
+    );
+
+    return () => {
+      unsubTables();
+      unsubLocks();
+    };
+  }, [isAdminLoggedIn]);
+
   // Close reservation detail modal cleanly on Escape
   useEffect(() => {
     if (!selectedReservation) return;
@@ -163,6 +256,47 @@ export default function DashboardPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [selectedReservation]);
 
+  const syncReservationSlotLock = async (
+    res: TableReservationRecord,
+    nextStatus: TableReservationRecord["status"],
+    nextTableId?: string,
+    nextTableLabel?: string
+  ) => {
+    const services = getFirebaseAdminClient();
+    if (!services || res.branchId !== "san-jose") return;
+
+    const updatedAt = new Date().toISOString();
+    const targetTableId = nextTableId ?? res.tableId;
+    const targetTableLabel =
+      nextTableLabel ??
+      res.tableLabel ??
+      getSanJoseTableDefinition(targetTableId)?.label ??
+      targetTableId;
+
+    if (res.tableId && res.tableId !== targetTableId) {
+      const staleLockId = buildTableSlotLockId(res.branchId, res.date, res.time, res.tableId);
+      await deleteDoc(doc(services.db, "tableSlotLocks", staleLockId)).catch(() => {});
+    }
+
+    if (!targetTableId) return;
+
+    const lockId = buildTableSlotLockId(res.branchId, res.date, res.time, targetTableId);
+    if (nextStatus === "confirmed" || nextStatus === "seated") {
+      await setDoc(doc(services.db, "tableSlotLocks", lockId), {
+        branchId: res.branchId,
+        date: res.date,
+        timeKey: normalizeTimeSlotKey(res.time),
+        tableId: targetTableId,
+        tableLabel: targetTableLabel || targetTableId,
+        reservationId: res.id,
+        status: nextStatus,
+        updatedAt,
+      });
+    } else {
+      await deleteDoc(doc(services.db, "tableSlotLocks", lockId)).catch(() => {});
+    }
+  };
+
   const handleUpdateResStatus = async (
     id: string,
     status: TableReservationRecord["status"]
@@ -171,6 +305,7 @@ export default function DashboardPage() {
     if (!services || !adminUser) return;
     setResActionError(null);
 
+    const targetRes = reservations.find((r) => r.id === id) || selectedReservation;
     const updatedAt = new Date().toISOString();
     try {
       await updateDoc(doc(services.db, "reservations", id), {
@@ -178,6 +313,10 @@ export default function DashboardPage() {
         updatedAt,
         reviewedBy: adminUser.email,
       });
+
+      if (targetRes) {
+        await syncReservationSlotLock(targetRes, status);
+      }
 
       if (selectedReservation && selectedReservation.id === id) {
         setSelectedReservation((prev) =>
@@ -189,14 +328,63 @@ export default function DashboardPage() {
     }
   };
 
+  const handleAssignReservationTable = async (
+    res: TableReservationRecord,
+    nextTableId: string
+  ) => {
+    const services = getFirebaseAdminClient();
+    if (!services || !adminUser || !nextTableId) return;
+    const def = getSanJoseTableDefinition(nextTableId);
+    if (!def) return;
+
+    setResActionError(null);
+    const updatedAt = new Date().toISOString();
+    try {
+      await updateDoc(doc(services.db, "reservations", res.id), {
+        tableId: def.id,
+        tableLabel: def.label,
+        updatedAt,
+        reviewedBy: adminUser.email,
+      });
+
+      await syncReservationSlotLock(res, res.status, def.id, def.label);
+
+      if (selectedReservation && selectedReservation.id === res.id) {
+        setSelectedReservation((prev) =>
+          prev
+            ? {
+                ...prev,
+                tableId: def.id,
+                tableLabel: def.label,
+                updatedAt,
+                reviewedBy: adminUser.email,
+              }
+            : null
+        );
+      }
+    } catch {
+      setResActionError("Could not assign table to reservation. Please retry.");
+    }
+  };
+
   const handleDeleteReservation = async (id: string) => {
     if (!confirm("Are you sure you want to remove this reservation record?")) return;
     const services = getFirebaseAdminClient();
     if (!services) return;
     setResActionError(null);
 
+    const targetRes = reservations.find((r) => r.id === id) || selectedReservation;
     try {
       await deleteDoc(doc(services.db, "reservations", id));
+      if (targetRes && targetRes.branchId === "san-jose" && targetRes.tableId) {
+        const lockId = buildTableSlotLockId(
+          targetRes.branchId,
+          targetRes.date,
+          targetRes.time,
+          targetRes.tableId
+        );
+        await deleteDoc(doc(services.db, "tableSlotLocks", lockId)).catch(() => {});
+      }
       if (selectedReservation?.id === id) {
         setSelectedReservation(null);
       }
@@ -523,6 +711,17 @@ export default function DashboardPage() {
         </section>
 
         {/* =========================================================================
+            SAN JOSE LIVE FLOOR PLAN & TABLE CONTROLS
+            ========================================================================= */}
+        <AdminFloorMapPanel
+          adminEmail={adminUser?.email || "admin"}
+          tableConfigs={tableConfigs}
+          slotLocks={slotLocks}
+          reservations={reservations}
+          onInspectReservation={(res) => setSelectedReservation(res)}
+        />
+
+        {/* =========================================================================
             LIVE TABLE RESERVATIONS LEDGER (ACCOUNT-VERIFIED)
             ========================================================================= */}
         <section className="bg-zinc-900 rounded-3xl p-6 border border-zinc-800 space-y-6">
@@ -692,6 +891,11 @@ export default function DashboardPage() {
                         <span className="text-xs font-bold text-zinc-300 bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 rounded-lg">
                           {res.branchName}
                         </span>
+                        {res.tableLabel && (
+                          <span className="text-xs font-black text-pak-black bg-pak-yellow px-2.5 py-0.5 rounded-lg">
+                            {res.tableLabel}
+                          </span>
+                        )}
                         <span className="text-xs font-bold text-zinc-400 flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-pak-yellow" />
                           <span>{res.date} • {res.time}</span>
@@ -727,7 +931,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    {/* Middle Row: Customer Info, Booking Details, Government ID Card */}
+                    {/* Middle Row: Customer Info, Booking Details, Verified Diner Card */}
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                       {/* Customer Info (4 cols) */}
                       <div className="md:col-span-4 space-y-1.5">
@@ -760,6 +964,13 @@ export default function DashboardPage() {
                             <span className="text-zinc-400 truncate">{res.diningType}</span>
                           </div>
                         </div>
+
+                        {res.menuSelection && (
+                          <div className="mt-2 p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300">
+                            <strong className="text-emerald-400 block">Menu Pre-Selection:</strong>
+                            {res.menuSelection}
+                          </div>
+                        )}
 
                         {res.notes && (
                           <div className="mt-2 p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300">
@@ -1132,7 +1343,48 @@ export default function DashboardPage() {
                     <p className="text-zinc-400 mt-0.5 font-bold">
                       {selectedReservation.partySize} • {selectedReservation.diningType}
                     </p>
+                    {selectedReservation.tableLabel && (
+                      <p className="text-pak-yellow font-black mt-1">
+                        Assigned Table: {selectedReservation.tableLabel}
+                      </p>
+                    )}
+                    {selectedReservation.branchId === "san-jose" && (
+                      <div className="mt-2 space-y-1">
+                        <label
+                          htmlFor="admin-assign-table"
+                          className="text-[10px] font-bold uppercase text-zinc-500 block"
+                        >
+                          Assign / Change San Jose Table
+                        </label>
+                        <select
+                          id="admin-assign-table"
+                          value={selectedReservation.tableId || ""}
+                          onChange={(e) =>
+                            handleAssignReservationTable(selectedReservation, e.target.value)
+                          }
+                          className="w-full px-2.5 py-1.5 rounded-xl bg-zinc-900 border border-zinc-700 text-xs text-white focus:outline-hidden focus:border-pak-yellow"
+                        >
+                          <option value="">-- Select Table (T1–T18) --</option>
+                          {SAN_JOSE_TABLES.map((tbl) => (
+                            <option key={tbl.id} value={tbl.id}>
+                              {tbl.label} ({tbl.zone} • {tbl.defaultMaxSeats} seats)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
+
+                  {selectedReservation.menuSelection && (
+                    <div className="sm:col-span-2 pt-2 border-t border-zinc-800/80">
+                      <span className="text-zinc-500 block text-[10px] uppercase font-bold">
+                        Menu Pre-Selection
+                      </span>
+                      <p className="text-emerald-300 mt-0.5 font-semibold">
+                        {selectedReservation.menuSelection}
+                      </p>
+                    </div>
+                  )}
 
                   {selectedReservation.notes && (
                     <div className="sm:col-span-2 pt-2 border-t border-zinc-800/80">

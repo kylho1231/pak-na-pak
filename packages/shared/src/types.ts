@@ -186,6 +186,63 @@ export interface ReservationFormData {
 
 export type ReservationAuthProvider = "google" | "password";
 
+export type TableShape = "square" | "vertical";
+
+export type WalkInTableStatus = "available" | "occupied";
+
+export type TableUnavailableReason =
+  | "occupied_now"
+  | "reserved_slot"
+  | "too_small";
+
+export interface BranchTableDefinition {
+  id: string;
+  number: number;
+  label: string;
+  shortLabel: string;
+  branchId: "san-jose";
+  zone: string;
+  shape: TableShape;
+  defaultMaxSeats: number;
+  xPercent: number;
+  yPercent: number;
+  wPercent: number;
+  hPercent: number;
+}
+
+export interface BranchTableConfigRecord {
+  key: string;
+  branchId: "san-jose" | "sibalom";
+  tableId: string;
+  walkInStatus: WalkInTableStatus;
+  maxSeats: number;
+  updatedAt: string;
+  updatedBy?: string;
+}
+
+export interface TableSlotLockRecord {
+  id: string;
+  branchId: "san-jose" | "sibalom";
+  date: string;
+  timeKey: string;
+  tableId: string;
+  tableLabel: string;
+  reservationId: string;
+  status: "confirmed" | "seated";
+  updatedAt: string;
+}
+
+export interface ResolvedFloorTable extends BranchTableDefinition {
+  maxSeats: number;
+  walkInStatus: WalkInTableStatus;
+  walkInOccupiedNow: boolean;
+  isLockedByReservation: boolean;
+  activeLockStatus?: "confirmed" | "seated";
+  activeLockReservationId?: string;
+  isAvailable: boolean;
+  unavailableReason?: TableUnavailableReason;
+}
+
 export interface TableReservationRecord {
   id: string;
   referenceCode: string;
@@ -200,6 +257,9 @@ export interface TableReservationRecord {
   diningType: string;
   samgyupSet?: SamgyupSetCode;
   unliPackage?: UnliPakCode;
+  tableId?: string;
+  tableLabel?: string;
+  menuSelection?: string;
   notes?: string;
   userId: string;
   authProvider: ReservationAuthProvider;

@@ -10,6 +10,7 @@ import PromoSection from "@/components/home/PromoSection";
 import AboutSection from "@/components/home/AboutSection";
 import CulinaryGallerySection from "@/components/home/CulinaryGallerySection";
 import LocationSection from "@/components/home/LocationSection";
+import TableMapSection from "@/components/home/TableMapSection";
 import DeliveryPartnersSection from "@/components/home/DeliveryPartnersSection";
 import ItemCustomizerModal from "@/components/menu/ItemCustomizerModal";
 
@@ -42,6 +43,9 @@ export default function HomePage() {
 
       {/* 8b. Editorial Culinary Gallery & Barkada Reviews */}
       <CulinaryGallerySection />
+
+      {/* 8c. San Jose Live Interactive Floor Map & Table Selection */}
+      <TableMapSection />
 
       {/* 9. Location, Operating Hours, Google Map & Reservation Inquiry */}
       <LocationSection />

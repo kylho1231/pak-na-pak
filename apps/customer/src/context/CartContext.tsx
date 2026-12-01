@@ -79,12 +79,26 @@ interface CartContextType {
     diningType?: string;
     samgyupSet?: SamgyupSetCode;
     unliPackage?: UnliPakCode;
+    tableId?: string;
+    tableLabel?: string;
+    date?: string;
+    time?: string;
+    partySize?: string;
+    menuSelection?: string;
   } | null;
   openReservationModal: (
     branch?: "san-jose" | "sibalom",
     diningType?: string,
     samgyupSet?: SamgyupSetCode,
-    unliPackage?: UnliPakCode
+    unliPackage?: UnliPakCode,
+    extra?: {
+      tableId?: string;
+      tableLabel?: string;
+      date?: string;
+      time?: string;
+      partySize?: string;
+      menuSelection?: string;
+    }
   ) => void;
   closeReservationModal: () => void;
 }
@@ -116,6 +130,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     diningType?: string;
     samgyupSet?: SamgyupSetCode;
     unliPackage?: UnliPakCode;
+    tableId?: string;
+    tableLabel?: string;
+    date?: string;
+    time?: string;
+    partySize?: string;
+    menuSelection?: string;
   } | null>(null);
 
   // Load from localStorage on mount
@@ -279,7 +299,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     branch?: "san-jose" | "sibalom",
     diningType?: string,
     samgyupSet?: SamgyupSetCode,
-    unliPackage?: UnliPakCode
+    unliPackage?: UnliPakCode,
+    extra?: {
+      tableId?: string;
+      tableLabel?: string;
+      date?: string;
+      time?: string;
+      partySize?: string;
+      menuSelection?: string;
+    }
   ) => {
     const normalizedInput = (diningType || "").toLowerCase();
     const isSamgyup = normalizedInput.includes("samgyup") || Boolean(samgyupSet);
@@ -305,6 +333,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       diningType: normalizedDiningType,
       samgyupSet: resolvedSet,
       unliPackage: resolvedUnliPkg,
+      tableId: extra?.tableId,
+      tableLabel: extra?.tableLabel,
+      date: extra?.date,
+      time: extra?.time,
+      partySize: extra?.partySize,
+      menuSelection: extra?.menuSelection,
     });
     setIsReservationModalOpen(true);
   };

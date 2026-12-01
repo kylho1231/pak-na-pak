@@ -28,6 +28,9 @@ export interface SubmitCustomerReservationParams {
   diningType: string;
   samgyupSet?: SamgyupSetCode;
   unliPackage?: UnliPakCode;
+  tableId?: string;
+  tableLabel?: string;
+  menuSelection?: string;
   notes?: string;
 }
 
@@ -48,6 +51,9 @@ export async function submitCustomerReservation(
     diningType: params.diningType,
     samgyupSet: params.samgyupSet,
     unliPackage: params.unliPackage,
+    tableId: params.tableId,
+    tableLabel: params.tableLabel,
+    menuSelection: params.menuSelection,
     notes: params.notes,
   });
 
@@ -80,6 +86,9 @@ export async function submitCustomerReservation(
     diningType: validation.sanitized.diningType,
     samgyupSet: params.samgyupSet,
     unliPackage: params.unliPackage,
+    tableId: validation.sanitized.tableId,
+    tableLabel: validation.sanitized.tableLabel,
+    menuSelection: validation.sanitized.menuSelection,
     notes: validation.sanitized.notes,
     userId: params.user.uid,
     authProvider: params.user.authProvider,

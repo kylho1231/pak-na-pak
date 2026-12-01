@@ -22,7 +22,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Flame,
-  Utensils,
   Mail,
 } from "lucide-react";
 import confetti from "canvas-confetti";
@@ -30,19 +29,27 @@ import { useCart } from "@/context/CartContext";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import CustomerReservationAuthGate from "@/components/auth/CustomerReservationAuthGate";
 import { submitCustomerReservation } from "@/lib/reservationsService";
+import {
+  useSanJoseFloorMapState,
+  useUserLiveReservations,
+} from "@/lib/floorMapService";
 import { STORE_BRANCHES, STORE_INFO } from "@/data/storeData";
 import {
   buildReservationMessengerText,
   formatSamgyupDiningLabel,
   formatUnliPakDiningLabel,
+  getLocalIsoDate,
   getSamgyupSetDetail,
   getUnliPakDetail,
+  RESERVATION_TIME_SLOTS,
   type SamgyupSetCode,
   type UnliPakCode,
 } from "@pak-na-pak/shared";
-import SamgyupSetSelector, {
-  UnliPakSelector,
-} from "@/components/reservation/SamgyupSetSelector";
+import SanJoseFloorMap from "@/components/reservation/SanJoseFloorMap";
+import TableDiningActionPanel, {
+  type TableDiningMode,
+} from "@/components/reservation/TableDiningActionPanel";
+import MyReservationsCard from "@/components/reservation/MyReservationsCard";
 import { ScrollReveal } from "@/components/ui/ScrollMotion";
 import { BranchInfo } from "@/types";
 
@@ -126,25 +133,66 @@ export default function LocationSection() {
     partySize: string;
     date: string;
     time: string;
-    diningType: string;
+    diningType: TableDiningMode;
     samgyupSet: SamgyupSetCode;
     unliPackage: UnliPakCode;
+    tableId?: string;
+    selectedDishNames: string[];
     notes: string;
   }>({
     fullName: "",
     phone: "",
     partySize: "4",
     date: "",
-    time: "18:00",
+    time: "06:00 PM (Dinner Rush)",
     diningType: "samgyupsal",
     samgyupSet: "Set B",
     unliPackage: "Unli Pak B",
+    tableId: undefined,
+    selectedDishNames: [],
     notes: "",
   });
+  const [todayDate, setTodayDate] = useState("");
   const [isReserveSubmitted, setIsReserveSubmitted] = useState(false);
   const [reservationRefCode, setReservationRefCode] = useState("");
+  const [submittedTableLabel, setSubmittedTableLabel] = useState<string | undefined>(undefined);
+  const [submittedMenuSelection, setSubmittedMenuSelection] = useState<string | undefined>(undefined);
   const [reserveError, setReserveError] = useState<string | null>(null);
   const [isReserving, setIsReserving] = useState(false);
+
+  useEffect(() => {
+    const today = getLocalIsoDate();
+    setTodayDate(today);
+    setFormData((prev) => (prev.date ? prev : { ...prev, date: today }));
+  }, []);
+
+  const numericInlineGuests = /^[1-9]\d*$/.test(formData.partySize.trim())
+    ? Number(formData.partySize)
+    : 1;
+  const effectiveInlineDate = formData.date || todayDate;
+
+  const floorState = useSanJoseFloorMapState({
+    branchId: selectedBranchId,
+    date: effectiveInlineDate,
+    time: formData.time,
+    guestCount: numericInlineGuests,
+  });
+  const liveUserReservations = useUserLiveReservations(user?.uid);
+  const selectedTable = floorState.tables.find((t) => t.id === formData.tableId);
+
+  useEffect(() => {
+    if (selectedBranchId !== "san-jose") {
+      if (formData.tableId) {
+        setFormData((prev) => ({ ...prev, tableId: undefined }));
+      }
+      return;
+    }
+    if (!formData.tableId) return;
+    const match = floorState.tables.find((t) => t.id === formData.tableId);
+    if (match && !match.isAvailable) {
+      setFormData((prev) => ({ ...prev, tableId: undefined }));
+    }
+  }, [selectedBranchId, formData.tableId, floorState.tables]);
 
   useEffect(() => {
     if (!user) return;
@@ -212,6 +260,15 @@ export default function LocationSection() {
       return;
     }
 
+    if (selectedBranchId === "san-jose" && !selectedTable) {
+      setReserveError(
+        floorState.availableCount === 0
+          ? "No open tables match this date, time, and guest count at San Jose Main. Try another time slot or adjust guest count."
+          : "Please select an available table on the San Jose floor map below before submitting."
+      );
+      return;
+    }
+
     const isSamgyupDining = formData.diningType === "samgyupsal";
     const isUnliChickenDining = formData.diningType === "unlimited";
     const selectedSetDetail = getSamgyupSetDetail(formData.samgyupSet);
@@ -220,9 +277,13 @@ export default function LocationSection() {
       ? formatSamgyupDiningLabel(formData.samgyupSet)
       : isUnliChickenDining
       ? formatUnliPakDiningLabel(formData.unliPackage)
-      : "Ala Carte / Barkada Salo-Salo";
+      : "Ala Carte / Others in the Menu";
+    const menuSelection =
+      formData.diningType === "alacarte" && formData.selectedDishNames.length > 0
+        ? formData.selectedDishNames.join(", ")
+        : undefined;
 
-    const chosenDate = formData.date || new Date().toISOString().split("T")[0];
+    const chosenDate = effectiveInlineDate || getLocalIsoDate();
 
     setIsReserving(true);
     try {
@@ -238,6 +299,9 @@ export default function LocationSection() {
         diningType: diningPreferenceLabel,
         samgyupSet: isSamgyupDining ? selectedSetDetail.code : undefined,
         unliPackage: isUnliChickenDining ? selectedUnliDetail.code : undefined,
+        tableId: selectedTable?.id,
+        tableLabel: selectedTable?.label,
+        menuSelection,
         notes: formData.notes,
       });
 
@@ -261,6 +325,8 @@ export default function LocationSection() {
       }
 
       setReservationRefCode(result.record.referenceCode);
+      setSubmittedTableLabel(result.record.tableLabel);
+      setSubmittedMenuSelection(result.record.menuSelection);
       setIsReserveSubmitted(true);
 
       const msg = buildReservationMessengerText({
@@ -274,6 +340,8 @@ export default function LocationSection() {
         date: result.record.date,
         time: result.record.time,
         diningLabel: result.record.diningType,
+        tableLabel: result.record.tableLabel,
+        menuSelection: result.record.menuSelection,
         notes: result.record.notes,
       });
 
@@ -814,6 +882,18 @@ export default function LocationSection() {
                           Ref: {reservationRefCode}
                         </div>
                       )}
+                      {submittedTableLabel && (
+                        <div className="mt-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold bg-pak-black text-pak-yellow px-2.5 py-0.5 rounded-full">
+                            <span>{submittedTableLabel} Requested</span>
+                          </span>
+                        </div>
+                      )}
+                      {submittedMenuSelection && (
+                        <p className="text-[11px] text-emerald-900 font-semibold mt-1">
+                          Menu selection: {submittedMenuSelection}
+                        </p>
+                      )}
                       {formData.diningType === "samgyupsal" && (
                         <div className="mt-2">
                           <span className="inline-flex items-center gap-1 text-[11px] font-extrabold bg-pak-yellow text-pak-black px-2.5 py-0.5 rounded-full">
@@ -848,6 +928,13 @@ export default function LocationSection() {
                 ) : (
                   <div className="space-y-4">
                     <CustomerReservationAuthGate branchLabel={currentBranch.town} />
+
+                    {user && (
+                      <MyReservationsCard
+                        reservations={liveUserReservations.reservations}
+                        loading={liveUserReservations.loading}
+                      />
+                    )}
 
                     <form onSubmit={handleReserveSubmit} className="space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -925,84 +1012,91 @@ export default function LocationSection() {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold text-zinc-700 block">
+                        <label
+                          htmlFor="inline-res-date"
+                          className="text-xs font-bold text-zinc-700 block"
+                        >
                           Preferred Date *
                         </label>
                         <input
+                          id="inline-res-date"
                           type="date"
                           required
-                          min={new Date().toISOString().split("T")[0]}
+                          min={todayDate || undefined}
                           value={formData.date}
                           onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                          className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
+                          className="w-full min-h-[44px] text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-xs font-bold text-zinc-700 block">
+                        <label
+                          htmlFor="inline-res-time"
+                          className="text-xs font-bold text-zinc-700 block"
+                        >
                           Time *
                         </label>
-                        <input
-                          type="time"
+                        <select
+                          id="inline-res-time"
                           required
                           value={formData.time}
                           onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                          className="w-full text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
-                        />
+                          className="w-full min-h-[44px] text-xs px-3 py-2.5 rounded-xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-pak-yellow text-zinc-900"
+                        >
+                          {RESERVATION_TIME_SLOTS.map((slot) => (
+                            <option key={slot} value={slot}>
+                              {slot}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
 
-                    <div className="space-y-1">
-                      <label className="text-xs font-bold text-zinc-700 block">
-                        Dining Preference
-                      </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {[
-                          { id: "samgyupsal", label: "Samgyupsal", icon: Flame },
-                          { id: "unlimited", label: "Unli Chicken", icon: Sparkles },
-                          { id: "alacarte", label: "₱99 Meals", icon: Utensils },
-                        ].map((t) => {
-                          const Icon = t.icon;
-                          const isActivePref = formData.diningType === t.id;
-                          return (
-                            <button
-                              key={t.id}
-                              type="button"
-                              aria-pressed={isActivePref}
-                              onClick={() => setFormData({ ...formData, diningType: t.id })}
-                              className={`py-2 px-2 rounded-xl text-xs font-bold text-center border cursor-pointer transition-colors flex items-center justify-center gap-1.5 min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black ${
-                                isActivePref
-                                  ? "bg-pak-yellow text-pak-black border-pak-yellow font-extrabold shadow-2xs"
-                                  : "bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100"
-                              }`}
-                            >
-                              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{t.label}</span>
-                            </button>
-                          );
-                        })}
+                    {selectedBranchId === "san-jose" ? (
+                      <SanJoseFloorMap
+                        tables={floorState.tables}
+                        selectedTableId={formData.tableId}
+                        onSelectTable={(tbl) => {
+                          setFormData((prev) => ({ ...prev, tableId: tbl.id }));
+                          setReserveError(null);
+                        }}
+                        loading={floorState.loading}
+                        guestCount={numericInlineGuests}
+                        isLargeParty={floorState.isLargeParty}
+                        selectedDate={effectiveInlineDate}
+                        selectedTimeLabel={formData.time}
+                      />
+                    ) : (
+                      <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
+                        <strong className="text-pak-black">Sibalom Branch:</strong> Standard seating reservation — staff will assign your table on confirmation.
                       </div>
-                    </div>
-
-                    {formData.diningType === "samgyupsal" && (
-                      <SamgyupSetSelector
-                        value={formData.samgyupSet}
-                        onChange={(code) =>
-                          setFormData({ ...formData, samgyupSet: code })
-                        }
-                        heading="Choose Samgyupsal Set (Dine-In Only)"
-                      />
                     )}
 
-                    {formData.diningType === "unlimited" && (
-                      <UnliPakSelector
-                        value={formData.unliPackage}
-                        onChange={(code) =>
-                          setFormData({ ...formData, unliPackage: code })
-                        }
-                        heading="Choose Unli Chicken Package (Seat Reservation)"
-                      />
-                    )}
+                    <TableDiningActionPanel
+                      selectedTable={selectedBranchId === "san-jose" ? selectedTable : undefined}
+                      diningMode={formData.diningType}
+                      onChangeDiningMode={(mode) =>
+                        setFormData((prev) => ({ ...prev, diningType: mode }))
+                      }
+                      samgyupSet={formData.samgyupSet}
+                      onChangeSamgyupSet={(code) =>
+                        setFormData((prev) => ({ ...prev, samgyupSet: code }))
+                      }
+                      unliPackage={formData.unliPackage}
+                      onChangeUnliPackage={(code) =>
+                        setFormData((prev) => ({ ...prev, unliPackage: code }))
+                      }
+                      selectedDishNames={formData.selectedDishNames}
+                      onToggleDishName={(dishName) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          selectedDishNames: prev.selectedDishNames.includes(dishName)
+                            ? prev.selectedDishNames.filter((n) => n !== dishName)
+                            : [...prev.selectedDishNames, dishName],
+                        }))
+                      }
+                      alwaysShowDiningOptions
+                    />
 
                     <div className="space-y-1">
                       <label className="text-xs font-bold text-zinc-700 block">
