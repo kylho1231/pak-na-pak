@@ -13,10 +13,7 @@ import {
   AlertCircle,
   Phone,
   Navigation,
-  LocateFixed,
-  Loader2,
   CheckCircle2,
-  RefreshCw,
   Eye,
   EyeOff,
   Package,
@@ -26,6 +23,7 @@ import confetti from "canvas-confetti";
 import { useCart, DeliveryLiveLocation } from "@/context/CartContext";
 import { DELIVERY_PARTNERS, STORE_INFO, SUGO_PACKAGING_FEE } from "@/data/storeData";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import LiveLocationPicker from "@/components/delivery/LiveLocationPicker";
 
 const POPULAR_ANTIQUE_LANDMARKS = [
   "EBJ Freedom Park, San Jose",
@@ -54,8 +52,6 @@ export default function DeliveryRidersModal() {
 
   // Live GPS Location State
   const [liveLocation, setLiveLocation] = useState<DeliveryLiveLocation | null>(null);
-  const [isLocating, setIsLocating] = useState(false);
-  const [locationError, setLocationError] = useState<string | null>(null);
 
   // SUGO delivery packaging container fee
   const sugoFee =
@@ -82,109 +78,15 @@ export default function DeliveryRidersModal() {
 
   if (!isDeliveryModalOpen) return null;
 
-  // Detect accurate GPS location
-  const handleDetectLocation = () => {
-    if (typeof window === "undefined" || !navigator.geolocation) {
-      setLocationError("Geolocation is not supported on this device/browser.");
-      return;
+  const handleModalLocationChange = (nextLocation: DeliveryLiveLocation | null) => {
+    const prevText = liveLocation?.addressText;
+    setLiveLocation(nextLocation);
+    if (
+      nextLocation &&
+      (!deliveryAddress.trim() || (prevText && deliveryAddress === prevText))
+    ) {
+      setDeliveryAddress(nextLocation.addressText);
     }
-
-    setIsLocating(true);
-    setLocationError(null);
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const accuracy = Math.round(pos.coords.accuracy);
-        const mapUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
-
-        // Smart Antique town fallback detection based on coordinates
-        let townName = "San Jose de Buenavista, Antique";
-        if (lat >= 10.77 && lat <= 10.86) {
-          townName = "Sibalom, Antique";
-        } else if (lat < 10.72) {
-          townName = "Hamtic, Antique";
-        } else if (lat > 10.86) {
-          townName = "Belison / Patnongon, Antique";
-        }
-
-        let addressText = `${townName} (GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-
-        // Reverse geocoding lookup
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 3500);
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
-            { signal: controller.signal }
-          );
-          clearTimeout(timeoutId);
-          if (res.ok) {
-            const data = await res.json();
-            const parts = [
-              data.address?.road || data.address?.pedestrian,
-              data.address?.suburb || data.address?.village || data.address?.neighbourhood,
-              data.address?.town || data.address?.city || data.address?.municipality || townName,
-            ].filter(Boolean);
-            if (parts.length > 0) {
-              addressText = parts.join(", ");
-            } else if (data.display_name) {
-              addressText = data.display_name.split(",").slice(0, 3).join(", ");
-            }
-          }
-        } catch {
-          // Gracefully fallback to coordinates and town name
-        }
-
-        setLiveLocation({
-          lat,
-          lng,
-          accuracy,
-          addressText,
-          mapUrl,
-        });
-
-        if (!deliveryAddress) {
-          setDeliveryAddress(addressText);
-        }
-
-        setIsLocating(false);
-
-        // Celebration confetti on successful GPS pin
-        try {
-          confetti({
-            particleCount: 50,
-            spread: 55,
-            origin: { y: 0.6 },
-            colors: ["#10B981", "#FFC700", "#111111"],
-          });
-        } catch {
-          // Ignore
-        }
-      },
-      (err) => {
-        setIsLocating(false);
-        if (err.code === 1) {
-          setLocationError(
-            "Location permission was denied. Please allow location access in your browser or type your Antique address manually."
-          );
-        } else if (err.code === 2) {
-          setLocationError(
-            "GPS position unavailable. Please ensure location services are turned on."
-          );
-        } else {
-          setLocationError(
-            "Location request timed out. Please try again or type your address manually."
-          );
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
-      }
-    );
   };
 
   // Build the complete pabili text with live Google Maps pin
@@ -220,7 +122,10 @@ export default function DeliveryRidersModal() {
     if (liveLocation) {
       msg += `📍 EXACT LIVE GOOGLE MAPS PIN: ${liveLocation.mapUrl}\n`;
       msg += `📌 PINNED AREA: ${liveLocation.addressText}\n`;
-      msg += `🎯 GPS ACCURACY: ±${liveLocation.accuracy} meters\n`;
+      msg +=
+        liveLocation.source === "manual-barangay"
+          ? `🎯 PIN SOURCE: Verified Antique Barangay Pin\n`
+          : `🎯 GPS ACCURACY: ±${liveLocation.accuracy} meters\n`;
       if (landmarkNotes.trim()) {
         msg += `🏠 HOUSE / LANDMARK NOTES: ${landmarkNotes.trim()}\n`;
       } else if (deliveryAddress.trim() && deliveryAddress !== liveLocation.addressText) {
@@ -442,80 +347,12 @@ export default function DeliveryRidersModal() {
               )}
             </div>
 
-            {/* GPS Detection Action Button */}
-            {!liveLocation ? (
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={handleDetectLocation}
-                  disabled={isLocating}
-                  className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-pak-yellow via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-pak-yellow text-pak-black font-extrabold text-xs sm:text-sm py-3.5 px-4 rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
-                >
-                  {isLocating ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-pak-black" />
-                      <span>Detecting your exact GPS location in Antique...</span>
-                    </>
-                  ) : (
-                    <>
-                      <LocateFixed className="w-4 h-4 text-pak-black stroke-[2.4]" />
-                      <span>Turn On GPS / Pin My Exact Location</span>
-                    </>
-                  )}
-                </button>
-                <p className="text-[11px] text-zinc-500 text-center">
-                  Tapping will detect where you are in Antique and create a direct Google Maps pin link for your delivery rider!
-                </p>
-              </div>
-            ) : (
-              /* Live Pinned Location Active Card */
-              <div className="bg-emerald-50 border border-emerald-300 rounded-xl p-3.5 space-y-2.5 animate-fadeIn">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-0.5">
-                    <span className="text-[10px] uppercase font-black text-emerald-800 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      Live Location Pin Ready!
-                    </span>
-                    <p className="text-xs sm:text-sm font-extrabold text-zinc-900 leading-snug">
-                      {liveLocation.addressText}
-                    </p>
-                    <p className="text-[10px] text-zinc-600 font-mono">
-                      Coordinates: {liveLocation.lat.toFixed(6)}, {liveLocation.lng.toFixed(6)} • ±{liveLocation.accuracy}m accurate
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleDetectLocation}
-                    disabled={isLocating}
-                    title="Re-scan / Refresh GPS position"
-                    className="p-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition-colors cursor-pointer shrink-0"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isLocating ? "animate-spin" : ""}`} />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2 pt-1 border-t border-emerald-200">
-                  <a
-                    href={liveLocation.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-black text-emerald-800 hover:text-emerald-950 underline"
-                  >
-                    <span>Test Pinned Link on Google Maps</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-            )}
-
-            {/* Error Message if Permission Denied */}
-            {locationError && (
-              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <span>{locationError}</span>
-              </div>
-            )}
+            {/* GPS Detection, Live Map Preview & Barangay Correction */}
+            <LiveLocationPicker
+              liveLocation={liveLocation}
+              onChangeLocation={handleModalLocationChange}
+              variant="full"
+            />
 
             {/* Delivery Landmark / House Notes */}
             <div className="space-y-1.5 pt-1">

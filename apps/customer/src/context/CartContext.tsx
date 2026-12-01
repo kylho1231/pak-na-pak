@@ -16,6 +16,9 @@ export interface DeliveryLiveLocation {
   accuracy: number;
   addressText: string;
   mapUrl: string;
+  embedUrl?: string;
+  barangayId?: string;
+  source?: "gps" | "manual-barangay";
 }
 
 export interface DeliveryOrderPayload {

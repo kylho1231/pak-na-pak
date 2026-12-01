@@ -17,11 +17,6 @@ import {
   Sparkles,
   Bike,
   Navigation,
-  LocateFixed,
-  Loader2,
-  CheckCircle2,
-  ExternalLink,
-  RefreshCw,
   Calendar,
   Utensils,
   Package,
@@ -30,6 +25,7 @@ import confetti from "canvas-confetti";
 import { useCart, DeliveryLiveLocation } from "@/context/CartContext";
 import { STORE_INFO, SUGO_PACKAGING_FEE } from "@/data/storeData";
 import { useModalAccessibility } from "@/lib/useModalAccessibility";
+import LiveLocationPicker from "@/components/delivery/LiveLocationPicker";
 
 export default function OrderDrawer() {
   const {
@@ -64,8 +60,6 @@ export default function OrderDrawer() {
 
   // Live GPS Location State for Drawer
   const [drawerGps, setDrawerGps] = useState<DeliveryLiveLocation | null>(null);
-  const [isLocating, setIsLocating] = useState(false);
-  const [locationError, setLocationError] = useState<string | null>(null);
 
   // SUGO delivery packaging cost
   const sugoPackagingCost = orderType === "delivery" ? SUGO_PACKAGING_FEE : 0;
@@ -73,104 +67,15 @@ export default function OrderDrawer() {
 
   if (!isCartOpen) return null;
 
-  // Accurate GPS Location Detection for Order Bag
-  const handleDetectLocation = () => {
-    if (typeof window === "undefined" || !navigator.geolocation) {
-      setLocationError("Geolocation is not supported on this device/browser.");
-      return;
+  const handleDrawerLocationChange = (nextLocation: DeliveryLiveLocation | null) => {
+    const prevText = drawerGps?.addressText;
+    setDrawerGps(nextLocation);
+    if (
+      nextLocation &&
+      (!customerAddress.trim() || (prevText && customerAddress === prevText))
+    ) {
+      setCustomerAddress(nextLocation.addressText);
     }
-
-    setIsLocating(true);
-    setLocationError(null);
-
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const lat = pos.coords.latitude;
-        const lng = pos.coords.longitude;
-        const accuracy = Math.round(pos.coords.accuracy);
-        const mapUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
-
-        // Smart Antique town fallback detection based on coordinates
-        let townName = "San Jose de Buenavista, Antique";
-        if (lat >= 10.77 && lat <= 10.86) {
-          townName = "Sibalom, Antique";
-        } else if (lat < 10.72) {
-          townName = "Hamtic, Antique";
-        } else if (lat > 10.86) {
-          townName = "Belison / Patnongon, Antique";
-        }
-
-        let addressText = `${townName} (GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)})`;
-
-        // Reverse geocoding lookup via OpenStreetMap
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 3500);
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`,
-            { signal: controller.signal }
-          );
-          clearTimeout(timeoutId);
-          if (res.ok) {
-            const data = await res.json();
-            const parts = [
-              data.address?.road || data.address?.pedestrian,
-              data.address?.suburb || data.address?.village || data.address?.neighbourhood,
-              data.address?.town || data.address?.city || data.address?.municipality || townName,
-            ].filter(Boolean);
-            if (parts.length > 0) {
-              addressText = parts.join(", ");
-            } else if (data.display_name) {
-              addressText = data.display_name.split(",").slice(0, 3).join(", ");
-            }
-          }
-        } catch {
-          // Fallback to townName
-        }
-
-        const locationData: DeliveryLiveLocation = {
-          lat,
-          lng,
-          accuracy,
-          addressText,
-          mapUrl,
-        };
-
-        setDrawerGps(locationData);
-
-        if (!customerAddress) {
-          setCustomerAddress(addressText);
-        }
-
-        setIsLocating(false);
-
-        try {
-          confetti({
-            particleCount: 50,
-            spread: 55,
-            origin: { y: 0.6 },
-            colors: ["#10B981", "#FFC700", "#111111"],
-          });
-        } catch {
-          // Ignore
-        }
-      },
-      (err) => {
-        setIsLocating(false);
-        if (err.code === 1) {
-          setLocationError("Location permission denied. Please allow GPS access in your browser.");
-        } else if (err.code === 2) {
-          setLocationError("GPS position unavailable. Please ensure location services are turned on.");
-        } else {
-          setLocationError("Location request timed out. Please try again.");
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
-      }
-    );
   };
 
   const generateOrderMessage = () => {
@@ -189,7 +94,10 @@ export default function OrderDrawer() {
     if (orderType === "delivery" && drawerGps) {
       msg += `📍 EXACT GOOGLE MAPS PIN: ${drawerGps.mapUrl}\n`;
       msg += `📌 PINNED AREA: ${drawerGps.addressText}\n`;
-      msg += `🎯 GPS ACCURACY: ±${drawerGps.accuracy} meters\n`;
+      msg +=
+        drawerGps.source === "manual-barangay"
+          ? `🎯 PIN SOURCE: Verified Antique Barangay Pin\n`
+          : `🎯 GPS ACCURACY: ±${drawerGps.accuracy} meters\n`;
     }
 
     if (customerAddress) {
@@ -487,85 +395,23 @@ export default function OrderDrawer() {
                   <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-black uppercase tracking-wide text-zinc-800 flex items-center gap-1.5">
-                        <Navigation className="w-3.5 h-3.5 text-amber-600" />
+                        <Navigation className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
                         Exact Delivery Location
                       </span>
 
                       {drawerGps && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          GPS Pinned
+                          {drawerGps.source === "manual-barangay" ? "Barangay Pinned" : "GPS Pinned"}
                         </span>
                       )}
                     </div>
 
-                    {!drawerGps ? (
-                      <div>
-                        <button
-                          type="button"
-                          onClick={handleDetectLocation}
-                          disabled={isLocating}
-                          className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-pak-yellow to-amber-400 hover:from-amber-400 hover:to-pak-yellow text-pak-black font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer min-h-[44px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-pak-black"
-                        >
-                          {isLocating ? (
-                            <>
-                              <Loader2 className="w-3.5 h-3.5 animate-spin text-pak-black" />
-                              <span>Detecting your live GPS coordinates...</span>
-                            </>
-                          ) : (
-                            <>
-                              <LocateFixed className="w-3.5 h-3.5 text-pak-black stroke-[2.4]" />
-                              <span>Turn On GPS / Pin My Location Live</span>
-                            </>
-                          )}
-                        </button>
-                        <p className="text-[10px] text-zinc-500 text-center mt-1">
-                          Pins your live spot in Antique so riders deliver straight to your door.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="bg-white border border-emerald-300 rounded-lg p-2.5 space-y-1.5">
-                        <div className="flex items-start justify-between gap-1.5">
-                          <div>
-                            <span className="text-[10px] font-black text-emerald-700 flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                              Live Pin Confirmed
-                            </span>
-                            <p className="text-xs font-bold text-zinc-900 leading-snug">
-                              {drawerGps.addressText}
-                            </p>
-                            <p className="text-[10px] text-zinc-500 font-mono">
-                              ±{drawerGps.accuracy}m accuracy
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={handleDetectLocation}
-                            disabled={isLocating}
-                            title="Re-check GPS location"
-                            className="p-1 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-700 cursor-pointer"
-                          >
-                            <RefreshCw className={`w-3 h-3 ${isLocating ? "animate-spin" : ""}`} />
-                          </button>
-                        </div>
-
-                        <a
-                          href={drawerGps.mapUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[10px] font-black text-emerald-800 hover:underline"
-                        >
-                          <span>View on Google Maps</span>
-                          <ExternalLink className="w-2.5 h-2.5" />
-                        </a>
-                      </div>
-                    )}
-
-                    {locationError && (
-                      <p className="text-[11px] text-rose-700 bg-rose-50 p-2 rounded-lg border border-rose-200">
-                        {locationError}
-                      </p>
-                    )}
+                    <LiveLocationPicker
+                      liveLocation={drawerGps}
+                      onChangeLocation={handleDrawerLocationChange}
+                      variant="compact"
+                    />
                   </div>
                 )}
 
