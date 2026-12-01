@@ -12,132 +12,123 @@ interface SamplePositionResult {
   accuracy: number;
 }
 
-const GPS_SAMPLE_WINDOW_MS = 2200;
+const REFINE_WINDOW_MS = 1800;
+const SKIP_REFINE_ACCURACY_METERS = 120;
 const TARGET_HIGH_ACCURACY_METERS = 45;
 
-/**
- * Samples browser geolocation using watchPosition for up to ~2.2 seconds so an
- * initial coarse Wi-Fi / ISP fix can refine into an actual GPS lock before settling.
- */
-function sampleBestPosition(): Promise<SamplePositionResult> {
+function toSampleResult(pos: GeolocationPosition): SamplePositionResult {
+  return {
+    lat: pos.coords.latitude,
+    lng: pos.coords.longitude,
+    accuracy: Math.max(1, Math.round(pos.coords.accuracy || 9999)),
+  };
+}
+
+function getSinglePosition(options: PositionOptions): Promise<SamplePositionResult> {
   return new Promise((resolve, reject) => {
-    if (typeof window === "undefined" || !navigator.geolocation) {
-      reject(new Error("Geolocation is not supported on this device or browser."));
-      return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve(toSampleResult(pos)),
+      (err) => reject(err),
+      options
+    );
+  });
+}
+
+function formatGeolocationError(code?: number): Error {
+  if (code === 1) {
+    return new Error(
+      "Location permission was denied. Allow location access or tap your Antique barangay below to set your pin."
+    );
+  }
+  if (code === 2) {
+    return new Error(
+      "GPS signal is currently unavailable. Turn on device location or tap your Antique barangay below."
+    );
+  }
+  return new Error(
+    "Location request timed out. Try again or tap your Antique barangay below."
+  );
+}
+
+/**
+ * Gets an immediate initial position via getCurrentPosition (preventing browser
+ * watchPosition cold-start hangs), falls back to cached/network accuracy if indoor
+ * high-accuracy times out, and briefly refines coarse fixes (>120m) via watchPosition.
+ */
+async function sampleBestPosition(): Promise<SamplePositionResult> {
+  if (typeof window === "undefined" || !navigator.geolocation) {
+    throw new Error("Geolocation is not supported on this device or browser.");
+  }
+
+  let initial: SamplePositionResult;
+  try {
+    initial = await getSinglePosition({
+      enableHighAccuracy: true,
+      timeout: 4500,
+      maximumAge: 0,
+    });
+  } catch (err) {
+    const geoErr = err as GeolocationPositionError | undefined;
+    if (geoErr?.code === 1) {
+      throw formatGeolocationError(1);
     }
+    try {
+      initial = await getSinglePosition({
+        enableHighAccuracy: false,
+        timeout: 3000,
+        maximumAge: 30000,
+      });
+    } catch (fallbackErr) {
+      const fb = fallbackErr as GeolocationPositionError | undefined;
+      throw formatGeolocationError(fb?.code ?? geoErr?.code);
+    }
+  }
 
+  if (
+    initial.accuracy <= SKIP_REFINE_ACCURACY_METERS ||
+    typeof navigator.geolocation.watchPosition !== "function"
+  ) {
+    return initial;
+  }
+
+  return new Promise((resolve) => {
+    let best = initial;
     let settled = false;
-    let bestReading: SamplePositionResult | null = null;
     let watchId: number | null = null;
-    let refineTimer: ReturnType<typeof setTimeout> | null = null;
-    let hardTimer: ReturnType<typeof setTimeout> | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
 
-    const cleanup = () => {
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
       if (watchId !== null && typeof navigator.geolocation.clearWatch === "function") {
         navigator.geolocation.clearWatch(watchId);
       }
-      if (refineTimer) clearTimeout(refineTimer);
-      if (hardTimer) clearTimeout(hardTimer);
+      resolve(best);
     };
 
-    const finishWith = (reading: SamplePositionResult) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      resolve(reading);
-    };
+    timer = setTimeout(finish, REFINE_WINDOW_MS);
 
-    const finishWithError = (code?: number) => {
-      if (settled) return;
-      settled = true;
-      cleanup();
-      if (code === 1) {
-        reject(
-          new Error(
-            "Location permission was denied. Allow location access or tap your Antique barangay below to set your pin."
-          )
-        );
-      } else if (code === 2) {
-        reject(
-          new Error(
-            "GPS signal is currently unavailable. Turn on device location or tap your Antique barangay below."
-          )
-        );
-      } else {
-        reject(
-          new Error(
-            "Location request timed out. Try again or tap your Antique barangay below."
-          )
-        );
-      }
-    };
-
-    const handleCoords = (pos: GeolocationPosition) => {
-      const candidate: SamplePositionResult = {
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude,
-        accuracy: Math.max(1, Math.round(pos.coords.accuracy || 9999)),
-      };
-
-      if (!bestReading || candidate.accuracy < bestReading.accuracy) {
-        bestReading = candidate;
-      }
-
-      if (bestReading.accuracy <= TARGET_HIGH_ACCURACY_METERS) {
-        finishWith(bestReading);
-        return;
-      }
-
-      if (!refineTimer) {
-        refineTimer = setTimeout(() => {
-          if (bestReading) {
-            finishWith(bestReading);
-          }
-        }, GPS_SAMPLE_WINDOW_MS);
-      }
-    };
-
-    const geoOptions: PositionOptions = {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0,
-    };
-
-    if (typeof navigator.geolocation.watchPosition === "function") {
+    try {
       watchId = navigator.geolocation.watchPosition(
-        handleCoords,
-        (err) => {
-          if (bestReading) {
-            finishWith(bestReading);
-          } else {
-            finishWithError(err.code);
+        (pos) => {
+          const next = toSampleResult(pos);
+          if (next.accuracy < best.accuracy) {
+            best = next;
+          }
+          if (best.accuracy <= TARGET_HIGH_ACCURACY_METERS) {
+            finish();
           }
         },
-        geoOptions
-      );
-
-      hardTimer = setTimeout(() => {
-        if (bestReading) {
-          finishWith(bestReading);
-        } else {
-          navigator.geolocation.getCurrentPosition(
-            handleCoords,
-            (err) => finishWithError(err.code),
-            geoOptions
-          );
+        () => finish(),
+        {
+          enableHighAccuracy: true,
+          timeout: REFINE_WINDOW_MS,
+          maximumAge: 0,
         }
-      }, 3000);
-    } else {
-      navigator.geolocation.getCurrentPosition(
-        (pos) =>
-          finishWith({
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: Math.max(1, Math.round(pos.coords.accuracy || 9999)),
-          }),
-        (err) => finishWithError(err.code),
-        geoOptions
       );
+    } catch {
+      finish();
     }
   });
 }
