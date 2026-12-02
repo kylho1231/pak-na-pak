@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import {
   TrendingUp,
@@ -50,14 +50,17 @@ import { useAdmin } from "@/context/AdminContext";
 import { getFirebaseAdminClient } from "@/lib/firebase";
 import AdminSignInPanel from "@/components/auth/AdminSignInPanel";
 import AdminFloorMapPanel from "@/components/floor/AdminFloorMapPanel";
+import AdminSalesExportBar from "@/components/admin/AdminSalesExportBar";
+import { compileAdminSalesReport, downloadSalesExcel } from "@/lib/salesExport";
 import {
   buildTableSlotLockId,
-  DELIVERY_PARTNERS,
+  getLocalIsoDate,
   getSanJoseTableDefinition,
   MENU_CATEGORIES,
   normalizeTimeSlotKey,
   SAN_JOSE_TABLES,
   STORE_INFO,
+  type SalesBranchFilter,
 } from "@pak-na-pak/shared";
 import type {
   BranchTableConfigRecord,
@@ -82,6 +85,12 @@ export default function DashboardPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [timeRange, setTimeRange] = useState<"today" | "7d" | "30d">("today");
+  const [salesBranchFilter, setSalesBranchFilter] = useState<SalesBranchFilter>("all");
+  const [referenceDateIso, setReferenceDateIso] = useState<string>("2026-12-02");
+
+  useEffect(() => {
+    setReferenceDateIso(getLocalIsoDate());
+  }, []);
 
   // Live Firestore Table Reservations & Floor Map State
   const [reservations, setReservations] = useState<TableReservationRecord[]>([]);
@@ -391,6 +400,20 @@ export default function DashboardPage() {
     }
   };
 
+  // Compute live sales summary right below reservation hook state before auth gate returns
+  const salesReport = useMemo(
+    () =>
+      compileAdminSalesReport({
+        timeRange,
+        branchFilter: salesBranchFilter,
+        reservations,
+        menuItems,
+        referenceDateIso,
+        exportedBy: adminUser?.email,
+      }),
+    [timeRange, salesBranchFilter, reservations, menuItems, referenceDateIso, adminUser?.email]
+  );
+
   // =========================================================================
   // 1. LOCKED VIEW: AUTHORIZED OWNER / STAFF AUTHENTICATION SCREEN
   // =========================================================================
@@ -523,6 +546,18 @@ export default function DashboardPage() {
               ))}
             </div>
 
+            {/* Quick Header Excel Download */}
+            <button
+              type="button"
+              onClick={() => downloadSalesExcel(salesReport)}
+              aria-label="Download sales summary Excel workbook"
+              title="Download sales summary Excel (.xlsx)"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-black bg-pak-yellow hover:bg-pak-yellow-hover text-pak-black px-3 py-2 rounded-xl shadow transition-colors cursor-pointer min-h-[40px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <Download className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+              <span className="hidden lg:inline">Excel</span>
+            </button>
+
             {/* Visit Customer Site */}
             <a
               href={CUSTOMER_SITE_URL}
@@ -556,41 +591,50 @@ export default function DashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {/* Sales Summary Filters & Excel (.xlsx) / CSV Export Toolbar */}
+        <AdminSalesExportBar
+          report={salesReport}
+          branchFilter={salesBranchFilter}
+          onChangeBranchFilter={setSalesBranchFilter}
+        />
+
         {/* KPI Scorecards Row */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div className="bg-zinc-900 rounded-3xl p-6 border border-zinc-800 shadow-xl relative overflow-hidden">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                Daily Revenue Est.
+                {salesReport.periodLabel} Sales Est.
               </span>
               <div className="w-9 h-9 rounded-2xl bg-amber-500/20 text-pak-yellow flex items-center justify-center">
-                <DollarSign className="w-5 h-5" />
+                <DollarSign className="w-5 h-5" aria-hidden="true" />
               </div>
             </div>
             <div className="font-display font-black text-3xl text-white">
-              ₱14,850
+              ₱{salesReport.kpis.totalRevenuePhp.toLocaleString()}
             </div>
             <div className="flex items-center gap-1.5 mt-2 text-xs font-bold text-emerald-400">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+18.4% vs. yesterday</span>
+              <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{salesReport.kpis.growthLabel}</span>
             </div>
           </div>
 
           <div className="bg-zinc-900 rounded-3xl p-6 border border-zinc-800 shadow-xl">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                Total Orders Dispatched
+                Total Orders &amp; Bookings
               </span>
               <div className="w-9 h-9 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
-                <ShoppingBag className="w-5 h-5" />
+                <ShoppingBag className="w-5 h-5" aria-hidden="true" />
               </div>
             </div>
             <div className="font-display font-black text-3xl text-white">
-              86
+              {salesReport.kpis.totalOrdersCount.toLocaleString()}
             </div>
             <div className="flex items-center gap-1.5 mt-2 text-xs font-bold text-emerald-400">
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>+12.1% fulfillment rate</span>
+              <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>
+                Includes {salesReport.liveMetrics.activeBookingsCount} live table bookings
+              </span>
             </div>
           </div>
 
@@ -600,14 +644,16 @@ export default function DashboardPage() {
                 Average Ticket Size
               </span>
               <div className="w-9 h-9 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <BarChart3 className="w-5 h-5" />
+                <BarChart3 className="w-5 h-5" aria-hidden="true" />
               </div>
             </div>
             <div className="font-display font-black text-3xl text-white">
-              ₱172.60
+              ₱{salesReport.kpis.averageTicketPhp.toFixed(2)}
             </div>
             <div className="flex items-center gap-1.5 mt-2 text-xs font-bold text-zinc-400">
-              <span>Healthy average for combo meals</span>
+              <span>
+                Live dining value: ₱{salesReport.kpis.liveReservationRevenuePhp.toLocaleString()}
+              </span>
             </div>
           </div>
 
@@ -617,14 +663,14 @@ export default function DashboardPage() {
                 Top Courier Partner
               </span>
               <div className="w-9 h-9 rounded-2xl bg-amber-400/20 text-pak-yellow flex items-center justify-center">
-                <Bike className="w-5 h-5" />
+                <Bike className="w-5 h-5" aria-hidden="true" />
               </div>
             </div>
             <div className="font-display font-black text-2xl text-white truncate">
-              Mr. Cartman
+              {salesReport.kpis.topCourierName}
             </div>
             <div className="flex items-center gap-1.5 mt-2 text-xs font-bold text-pak-yellow">
-              <span>46% share (38 dispatches today)</span>
+              <span>{salesReport.kpis.topCourierShareLabel}</span>
             </div>
           </div>
         </section>
@@ -639,7 +685,7 @@ export default function DashboardPage() {
                   Revenue by Menu Category
                 </h2>
                 <p className="text-xs text-zinc-400">
-                  Fried chicken combos and samgyupsal drive over 60% of total volume
+                  {salesReport.periodLabel} breakdown across {salesReport.branchLabel}
                 </p>
               </div>
               <span className="text-xs font-black text-pak-yellow uppercase">
@@ -648,24 +694,18 @@ export default function DashboardPage() {
             </div>
 
             <div className="space-y-4">
-              {[
-                { name: "Fried Chicken Meals & Flavors", pct: 36, rev: "₱5,346", count: 42, color: "bg-pak-yellow" },
-                { name: "Samgyupsal Dine-In Sets", pct: 28, rev: "₱4,158", count: 14, color: "bg-orange-500" },
-                { name: "Chao Fan & Rice Bowls", pct: 17, rev: "₱2,524", count: 22, color: "bg-amber-400" },
-                { name: "Sizzling Hot Plates", pct: 11, rev: "₱1,633", count: 16, color: "bg-red-500" },
-                { name: "Snacks, Drinks & Soju", pct: 8, rev: "₱1,189", count: 18, color: "bg-emerald-500" },
-              ].map((cat) => (
-                <div key={cat.name} className="space-y-1.5">
+              {salesReport.categories.map((cat) => (
+                <div key={cat.category} className="space-y-1.5">
                   <div className="flex justify-between text-xs font-bold">
-                    <span className="text-zinc-200">{cat.name}</span>
+                    <span className="text-zinc-200">{cat.category}</span>
                     <span className="text-zinc-400 font-medium">
-                      {cat.rev} ({cat.pct}%) • {cat.count} orders
+                      ₱{cat.revenuePhp.toLocaleString()} ({cat.sharePercent}%) • {cat.orders} orders
                     </span>
                   </div>
                   <div className="h-3 w-full bg-zinc-950 rounded-full overflow-hidden p-0.5 border border-zinc-800">
                     <div
-                      className={`h-full ${cat.color} rounded-full transition-all duration-500`}
-                      style={{ width: `${cat.pct}%` }}
+                      className={`h-full ${cat.colorClass} rounded-full transition-all duration-500`}
+                      style={{ width: `${Math.min(100, Math.max(4, cat.sharePercent))}%` }}
                     />
                   </div>
                 </div>
@@ -681,14 +721,14 @@ export default function DashboardPage() {
                   Antique Delivery Fleet
                 </h2>
                 <p className="text-xs text-zinc-400">
-                  Real-time local courier performance
+                  Local courier dispatches ({salesReport.periodLabel})
                 </p>
               </div>
-              <Bike className="w-5 h-5 text-pak-yellow" />
+              <Bike className="w-5 h-5 text-pak-yellow" aria-hidden="true" />
             </div>
 
             <div className="space-y-3.5">
-              {DELIVERY_PARTNERS.map((partner, idx) => (
+              {salesReport.couriers.map((partner) => (
                 <div
                   key={partner.id}
                   className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3"
@@ -699,7 +739,7 @@ export default function DashboardPage() {
                         {partner.name}
                       </span>
                       <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded font-black uppercase">
-                        Active
+                        {partner.status}
                       </span>
                     </div>
                     <p className="text-xs text-zinc-400">
@@ -709,10 +749,10 @@ export default function DashboardPage() {
 
                   <div className="text-right shrink-0">
                     <span className="font-display font-black text-lg text-pak-yellow">
-                      {idx === 0 ? "46%" : idx === 1 ? "33%" : "21%"}
+                      {partner.sharePercent}%
                     </span>
                     <span className="text-[10px] text-zinc-500 block">
-                      {idx === 0 ? "38 Trips" : idx === 1 ? "27 Trips" : "17 Trips"}
+                      {partner.trips.toLocaleString()} Trips
                     </span>
                   </div>
                 </div>
